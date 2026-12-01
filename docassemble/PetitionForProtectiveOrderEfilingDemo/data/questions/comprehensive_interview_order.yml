@@ -1,0 +1,1942 @@
+comment: |
+  2026-11-30 edited
+  2026-11-29 MERGED interview - still missing more advanced google maps court_locations and updated efiling.yml but good to test team questions now.
+  2026-11-16 Include this file from protective_order_petition_merged.yml (see the commented
+  `include:` block in that file) to run the COMPREHENSIVE interview instead of the demo.
+
+  What is in here
+  - use_comprehensive_order = True (switches the main order in the merged file)
+  - includes and objects/terms that only the comprehensive interview needs
+  - comprehensive_interview_order (the full order)
+
+  Shared steps (who_needs_the_order_collected, respondent_basics_collected, term,
+  stay_away_from_home_collected) are defined in the merged file.
+
+---
+include:
+  - docassemble.AKA2JBranding:escape_button.yml
+  - docassemble.AKA2JBranding:save_and_resume.yml
+  # police_contact_snippet.yml removed 2026-11-29: Law Enforcement Information screen now lives in this file.
+---
+code: |
+  use_comprehensive_order = True
+---
+objects:
+  - other_places_to_stay_away_from: DAList.using(object_type=ALAddress, complete_attribute='complete')
+  - other_expenses: DAList.using(object_type=DAObject, complete_attribute='complete')
+  - custody_orders: DAList.using(object_type=DAObject, complete_attribute='complete')
+  - open_cases: DAList.using(object_type=DAObject, complete_attribute='complete')
+  - other_cases: DAList.using(object_type=DAObject, complete_attribute='complete')
+---
+terms:
+  temporary physical custody: |
+    where the children will live and the schedule for when they will see each parent
+---
+id: Protective order petition intro
+continue button field: protective_order_petition_intro
+question: |
+  Protective order petition
+subquestion: |
+  Use this tool to ask the court for an order to protect you, your children, or you **and** your children from domestic violence, sexual assault, or stalking.
+
+  <dialog id="safety-dialog" aria-labelledby="safety-title">
+  <h2 id="safety-title" class="h5"If you are in danger, call 911</h2>
+
+  <p>To leave this site quickly, at any time, use the <strong>Safe exit</strong> button. It takes you to Google News. It does <strong>not</strong> clear the history of the pages you have looked at.</p>
+
+  <div class="d-flex gap-2">
+  <a class="btn btn-danger" href="https://news.google.com"
+   onclick="location.replace('https://news.google.com'); return false;">Safe exit</a>
+  <button type="button" class="btn btn-primary" onclick="document.getElementById('safety-dialog').close()">Okay</button>
+  </div>
+  </dialog>
+
+  <h2 class="h4 da-no-outline">Before you start</h2>
+  <ol>
+  <li> The court will contact you after you file your petition. We need:
+     <ul>
+      <li>a phone number, so the court can call you with questions or if there is a telephonic court hearing.</li>
+      <li>an email address if you choose to file your petition with this tool.</li>
+      <li>a mailing address where the court can send your court documents.</li>
+     </ul>
+  <li>If it is not be safe for { the respondent } to see your contact information, it can be left off your public court documents.</li>
+  <li>You must provide enough information about the person you need to be protected from so law enforcement can find them. Use what you know. <strong>Do not put yourself at risk to get more information than you already have</strong>.</li>
+  <li>Organize your thoughts about the things that happened and the order they happened so you can describe them clearly in your petition.</li>
+  </ol>
+
+  <h2 class="h4 da-no-outline">When you are finished</h2>
+  <ul>
+  <li>You can file your completed petition with the court.</li>
+  <li>Prepare to attend a hearing if the court requires it.</li>
+  </ul>
+script: |
+  <script>
+    var d = document.getElementById('safety-dialog');
+    if (d && !d.open) { d.showModal(); }
+  </script>
+---
+id: Middle of interview
+question: |
+  If you need to leave before you finish
+subquestion: |
+  Use the "save and finish later" link at the top of any page.
+
+  We can save your progress and email you a link to come back where you left off.
+
+  You can enter an email address now or do it later.
+fields:
+  #- Do you want to give us an email address now?: collect_resume_contact_now
+  #  datatype: yesnoradio
+  # - phone:  resume_phone_number
+  #   datatype: al_international_phone
+  #   show if: collect_resume_contact_now
+  - Email: resume_email_address
+    datatype: email
+    required: False
+  #  show if: collect_resume_contact_now
+  #- note: We can ask you later
+  #  show if:
+  #    variable:
+  #      collect_resume_contact_now
+  #    is:
+  #      False
+
+continue button field: leave_mid_interview
+---
+id: kickout when petitioner is not eligible for protective order
+event: kickout_not_eligible_for_protective_order
+question: |
+  Try to talk to a lawyer
+subquestion: |
+  This portal is only for these types of Pos.  Visit our webpage to learn more.  (Figure out a webpage to link to.)
+
+  If you made a mistake, go back and change your answers.
+  If you do not have a relationship with ${ respondent_name } that qualifies you to ask the court for a Domestic Violence Protective Order and ${ respondent_name } did not sexually assault you or stalk you according to the definitions of these crimes, but you still need a protective order to feel safe - get in touch with... some resource ?? ,
+  The **Exit** button, takes you to the court's Domestic Violence, Sexual Assault and Stalking Protective Orders web page.
+buttons:
+  - Exit and delete my answers: exit
+    url: https://ak-courts.info/dv
+  - Start over: restart
+---
+id: PLACEHOLDER more than one petitioner without a domestic violence relationship
+event: placeholder_multiple_petitioners_no_dv_relationship
+question: |
+  PLACEHOLDER - more than one petitioner
+subquestion: |
+  The team has not decided yet what to do when there is more than one petitioner and the petitioners have none of the relationships with ${ respondent_name } that the domestic violence questions ask about.
+
+  Replace this screen once the team decides.
+
+  If you made a mistake, go back and change your answers.
+buttons:
+  - Exit and delete my answers: exit
+    url: https://ak-courts.info/dv
+  - Start over: restart
+---
+id: protective order petition type, comprehensive
+comment: |
+  The comprehensive interview does NOT ask the demo's "which form do you want to complete?" picker (that question
+  has `if: not use_comprehensive_order` in the merged file). The type comes from the relationship answers:
+    * no_domestic_violence_relationship is False:  DV-100 (one petitioner) or DV-100m (more than one)
+    * no_domestic_violence_relationship is True, one petitioner: CIV-750 if sexual_assault, CIV-752 if only stalking,
+      otherwise kickout_not_eligible_for_protective_order (the order already shows it before this runs)
+    * no_domestic_violence_relationship is True, more than one petitioner: placeholder screen (waiting for the team).
+      The comprehensive order shows that placeholder as soon as no_domestic_violence_relationship is True and
+      only_one_petitioner is False, BEFORE sexual assault / stalking. This code block keeps the same stop as a backup.
+      NOTE: the interview stops on that screen, so no petition type or cause of action code is set for this case yet.
+  only_one_petitioner is defined in the merged file.
+code: |
+  if no_domestic_violence_relationship:
+    if only_one_petitioner:
+      if sexual_assault:
+        protective_order_petition_type = 'CIV-750'
+      elif stalking:
+        protective_order_petition_type = 'CIV-752'
+      else:
+        kickout_not_eligible_for_protective_order
+    else:
+      placeholder_multiple_petitioners_no_dv_relationship
+  elif only_one_petitioner:
+    protective_order_petition_type = 'DV-100'
+  else:
+    protective_order_petition_type = 'DV-100m'
+---
+id: comprehensive interview order
+code: |
+  protective_order_petition_intro
+  set_parts(
+    title="",
+    short_title="",
+    tab_title="POP")
+  dynamic_navbar_title = ""
+  log("AL logo URL: " + str(al_logo.url_for()))
+
+  leave_mid_interview
+  who_needs_the_order_collected
+  respondent_basics_collected
+
+  if no_domestic_violence_relationship:
+    domestic_violence = False
+    # More than one petitioner + no DV relationship: stop here for now (team has not decided the path).
+    # Do this BEFORE sexual assault / stalking so those questions are not asked yet.
+    if not only_one_petitioner:
+      placeholder_multiple_petitioners_no_dv_relationship
+    else:
+      if not sexual_assault and not stalking:
+        kickout_not_eligible_for_protective_order
+      elif sexual_assault or (not sexual_assault and stalking):
+        petitioner_respondent_relationship
+        if sexual_assault:
+          sexual_assault_domestic_violence_incident
+        else:
+          if stalking:
+            no_contact_knowledge
+            # "What happened?" screen: first contact, second contact and a text area for additional contacts.
+            nonconsensual_contact_first
+            stalking_fear_explanation
+        reason_protective_order_needed
+  else:
+    domestic_violence = True
+    sexual_assault_domestic_violence_incident
+    # Weapons and other instances are asked for domestic violence only (not sexual assault or stalking).
+    was_weapon_used
+    other_dv_instances
+
+  if domestic_violence or (not domestic_violence and (sexual_assault or (not sexual_assault and stalking))):
+    protective_order_petition_type  # set from the answers above, see the code block with this id
+    term
+    protections
+    if domestic_violence == False:
+      # "No stalking order" is only on the stalking path (sexual_assault is already answered here, so this does not ask about stalking).
+      if not sexual_assault:
+        no_stalking_order
+      sexual_assault_stalking_no_contact_order
+    else:
+      no_contact_order
+    stay_away_from_home_collected
+    if no_domestic_violence_relationship:
+      other_parties[0].residence_address_known
+    if order_stay_away_places:
+      other_places_to_stay_away_from.gather()
+      places_to_stay_away_from_exceptions
+    if no_domestic_violence_relationship:
+      want_other_protections_for_sa_st
+    else:
+      # domestic_violence is True (DV-100 / DV-100m only)
+      places_not_to_contact_exceptions
+      temporary_possession_of_petitioners_residence
+      order_vehicle_possession
+      temporary_possession_of_personal_items
+      possess_birth_certificates
+      order_possess_pet
+      if (temporary_possession_of_personal_items.any_true() or possess_birth_certificates or possess_passports or possess_immigration_docs or possess_ancsa or possess_tribal_card or possess_indian_blood_cert or possess_other or order_possess_pet):
+        help_get_temporary_possession_items
+      if a_married:
+        order_spousal_support
+      order_other_short_term_protections
+      # Custody and support (comment 5): domestic_violence only.
+      # Children / jurisdiction / custody orders / visitation only if they ask for custody or child support.
+      order_custody_and_support
+      if order_custody_and_support.any_true():
+        children.gather()
+        jurisdiction
+        custody_orders.gather()
+        visitation_schedule
+        if order_custody_and_support['child support']:
+          person_to_get_child_support
+      # The term choices are '20 days', '1 year' and 'both'. The old file tested for 'long'.
+      if term in ('1 year', 'both'):
+        long_term_protections
+        order_costs_and_fees
+        if other_costs_or_expenses:
+          other_expenses.gather()
+        order_other_long_term_protections
+        # Long-term phone/Zoom hearing is asked later on id: Court Hearings (with short-term unavailable times).
+    open_cases.gather()
+    other_cases.gather()
+    great_job_you_are_almost_done
+    other_parties_aliases
+    respondent_contact_info_collected
+    respondent_residence
+    respondent_current_location
+    other_parties[0].building_type
+    respondent_employer_info
+    other_parties[0].vehicle_types
+    # Docx "Notice to RFN": only when asking for a short-term (20-day) order.
+    if term in ('20 days', 'both'):
+      other_parties[0].notified_before_filing
+    officer_safety_info
+
+    petitioner_contact_info_collected
+    police_contact_info
+    # Docx "Court Hearings": DV only. Short-term unavailable times; long-term phone/Zoom.
+    if domestic_violence:
+      if term in ('20 days', 'both'):
+        users[0].unavailable_times
+      if term in ('1 year', 'both'):
+        attend_long_term_hearing_by_phone_or_zoom
+
+    # TODO (left out for now, as in the demo): address_test_results (TEMPORARY) and penultimate_screen.
+    # Neither is defined in the merged file yet; when the final screen is copied, call it here again.
+
+    court_location
+
+    if efiling_this_run:
+      # Ask "Do you want to e-file?" first. Only people who say Yes get the email confirmation screen
+      # (asked inside set_efile_variables). People who say No go straight to the download screen.
+      if user_wants_efile:
+        # The court case management system needs the cause of action code, but we do not show it to the user.
+        # It is only needed (and only computed) when the user e-files.
+        cause_of_action_code
+        set_efile_variables
+    # protective_order_petition_download is called from the merged file's mandatory block
+  comprehensive_interview_order = True
+---
+comment: |
+  COMPREHENSIVE-ONLY QUESTIONS (moved from protective_order_petition.yml, in interview order)
+  1. relationship and incident questions (domestic violence qualifier, sexual assault or stalking, other relationship, what happened, stalking details)
+---
+id: Petitioner's relationship to respondent qualifies for a domestic violence protective order
+question: |
+  How
+  % if petitioner_group == 'you':
+  do you
+  % elif petitioner_group == 'one person':
+  does ${ users[0].name.familiar() }
+  % elif petitioner_group == 'children':
+  do the children
+  % elif petitioner_group == 'you and children' and users.target_number == 2:
+  do you and ${ users[1].name.familiar() }
+  % else:
+  do you and the children
+  % endif
+  know ${ respondent_name }?
+subquestion: |
+  Check all that apply.
+fields:
+  - "a. Married to each other now or in the past": a_married
+    datatype: yesnowide
+  - "b. Child together": b_child
+    datatype: yesnowide
+  - "c. Living together now or in the past (but not also dating or sexual relationshp)": c_child
+    datatype: yesnowide
+  - "d. Dating or sexual relationship now or in the past(but not also living together)": d_dating
+    datatype: yesnowide
+  - "e. Living together *and* dating or sexual relationship now or in the past": e_cohabit_and_date
+    datatype: yesnowide
+  - "f. Related by marriage (such as in-laws)": f_by_marriage
+    datatype: yesnowide
+  - "g. Other family relationship.": g_family_relationship
+    datatype: yesnowide
+  - note: |
+      ${ respondent_name } is Petitioner's
+    show if: g_family_relationship
+  - child or stepchild: family_relationship_child
+    datatype: yesnowide
+    show if: g_family_relationship
+  - parent: family_relationship_parent
+    datatype: yesnowide
+    show if: g_family_relationship
+  - step-parent: family_relationship_step_parent
+    datatype: yesnowide
+    show if: g_family_relationship
+  - grandchild: family_relationship_grandchild
+    datatype: yesnowide
+    show if: g_family_relationship
+  - grandparent: family_relationship_grandparent
+    datatype: yesnowide
+    show if: g_family_relationship
+  - sibling: family_relationship_sibling
+    datatype: yesnowide
+    show if: g_family_relationship
+  - uncle or aunt: family_relationship_pibling
+    datatype: yesnowide
+    show if: g_family_relationship
+  - niece or nephew: family_relationship_nibling
+    datatype: yesnowide
+    show if: g_family_relationship
+  - first cousin: family_relationship_cousin
+    datatype: yesnowide
+    show if: g_family_relationship
+  - other relative: family_relationship_other
+    datatype: yesnowide
+    show if: g_family_relationship
+  - describe other family relationship: family_relationship_other_describe
+    show if: family_relationship_other
+  - "h. Petitioner is a child of a person in a relationship described in (a) through (g) above.": h_child_of_dv_relationship
+    datatype: yesnowide
+  - I or we have none of these relationships with ${ respondent_name  }: no_domestic_violence_relationship
+    datatype: yesnowide
+    disable others: True
+continue button field: petitioner_respondent_domestic_violence_relationship
+---
+comment: |
+  petitioners_as_object moved to protective_order_petition_merged.yml (the shared residence screen needs it in the demo too).
+---
+id: Sexual assault
+question: |
+  Sexual Assault Protective Order
+fields:
+  - Did ${ respondent_name } sexually assault ${ petitioners_as_object }?: sexual_assault
+    datatype: yesnoradio
+    label above field: True
+under: |
+  #### <i class="fa-regular fa-lightbulb"></i> Learn more: Definition ####
+
+  This is a plain language summary of the sexual assault statutes.  For the complete text, see [AS 11.41.410-450](https://www.akleg.gov/basis/statutes.asp#11.41.410).
+
+  “Sexual assault” includes (but is not limited to) sexual penetration or sexual contact:
+
+  * without your consent
+  * after you were coerced into giving consent (for example: you were threatened with violence if you said no)
+  * when you were not able to give consent (for example: due to mental incompetency, being unconscious or asleep, being under the influence of drugs or alcohol, or being otherwise unaware of the sexual act)
+  * by a healthcare worker during the course of medical treatment
+  * by a jail employee, Dept. of Family and Community Services employee, probation/parole officer, or police officer when you were under that person's supervision, guardianship, or custody; or under arrest or detention
+  * if you were younger than 13 years old
+  * if you were 13, 14, or 15 years old, and the respondent was more than four years older than you
+  * if you were 16 or 17 years old, and the respondent was more than six years older than you
+  * if you were younger than 18 years old, the respondent was more than two years older than you, and the respondent had a position of authority over you (for example: a guardian, teacher, employer, or religious leader)
+  “Sexual penetration” means vaginal, anal, or oral sex; or inserting any body part or object into your genitals or anus.
+  “Sexual contact” includes (but is not limited to) touching your genitals or anus, causing you to touch the respondent’s genitals or anus, or causing you to come in contact with semen.
+---
+id: Stalking
+question: |
+  Stalking Protective Order
+fields:
+  - Did ${ respondent_name } stalk ${ petitioners_as_object }?: stalking
+    datatype: yesnoradio
+    label above field: True
+under: |
+  #### <i class="fa-regular fa-lightbulb"></i> Learn more: Definition ####
+
+  This is a plain language summary of the stalking statutes.  For the complete text, see [AS 11.41.260-270](https://www.akleg.gov/basis/statutes.asp#11.41.260).
+  “Stalking” means that the respondent made “nonconsensual contact” with you two or more times, and that these contacts made you reasonably afraid of death or physical injury, or the death or physical injury of a family member.
+  “Contact” includes many things (not all of them are listed here).  Examples are: calling you, messaging you on social media, following you, going onto your property, leaving objects for you, tracking you with GPS, hacking your phone
+  “Nonconsensual” contact means:
+
+  * Contact that you did not specifically agree to, or is not reasonable under generally accepted social norms
+  * Contact that you agreed to at first, but it continued after you told the respondent you no longer wanted it
+  * Contact that goes beyond what you agreed to
+  Note: If there is back-and-forth conversation or argument between you and the respondent, it is usually not considered nonconsensual contact, even if the communication is negative.
+---
+
+---
+id: Petitioner's relationship to respondent does not qualify for a domestic violence protective order
+question: |
+  How
+  % if petitioner_group == 'you':
+  do you
+  % elif petitioner_group == 'one person':
+  does ${ users[0].name.familiar() }
+  % elif petitioner_group == 'children':
+  do ${ comma_and_list([u.name.familiar() for u in users]) }
+  % elif petitioner_group == 'you and children':
+  do you and ${ comma_and_list([u.name.familiar() for u in users[1:]]) }
+  % endif
+  know ${ respondent_name }?
+subquestion: |
+  Check all that apply
+fields:
+  - ${ respondent_name } is a: petitioner_respondent_relationship
+    datatype: checkboxes
+    code: |
+      petitioner_respondent_relationship_choices
+    none of the above: |
+      ${ petitioners_as_subject } ${ "does" if petitioner_group == "one person" else "do" } not know and ${ "has" if petitioner_group == "one person" else "have" } never been acquainted with ${ respondent_name }.
+  - describe other relationship: petitioner_respondent_other_relationship
+    show if: petitioner_respondent_relationship['other']
+---
+id: choices for how the petitioner knows the respondent, sexual assault or stalking
+comment: |
+  The docx has one list for the sexual assault path and a different one for the stalking path.
+  sexual_assault is always answered before this question is reached; if it is False, the petitioner is on the stalking path.
+  The key (left side of each pair) is what is stored in petitioner_respondent_relationship; the text is what the user sees.
+code: |
+  if sexual_assault:
+    petitioner_respondent_relationship_choices = [
+      {'friend': '(former) friend'},
+      {'neighbor': 'neighbor, landlord, or tenant (not living together)'},
+      {'classmate': 'classmate'},
+      {'legal_guardian': 'legal guardian of Petitioner'},
+      {'client': 'client or former client'},
+      {'corrections_police_probation': 'correctional facility (jail), police, or probation officer'},
+      {'coworker': 'co-worker'},
+      {'teacher_coach_employer': 'teacher, school coach, or employer/supervisor'},
+      {'other': 'other (describe)'},
+    ]
+  else:
+    petitioner_respondent_relationship_choices = [
+      {'friend': '(former) friend'},
+      {'neighbor': 'neighbor, landlord, or tenant (not living together)'},
+      {'classmate': 'classmate'},
+      {'partner': 'partner or ex-partner of one of my family members'},
+      {'client': 'client or former client'},
+      {'ex_of_partner': 'ex-partner of my current significant other'},
+      {'coworker': 'co-worker or employer'},
+      {'partner_of_ex': 'current significant other of my ex-partner'},
+      {'other': 'other (describe)'},
+    ]
+---
+id: Petitioner describes domestic violence or sexual assault
+question: |
+  What happened?
+subquestion: |
+  Describe the ${ "domestic violence" if not no_domestic_violence_relationship else "sexual assault" }. You can list more than one incident.  This is your chance to tell the judge everything that happened.  If you do not write about something that happened here, you may not be able to tell the judge about it later.   For each instance, describe as well as you can:
+
+    * Where did it happen?
+    % if not no_domestic_violence_relationship:
+    * Were any children involved and, if so, how?
+    % endif
+    * Were there any injuries?
+
+   At the end, you will be able to upload files for things you want the judge to see as part of your petition.
+fields:
+  - Describe what happened: sexual_assault_domestic_violence_incident
+    input type: area
+---
+id: Petitioner explains why ${ respondent_name } should have known not to contact
+question: |
+  Notice to ${ respondent_name }
+fields:
+  - "How does ${ respondent_name } know not to contact you?": no_contact_knowledge
+    input type: radio
+    choices:
+      - "I told ${ respondent_name } not to contact me.": specific
+      - "I did not tell ${ respondent_name } not to contact me, but ${ respondent_name } should have known.": implicit
+  - "Explain how you told ${ respondent_name } not to contact you. Include the date and time.": no_contact_told_explanation
+    input type: area
+    label above field: True
+    js show if: |
+      val('no_contact_knowledge') == 'specific'
+  - "Explain why ${ respondent_name } should have known you did not want contact.": no_contact_should_have_known_explanation
+    input type: area
+    label above field: True
+    js show if: |
+      val('no_contact_knowledge') == 'implicit'
+---
+id: Petitioner describes stalking incidents
+question: |
+  What happened?
+subquestion: |
+  Tell the judge about at least two times ${ respondent_name } had nonconsensual contact with you when you did not want them to.
+fields:
+  - First contact: nonconsensual_contact_first
+    input type: area
+  - Second contact: nonconsensual_contact_second
+    input type: area
+  - Additional non-consensual contacts: nonconsensual_contacts_additional
+    input type: area
+    required: False
+---
+id: Petitioner describes how the contacts made them feel
+question: |
+  How did you feel?
+fields:
+  - Explain how the contacts made you afraid of physical injury or death, or the physical injury or death of your family members: stalking_fear_explanation
+    input type: area
+    label above field: True
+---
+id: Petitioner describes why protective order is necessary
+question: |
+  Need for protective order
+fields:
+  - "Explain why you need a protective order to keep ${ petitioners_as_object.replace('you', 'yourself', 1) if petitioner_group in ('you', 'you and children') else petitioners_as_object } safe from further ${ 'sexual assault' if sexual_assault else 'stalking' }": reason_protective_order_needed
+    input type: area
+    label above field: True
+---
+id: Weapons used
+question: |
+  Weapons
+fields:
+  - Did ${ respondent_name } use a weapon in any of the instances?: was_weapon_used
+    datatype: yesnoradio
+  - What was the weapon?: weapons_used
+    datatype: checkboxes
+    choices:
+      - Firearm: firearm
+      - Other: other
+    none of the above: False
+    show if: was_weapon_used
+  - "What other weapons did ${ respondent_name } use? List all.": other_weapons_used
+    input type: area
+    label above field: True
+    show if: weapons_used['other']
+  - If you did not explain about the weapon or firearm when you explained what happened earlier, explain what happened here.: weapon_use_during_incident
+    input type: area
+    label above field: True
+    required: False
+    show if: was_weapon_used
+---
+id: Other instances of domestic violence
+question: |
+  Was ${ respondent_name } involved in other instances of domestic violence with you or anyone else that you know of?
+fields:
+  - Other instances of domestic violence: other_dv_instances
+    datatype: yesnoradio
+  - If you did not explain about the other instances earlier, explain what happened here.: other_dv_instances_explanation
+    input type: area
+    label above field: True
+    required: False
+    show if: other_dv_instances
+---
+comment: |
+  2. protections introduction and no contact orders
+---
+id: Protections introduction
+question: |
+  Protections
+subquestion: |
+  As part of the protective order, the judge can order another person to do or not do certain things to help keep ${ petitioners_as_object } safe.  If the judge grants your petition, the judge will order ${ respondent_name } not to
+  % if domestic_violence:
+  threaten ${ petitioners_as_object } or commit domestic violence acts, stalking, or harassment against ${ petitioners_as_object }.
+  % elif sexual_assault:
+  have sexual contact with ${ petitioners_as_object }.
+  % elif stalking:
+  follow, approach, confront, watch, or stalk ${ petitioners_as_object } in any other way, or threaten to do so.
+  % endif
+
+  In the next set of questions, you can ask the judge for more protections.
+continue button field: protections
+---
+id: No stalking order
+question: |
+  No stalking order
+fields:
+  - Do you want the judge to order ${ respondent_name } not to follow, approach, confront, watch, or stalk ${ petitioners_as_object } in any other way, or threaten to do so?: no_stalking_order
+    datatype: yesnoradio
+    label above field: True
+---
+id: No contact orders for sexual assault and stalking petitioners
+question: |
+  No contact orders
+fields:
+  - Do you want the judge to order ${ respondent_name } not to contact or communicate in any way, directly or indirectly, with ${ petitioners_as_object }?: sexual_assault_stalking_no_contact_order
+    datatype: yesnoradio
+    label above field: True
+  - Do you want the judge to order ${ respondent_name } not to contact or communicate in any way, directly or indirectly, with members of ${ petitioner_possessive_pronoun } household?: no_contact_household_members_order
+    datatype: yesnoradio
+    label above field: True
+    show if: sexual_assault_stalking_no_contact_order
+  - What are the names of the household members and how are they related to ${ petitioners_as_object }?: no_contact_household_members_petitioner_relationship
+    label above field: True
+    show if: no_contact_household_members_order
+---
+id: No contact orders for domestic violence petitioners
+question: |
+  No contact orders
+subquestion: |
+  The judge can order ${ respondent_name } not to contact ${ petitioners_as_object } at all.
+
+  Or the judge can order that ${ respondent_name } is allowed to contact ${ petitioners_as_object } in certain ways. For example, ${ respondent_name } can only contact ${ petitioners_as_object } by text and it must be about the children and can only be weeknights between 5 and 7 pm.
+fields:
+  - What do you want the judge to order?: no_contact_order
+    input type: radio
+    choices:
+      - I do not need "no contact" in the protective order: any is fine
+      - No contact at all: none
+      - "${ respondent_name } can contact ${ petitioners_as_first_person_object } in some ways:": some
+  - note: |
+      Check all that apply.
+    js show if: |
+      val('no_contact_order') === 'some'
+  - by email: order_no_contact_except_by_email
+    datatype: yesno
+    js show if: |
+      val('no_contact_order') === 'some'
+  - email address: order_no_contact_except_by_email_address
+    js show if: |
+      val('no_contact_order') === 'some' && val('order_no_contact_except_by_email') == true
+  - "through an attorney": no_contact_except_by_attorney
+    datatype: yesno
+    js show if: |
+      val('no_contact_order') === 'some'
+  - "telephone call": no_contact_except_by_phone
+    datatype: yesno
+    js show if: |
+      val('no_contact_order') === 'some'
+  - "phone number:": contact_phone_number
+    js show if: |
+      val('no_contact_order') === 'some' && val('no_contact_except_by_phone')
+  - "text": no_contact_except_by_text
+    datatype: yesno
+    js show if: |
+      val('no_contact_order') === 'some'
+  - "text number:": contact_by_text_number
+    js show if: |
+      val('no_contact_order') === 'some' && val('no_contact_except_by_text') 
+  - "other messaging app": no_contact_except_by_message_app
+    datatype: yesno
+    js show if: |
+      val('no_contact_order') === 'some'
+  - "messaging app": contact_message_app
+    js show if: |
+      val('no_contact_order') === 'some' && val('no_contact_except_by_message_app')
+  - "social media": no_contact_except_by_social_media
+    datatype: yesno
+    js show if: |
+      val('no_contact_order') === 'some'
+  - "What social media?": contact_social_media
+    js show if: |
+      val('no_contact_order') === 'some' && val('no_contact_except_by_social_media')
+  - "through a third person (such as a grandparent)": no_contact_except_by_3rd_party
+    datatype: yesno
+    js show if: |
+      val('no_contact_order') === 'some'
+  - name: contact_by_3rd_party_name
+    js show if: |
+      val('no_contact_order') === 'some' && val('no_contact_except_by_3rd_party')
+  - "other": no_contact_except_other
+    datatype: yesno
+    js show if: |
+      val('no_contact_order') === 'some'
+  - "other (describe):": contact_by_other_description
+    js show if: |
+      val('no_contact_order') === 'some' && val('no_contact_except_other')
+---
+comment: |
+  3. other places to stay away from, and the exceptions (the stay-away-from-home screens are in the merged file)
+
+---
+id: Other places Respondent must stay away from
+question: |
+  Other  places to stay away from and not contact
+subquestion: |
+  If the judge orders ${ respondent_name } to stay away from a location, the address will be on the court order so ${ respondent_name } knows where to stay away from and law enforcement can enforce it.
+fields:
+  - "Do you want the judge to order ${ respondent_name } to stay away from anywhere else?": order_stay_away_places
+    input type: radio
+    label above field: True
+    choices:
+      - "No": False
+      - "Yes, I want ${ respondent_name } to stay away from:": True
+  - "${ petitioners_as_first_person_possessive  } job": stay_away_job
+    datatype: yesno
+    show if: order_stay_away_places
+  - Street address (job): stay_away_job_address
+    required: False
+    js show if: |
+      val('order_stay_away_places') == true && val('stay_away_job') == true
+  - Distance to stay away from (job): stay_away_job_distance
+    required: False
+    js show if: |
+      val('order_stay_away_places') == true && val('stay_away_job') == true
+  - Does ${ respondent_name } also work here?: other_parties[0].works_at_stay_away_job
+    datatype: yesnoradio
+    js show if: |
+      val('order_stay_away_places') == true && val('stay_away_job') == true && ${ 'true' if no_domestic_violence_relationship else 'false' }
+  - Do you also want the judge to order ${ respondent_name } not to contact ${ petitioner_possessive_pronoun } job?: other_parties[0].not_contact_petitioners_job
+    datatype: yesnoradio
+    label above field: True
+    js show if: |
+      val('order_stay_away_places') == true && val('stay_away_job') == true && ${ 'false' if no_domestic_violence_relationship else 'true' }
+  - "${ petitioners_as_first_person_possessive } school": stay_away_school
+    datatype: yesno
+    show if: order_stay_away_places
+  - Street address (school): stay_away_school_address
+    required: False
+    js show if: |
+      val('order_stay_away_places') == true && val('stay_away_school') == true
+  - Distance to stay away from (school): stay_away_school_distance
+    required: False
+    js show if: |
+      val('order_stay_away_places') == true && val('stay_away_school') == true
+  - Does ${ respondent_name } also go to school here?: other_parties[0].goes_to_stay_away_school
+    datatype: yesnoradio
+    js show if: |
+      val('order_stay_away_places') == true && val('stay_away_school') == true && ${ 'true' if no_domestic_violence_relationship else 'false' }
+  - Do you also want the judge to order ${ respondent_name } not to contact ${ petitioner_possessive_pronoun } school also?: other_parties[0].not_contact_petitioners_school
+    datatype: yesnoradio
+    label above field: True
+    js show if: |
+      val('order_stay_away_places') == true && val('stay_away_school') == true && ${ 'false' if no_domestic_violence_relationship else 'true' }
+  - "${ petitioners_as_first_person_possessive  } children's school": stay_away_childrens_school
+    datatype: yesno
+    show if: order_stay_away_places
+  - Street address (children's school): stay_away_childrens_school_address
+    required: False
+    js show if: |
+      val('order_stay_away_places') == true && val('stay_away_childrens_school') == true
+  - Distance to stay away from (children's school): stay_away_childrens_school_distance
+    required: False
+    js show if: |
+      val('order_stay_away_places') == true && val('stay_away_childrens_school') == true
+  - Does ${ respondent_name } have a child who also goes to school here?: other_parties[0].has_child_at_stay_away_school
+    datatype: yesnoradio
+    label above field: True
+    js show if: |
+      val('order_stay_away_places') == true && val('stay_away_childrens_school') == true && ${ 'true' if no_domestic_violence_relationship else 'false' }
+  - Do you also want the judge to order ${ respondent_name } not to contact ${ petitioner_possessive_pronoun } children's school?: other_parties[0].not_contact_childrens_school
+    datatype: yesnoradio
+    label above field: True
+    js show if: |
+      val('order_stay_away_places') == true && val('stay_away_childrens_school') == true && ${ 'false' if no_domestic_violence_relationship else 'true' }
+  - "Other. You can put private places or public places where ${ petitioners_as_subject } ${ 'spends' if petitioner_group == 'one person' else 'spend' } a lot of time. For example, ${ petitioners_as_first_person_possessive } mother's house": other_places_to_stay_away_from.there_are_any
+    datatype: yesnoradio
+    label above field: True
+    show if: order_stay_away_places
+---
+id: Other places Respondent must stay away from - details
+sets:
+  - "other_places_to_stay_away_from[i].address"
+question: |
+  What other places do you want the judge to order ${ respondent_name } to stay away from?
+subquestion: |
+  % if stay_away_job or stay_away_school or stay_away_childrens_school:
+  You have already asked the judge to order ${ respondent_name } to stay away from:
+  % if stay_away_job:
+  * ${ petitioner_possessive_pronoun } job
+  % endif
+  % if stay_away_school:
+  * ${ petitioner_possessive_pronoun } school
+  % endif
+  % if stay_away_childrens_school:
+  * ${ petitioner_possessive_pronoun } children's school
+  % endif
+  % endif
+fields:
+  - "What is another place you need ${ respondent_name } to stay away from?": other_places_to_stay_away_from[i].name
+    label above field: True
+  - Street address: other_places_to_stay_away_from[i].address
+    required: False
+  - Distance to stay away from: other_places_to_stay_away_from[i].distance
+    required: False
+  - Do you want the judge to order ${ respondent_name } not to contact this place also?: other_places_to_stay_away_from[i].respondent_not_contact
+    datatype: yesnoradio
+    label above field: True
+    show if:
+      code: |
+        not no_domestic_violence_relationship
+---
+id: Other place to stay away from is complete
+sets: other_places_to_stay_away_from[i].complete
+code: |
+  other_places_to_stay_away_from[i].name
+  other_places_to_stay_away_from[i].address
+  other_places_to_stay_away_from[i].distance
+  if not no_domestic_violence_relationship:
+    other_places_to_stay_away_from[i].respondent_not_contact
+  other_places_to_stay_away_from[i].complete = True
+---
+id: Another other place to stay away from?
+question: |
+  Is there another place?
+subquestion: |
+  So far you have told us ${ respondent_name } needs to stay away from:
+
+  % for place in other_places_to_stay_away_from:
+  * ${ place.name }
+  % endfor
+fields:
+  - Is there another place you need ${ respondent_name } to stay away from?: other_places_to_stay_away_from.there_is_another
+    datatype: yesnoradio
+---
+id: Stay away places exceptions
+question: |
+  Exceptions to staying away 
+subquestion: |
+  % if order_stay_away_places:
+  You said you want ${ respondent_name } to stay away from: 
+  % if stay_away_job:
+  
+  * Your job
+  % endif
+  % if stay_away_school:
+  
+  * Your school
+  % endif
+  % if stay_away_childrens_school:
+  
+  * Your children's school
+  % endif
+  % if other_places_to_stay_away_from.there_are_any:
+  % for place in other_places_to_stay_away_from:
+  
+  * ${ place.name }
+  % endfor
+  % endif
+  % endif
+fields:
+  - "Describe any situations when ${ respondent_name } needs to go to any of these places": places_to_stay_away_from_exceptions
+    input type: area
+    required: False
+---
+id: Not to contact places exceptions
+question: |
+  Would ${ respondent_name } have a reason for going to any of the places you need them to stay away from?
+subquestion: |
+  % if order_stay_away_places:
+  These are the places you said you wanted ${ respondent_name } not to contact.
+
+  % if stay_away_job:
+  * Your job
+  % endif
+  % if stay_away_school:
+  * Your school
+  % endif
+  % if stay_away_childrens_school:
+  * Your children's school
+  % endif
+  % if other_places_to_stay_away_from.there_are_any:
+  % for place in other_places_to_stay_away_from:
+  * ${ place.name }
+  % endfor
+  % endif
+  % endif
+fields:
+  - "Describe any situations when ${ respondent_name } needs to contact any of these places": places_not_to_contact_exceptions
+    input type: area
+    required: False
+---
+comment: |
+  4. short-term protections ( temporary possession, support, other protections)
+---
+id: Temporary possession of petitioners residence
+question: |
+  Temporary possession of your residence
+subquestion: |
+  The judge can order that you have temporary possession and use of certain items.
+fields:
+  - note: |
+      Check the things you want the judge to order.
+  - "I want the judge to order that ${ petitioners_as_subject } can continue to live${ (' at ' + users[0].stay_away_home_address.on_one_line()) if showifdef('users[0].stay_away_home_address.address') else '' }:": temporary_possession_of_petitioners_residence
+    datatype: yesnowide
+    label above field: True
+  - Address: residence_for_temporary_possession
+    required: False
+    js show if: |
+      val('temporary_possession_of_petitioners_residence') && ${ 'false' if respondent_stay_away_from_petitioners_home else 'true' }
+  - "I want the judge to order that ${ petitioners_as_subject } get temporary possession of everything in this residence.": temporary_possession_of_everything_in_residence
+    datatype: yesnowide
+    label above field: True
+    show if: temporary_possession_of_petitioners_residence
+  - "I want the judge to order law enforcement to help ${ petitioners_as_first_person_object } take possession of this residence and remove ${ respondent_name } from the residence if necessary.": police_help_with_temporary_possession
+    datatype: yesnowide
+    label above field: True
+    help: |
+      If you do not ask for help now, and you need it later, you will have to file new paperwork to ask the judge and may have to come back to court.
+    show if: temporary_possession_of_petitioners_residence
+  - "I want the judge to order law enforcement to go with ${ respondent_name } **once** to recover ${ respondent_name }'s personal items, clothing, and...": police_accompany_respondent_to_collect_things
+    datatype: yesnowide
+    label above field: True
+    help: |
+      Law enforcement must notify ${ petitioners_as_object } of the time and date law enforcement will take ${ respondent_name } to the residence.  ${ petitioners_as_subject } may be there.  Any item ${ petitioners_as_subject } objects to ${ respondent_name } removing, law enforcement will restrain ${ respondent_name } from removing.
+  - List other things it is ok for ${ respondent_name } to get. : respondents_things
+    input type: area
+    label above field: True
+    required: False
+    show if: police_accompany_respondent_to_collect_things
+---
+id: Temporary possession of vehicles
+question: |
+  Temporary possession of vehicles
+fields:
+  - "I want the judge to order that I have temporary possession of this vehicle and have all keys to it:": order_vehicle_possession
+    datatype: yesnoradio
+  - Vehicle description: vehicle_description
+    required: False
+    show if: order_vehicle_possession
+  - License plate number: vehicle_license_plate
+    required: False
+    show if: order_vehicle_possession
+  - State on license plate: vehicle_license_plate_state
+    code: |
+      states_list()
+    default: ${ AL_DEFAULT_STATE }
+    required: False
+    show if: order_vehicle_possession
+  - "I want the judge to order law enforcement to help me take possession of this **vehicle**.": police_help_with_vehicle_possession
+    datatype: yesnoradio
+    label above field: True
+    show if: order_vehicle_possession
+  - note: |
+     If you do not ask for help now, and you need it later, you will have to file new paperwork to ask the judge and may have to come back to court.
+    show if: order_vehicle_possession
+---
+id: Temporary possession of personal items
+question: |
+  Temporary possession of personal items
+subquestion: |
+  The judge can order that you have temporary possession and use of certain items. Check all that apply:
+fields:
+  - "I want the judge to order that I have temporary possession of:": temporary_possession_of_personal_items
+    datatype: checkboxes
+    choices:
+      - "house keys": house keys
+      - "mailbox keys": mailbox keys
+      - "garage door opener": garage door opener
+      - "children's belongings": childrens belongings
+      - "clothes": clothes
+      - "medicine": medicine
+      - "children's medicine": childrens medicine
+      - "toiletries": toiletries
+      - "Medicare/Medicaid coupons": Medicare Medicaid coupons
+      - "food stamps": food stamps
+    none of the above: False
+    required: False
+  - I ask the judge to order law enforcement to help me take possession of certain items: help_get_items
+    datatype: yesno
+    label above field: True
+    js show if: |
+      val("temporary_possession_of_personal_items['house keys']") ||
+      val("temporary_possession_of_personal_items['mailbox keys']") ||
+      val("temporary_possession_of_personal_items['garage door opener']") ||
+      val("temporary_possession_of_personal_items['childrens belongings']") ||
+      val("temporary_possession_of_personal_items['clothes']") ||
+      val("temporary_possession_of_personal_items['medicine']") ||
+      val("temporary_possession_of_personal_items['childrens medicine']") ||
+      val("temporary_possession_of_personal_items['toiletries']") ||
+      val("temporary_possession_of_personal_items['Medicare Medicaid coupons']") ||
+      val("temporary_possession_of_personal_items['food stamps']")
+  - note: |
+      If you do not ask for help now, and you need it later, you will have to file new paperwork to ask the judge and may have to come back to court.
+    js show if: |
+      val("temporary_possession_of_personal_items['house keys']") ||
+      val("temporary_possession_of_personal_items['mailbox keys']") ||
+      val("temporary_possession_of_personal_items['garage door opener']") ||
+      val("temporary_possession_of_personal_items['childrens belongings']") ||
+      val("temporary_possession_of_personal_items['clothes']") ||
+      val("temporary_possession_of_personal_items['medicine']") ||
+      val("temporary_possession_of_personal_items['childrens medicine']") ||
+      val("temporary_possession_of_personal_items['toiletries']") ||
+      val("temporary_possession_of_personal_items['Medicare Medicaid coupons']") ||
+      val("temporary_possession_of_personal_items['food stamps']")
+---
+id: Temporary possession of personal records
+question: |
+  Personal papers
+subquestion: |
+  The judge can order that you have temporary possession and use of certain papers. Check all that apply:
+fields:
+  - "birth certificates": possess_birth_certificates
+    datatype: yesno
+  - belonging to: birth_certicate_names
+    show if: possess_birth_certificates
+  - passports: possess_passports
+    datatype: yesno
+  - belonging to: passport_names
+    show if: possess_passports
+  - immigration documents: possess_immigration_docs
+    datatype: yesno
+  - belonging to: immigration_docs_names
+    show if: possess_immigration_docs
+  - ANCSA Corpt. ID: possess_ancsa
+    datatype: yesno
+  - Tribal enrollment card: possess_tribal_card
+    datatype: yesno
+  - Certificate of Indian blood: possess_indian_blood_cert
+    datatype: yesno
+  - Other: possess_other
+    datatype: yesno
+  - Describe other personal items or papers you  want the judge to order you get: possess_other_description
+    label above field: True
+    show if: possess_other
+  - I ask the court to order law enforcement to help me take possession of personal documents: help_get_documents
+    datatype: yesno
+    label above field: True
+    js show if: |
+      val('possess_birth_certificates') || val('possess_passports') || val('possess_immigration_docs') || val('possess_ancsa') || val('possess_tribal_card') || val('possess_indian_blood_cert') || val('possess_other')
+  - note: |
+      If you do not ask for help now, and you need it later, you will have to file new paperwork to ask the judge and may have to come back to court.
+    js show if: |
+      val('possess_birth_certificates') || val('possess_passports') || val('possess_immigration_docs') || val('possess_ancsa') || val('possess_tribal_card') || val('possess_indian_blood_cert') || val('possess_other')
+---
+id: Temporary possession of pets
+question: |
+  Temporary possession of pets
+fields:
+  - "I want the judge to order that I have temporary possession of a pet": order_possess_pet
+    datatype: yesno
+    label above field: True
+  - "Type of animal:": possess_pet_type
+    show if: order_possess_pet
+  - "Pet's name": possess_pet_name
+    show if: order_possess_pet
+  - I ask the court to order law enforcement to help me take possession of a pet: order_help_possess_pet
+    datatype: yesno
+    label above field: True
+    show if: order_possess_pet
+  - note: |
+      If you do not ask for help now, and you need it later, you will have to file new paperwork to ask the judge and may have to come back to court.
+    show if: order_possess_pet
+---
+id: Law enforcement assistance for temporary possession of items and pets
+question: |
+  Law enforcement assistance to get temporary possession of personal items and pets
+subquestion: |
+  You asked the judge for temporary possession of:
+
+  % for item in temporary_possession_of_personal_items.true_values():
+  * ${ item }
+  % endfor
+  % if possess_birth_certificates:
+  * birth certificates${ (' belonging to ' + birth_certicate_names) if showifdef('birth_certicate_names') else '' }
+  % endif
+  % if possess_passports:
+  * passports${ (' belonging to ' + passport_names) if showifdef('passport_names') else '' }
+  % endif
+  % if possess_immigration_docs:
+  * immigration documents${ (' belonging to ' + immigration_docs_names) if showifdef('immigration_docs_names') else '' }
+  % endif
+  % if possess_ancsa:
+  * ANCSA Corp. ID
+  % endif
+  % if possess_tribal_card:
+  * Tribal enrollment card
+  % endif
+  % if possess_indian_blood_cert:
+  * Certificate of Indian blood
+  % endif
+  % if possess_other:
+  * ${ possess_other_description if showifdef('possess_other_description') else 'other personal items or papers' }
+  % endif
+  % if order_possess_pet:
+  * a pet${ (' (' + possess_pet_type + ')') if showifdef('possess_pet_type') else '' }${ (', ' + possess_pet_name) if showifdef('possess_pet_name') else '' }
+  % endif
+fields:
+  - "I ask the court to issue an order requiring law enforcement to help me take possession of the items listed above.": help_get_temporary_possession_items
+    datatype: yesnoradio
+    label above field: True
+  - note: |
+      If you do not ask for help now, and you need it later, you will have to file new paperwork to ask the judge and may have to come back to court.
+---
+id: Spousal Support
+question: |
+  Spousal Support
+subquestion: |
+  The judge can order spousal support in certain circumstances.  This is most common when the respondent is in the military and the judge orders the respondent to pay the petitioner part of their dependency pay.
+fields:
+  - "I want the judge to order spousal support each month.": order_spousal_support
+    datatype: yesno
+  - "Monthly amount": spousal_support_needed
+    datatype: currency
+    required: False
+    show if: order_spousal_support
+  - This is necessary because: spousal_support_needed_reason
+    show if: order_spousal_support
+---
+id: Other protections
+question: |
+  Other protections
+fields:
+  - "I want the judge to order: Check all that apply.": order_other_short_term_protections
+    datatype: checkboxes
+    choices:
+      - "${ respondent_name } not to sell or dispose of any of your personal property, any property we jointly hold, or any disputed property.": not bother property
+      - "${ respondent_name } not to enter, follow, or interfere with the operation of any vehicle occupied by you or in possession.": not bother vehicle
+      - "${ respondent_name } not to possess or use controlled substances.": not use substances
+      - Other: other short term protections
+  - Describe other protections you need the judge to order: other_short_term_protections_description
+    datatype: area
+    js show if: |
+      val("order_other_short_term_protections['other short term protections']")
+---
+id: Other protections requested by sexual assault or stalking petitioners
+question: |
+  Other protections for sexual assault or stalking petitioners
+fields:
+  - "Do you want to ask the judge to order any other protections for ${ petitioners_as_object }?": want_other_protections_for_sa_st
+    datatype: yesnoradio
+    label above field: True
+  - What protections: other_protections_requested_by_sexual_assault_or_stalking_petitioners
+    datatype: area
+    show if: want_other_protections_for_sa_st
+---
+comment: |
+  5. custody and support (children, jurisdiction, custody orders, visitation, child support)
+  Only for domestic_violence is True (DV-100 / DV-100m). Not asked for sexual assault or stalking.
+---
+id: Custody and support
+question: |
+  Children
+fields:
+  - I want to ask the judge for: order_custody_and_support
+    datatype: checkboxes
+    choices:
+      - "a temporary schedule for the children": temporary custody
+      - child support order for minor children: child support
+    none of the above: |
+      Neither
+---
+id: Number of children
+question: |
+  How many children do you need the order for?
+fields:
+  - Number of children: children.target_number
+    datatype: integer
+    min: 1
+---
+id: list of children
+sets:
+  - "children[i].name.first"
+  - "children[i].name.middle"
+  - "children[i].name.last"
+  - "children[i].name.suffix"
+question: |
+  % if children.target_number == 1:
+  Tell the court about your child
+  % else:
+  Tell the court about your ${ ordinal(i) } child
+  % endif
+fields:
+  - code: |
+      children[i].name_fields()
+  - Birthdate: children[i].birthdate
+    datatype: date
+  - Your relationship to child: children[i].relationship_to_petitioner
+  - ${ respondent_name }'s relationship to child: children[i].relationship_to_respondent
+
+---
+id: child is complete
+sets: children[i].complete
+code: |
+  children[i].name.first
+  children[i].birthdate
+  children[i].relationship_to_petitioner
+  children[i].relationship_to_respondent
+  children[i].complete = True
+---
+id: Jurisdiction
+question: |
+  Jurisdiction
+fields:
+  - "Have the children lived in Alaska for the past six months?": jurisdiction
+    datatype: yesnoradio
+  - "Who has the children now?": who_has_children_now
+    input type: radio
+    choices:
+      - Me: petitioner
+      - ${ respondent_name }: respondent
+      - Someone else: someone
+  - Name of person who has children now: person_who_has_children_now
+    label above field: True
+    show if: 
+      variable: who_has_children_now
+      is: someone
+  - Does law enforcement need to help get the children from someone?: help_get_children_from_someone
+    datatype: yesnoradio
+    label above field: True
+  - note: |
+      If you do not ask for help now, and you need it later, you will have to file new paperwork to ask the judge and may have to come back to court.
+  - "Who should law enforcement give the children to?": person_law_enforcement_give_kids_to
+    input type: radio
+    choices:
+      - Me: petitioner
+      - ${ respondent_name }: respondent
+      - Someone else: someone
+    show if: help_get_children_from_someone
+  - Name of person law enforcement should give the children to: person_law_enforcement_give_kids_to_name
+    label above field: True
+    show if:
+      variable: person_law_enforcement_give_kids_to
+      is: someone
+---
+id: Custody orders
+question: |
+  Custody orders
+subquestion: |
+  You are asking for
+  % if order_custody_and_support['temporary custody'] and order_custody_and_support['child support']:
+  temporary physical custody and child support
+  % elif order_custody_and_support['temporary custody']:
+  temporary physical custody
+  % else:
+  child support
+  % endif
+  for:
+
+  % for child in children:
+  * ${ child.name.full() }, born ${ child.birthdate }
+  % endfor
+fields:
+  - Do you have any custody orders for the children?: custody_orders.there_are_any
+    datatype: yesnomaybe
+---
+id: Custody order details
+sets:
+  - custody_orders[i].applies_to
+  - custody_orders[i].state
+  - custody_orders[i].case_number
+  - custody_orders[i].granted_to
+question: |
+  % if len(custody_orders) > 1:
+  Tell the court about your ${ ordinal(i) } custody order
+  % else:
+  Tell the court about your custody order
+  % endif
+fields:
+  - Which children does the order apply to?: custody_orders[i].applies_to
+    datatype: object_checkboxes
+    choices: children
+    default: children
+    none of the above: False
+  - State that issued the order: custody_orders[i].state
+    code: |
+      states_list()
+    default: ${ AL_DEFAULT_STATE }
+  - Case number, if you know it: custody_orders[i].case_number
+    required: False
+  - Who does the order grant custody to?: custody_orders[i].granted_to
+---
+id: custody order is complete
+sets: custody_orders[i].complete
+code: |
+  custody_orders[i].applies_to
+  custody_orders[i].state
+  custody_orders[i].case_number
+  custody_orders[i].granted_to
+  custody_orders[i].complete = True
+---
+id: Another custody order
+question: |
+  Do you have another custody order?
+subquestion: |
+  So far you have listed:
+
+  % for order in custody_orders:
+  
+  * ${ order.state }, case number ${ order.case_number if order.case_number else 'not given' }, custody to ${ order.granted_to }
+  % endfor
+field: custody_orders.there_is_another
+buttons:
+  - "There is another custody order.": True
+  - "I do not know of another custody order.": False
+---
+id: Visitation
+question: |
+  Visitation
+subquestion: |
+  The court may give visitation to ${ respondent_name } if it is safe for you and the children.  If the judge orders that ${ respondent_name } has parenting time (custody or visitation) with the children, what would be safe and reasonable?
+fields:
+  - note: |
+      Please be specific about dates and times and how exchanges of the children should happen.
+  - Describe a safe and reasonable Parenting Time schedule: visitation_schedule
+    input type: area
+    label above field: True
+---
+id: Child support
+question: |
+  Child support
+subquestion: |
+  [education - most common in a long-term protective order.  When you prepare for the long-term hearing, gather as much information as you can to bring the judge and fill out the [DR-305](https://ak-courts.info/dr305).  You can also start a case at (Child Support Enforcement Division (CSED))[https://childsupport.alaska.gov/] to get an order for child support.
+fields:
+  - I request that Respondent pay child support to: person_to_get_child_support
+    required: False
+  - Respondent's job: other_parties[0].occupation
+    required: False
+  - Name of Respondent's employer: other_parties[0].employer
+    required: False
+  - Respondent's **monthly** take-home pay is $: other_parties[0].monthly_income
+    datatype: currency
+    required: False
+  - "How do you want to be paid child support (example Venmo, bank transfer, checks)?": child_support_payment_method
+    required: False
+
+---
+comment: |
+  6. long-term protections (costs and expenses, other long-term protections, long-term hearing)
+---
+id: Long-term protections
+question: |
+  Long-term order protections
+subquestion: |
+  Some protections you can only get in a long-term order.  In the next set of questions, you can ask the judge for long-term protections.
+continue button field: long_term_protections
+---
+id: Costs and expenses
+question: |
+  Costs and expenses
+subquestion: |
+  I want ${ respondent_name } to pay for expenses related to filing this protective order. Check all that apply:
+fields:
+  - costs and fees: order_costs_and_fees
+    datatype: yesno
+  - How much?: costs_and_fees_amount
+    datatype: currency
+    show if: order_costs_and_fees
+  - who to pay?: costs_and_fees_who_to_pay
+    show if: order_costs_and_fees
+  - All attorney fees: all_attorney_fees
+    datatype: yesno
+  - "Other. For example: medical expenses, counseling, shelter, and repair or replacement of damaged property.": other_costs_or_expenses
+    datatype: yesno
+    label above field: True
+---
+id: Other costs and expenses details
+question: |
+  Other costs and expenses
+subquestion: |
+  If you have other costs and expenses, you can list them here.
+fields:
+  - What is the expense?: other_expenses[i].expense
+  - How much? $: other_expenses[i].amount
+    datatype: currency
+  - Who to pay?: other_expenses[i].who_to_pay
+---
+id: Other expense is complete
+sets: other_expenses[i].complete
+code: |
+  other_expenses[i].expense
+  other_expenses[i].amount
+  other_expenses[i].who_to_pay
+  other_expenses[i].complete = True
+---
+id: Another expense
+question: |
+  Do you have another expense?
+subquestion: |
+  So far you have listed:
+
+  % for expense in other_expenses:
+  * ${ expense.expense}, ${ currency(expense.amount) }
+  % endfor
+field: other_expenses.there_is_another
+buttons:
+  - "I have another expense.": True
+  - "I do not have another expense.": False
+---
+id: Other Long-Term Protections
+question: |
+  Other Long-Term Protections
+fields:
+  - I want the following protections: order_other_long_term_protections
+    datatype: checkboxes
+    choices:
+      - "${ respondent_name } not to use or possess a deadly weapon, including a firearm.": not use or possess deadly weapon
+      - "${ respondent_name } to surrender any firearm that ${ respondent_name } owns or possesses.": surrender firearm
+      - "${ respondent_name } not to use or possess controlled substances.": not use or possess controlled substances
+      - "${ respondent_name } to enroll in and complete, at their expense a program for the rehabilitation of batterers, also called (Domestic Violence Intervention & Accountability Programs (DVIPA))[https://dps.alaska.gov/cdvsa/bip/]. ": DVIPA
+      - "${ respondent_name } to enroll in and complete, at their expense program for a treatment for substance abuse.": substance abuse program
+      - Other: other
+  - Other requests for long-term protection: other_long_term_protections_description
+    datatype: area
+    js show if: |
+      val("order_other_long_term_protections['other']")
+---
+comment: |
+  7. open cases and other cases
+  (Long-term phone/Zoom hearing moved to id: Court Hearings, after Law Enforcement Information.)
+---
+
+id: Open cases
+question: |
+  Open cases
+subquestion: |
+  % if no_domestic_violence_relationship:
+  Do you know of any **open** court cases, in Alaska or elsewhere, that involve you or ${ respondent_name }?:
+  % else:
+  Do you know of any **open** domestic violence criminal cases or **open** civil court cases, such as divorce or custody, in Alaska or elsewhere, that involve you or ${ respondent_name }?
+  % endif
+fields:
+  - Open cases: open_cases.there_are_any
+    datatype: yesnoradio
+---
+id: Open case details
+sets:
+  - open_cases[i].case_type
+  - open_cases[i].court_location
+  - open_cases[i].person_involved
+question: |
+  % if len(open_cases) > 1:
+  Tell the court about the ${ ordinal(i) } open case
+  % else:
+  Tell the court about the open case
+  % endif
+subquestion: |
+  % if showifdef('custody_orders.there_are_any'):
+  List all cases, even if you included it in the custody order section.
+  % else:
+  List all cases.
+  % endif
+fields:
+  - Type of case: open_cases[i].case_type
+  - Court location: open_cases[i].court_location
+  - Who is involved in this case?: open_cases[i].person_involved
+    input type: radio
+    choices:
+      - Me: petitioner
+      - ${ respondent_name }: respondent
+      - Both of us: both
+---
+id: open case is complete
+sets: open_cases[i].complete
+code: |
+  open_cases[i].case_type
+  open_cases[i].court_location
+  open_cases[i].person_involved
+  open_cases[i].complete = True
+---
+id: Another open case
+question: |
+  Is there another open case?
+subquestion: |
+  So far you have listed:
+
+  % for case in open_cases:
+  * ${ case.case_type }, ${ case.court_location }
+  % endfor
+fields:
+  - Another open case: open_cases.there_is_another
+    input type: radio
+    choices:
+      - "There is another open case.": True
+      - "I do not know of another open case.": False
+---
+id: Other cases there are any
+question: |
+  Other cases
+subquestion: |
+  % if no_domestic_violence_relationship:
+  List any other cases that involve ${ respondent_name } and you think are important for the judge to know about:
+  % else:
+  You can tell the judge about other cases you think are important for them to know about.
+
+  For example: criminal convictions for domestic violence offenses, prior protective orders, minor guardianship or Child in Need of Aid cases that involve the children, and closed custody cases can help the judge make a decision.
+  % endif
+fields:
+  - "Do you want to list any other cases?": other_cases.there_are_any
+    datatype: yesnoradio
+  - note: |
+      **Both you and ${ respondent_name } must tell the court of any court cases involving either of you that arise while a petition for protective order is pending.  [AS 18.65.865(d)](https://www.akleg.gov/basis/statutes.asp#18.65.865).**
+---
+id: Other case details
+sets:
+  - other_cases[i].case_type
+  - other_cases[i].court_location
+question: |
+  % if len(other_cases) > 1:
+  Tell the court about the ${ ordinal(i) } other case
+  % else:
+  Tell the court about the other case
+  % endif
+fields:
+  - Type of case: other_cases[i].case_type
+  - Court location: other_cases[i].court_location
+---
+id: other case is complete
+sets: other_cases[i].complete
+code: |
+  other_cases[i].case_type
+  other_cases[i].court_location
+  other_cases[i].complete = True
+---
+id: Another other case
+question: |
+  Do you have another case to list?
+subquestion: |
+  So far you have listed:
+
+  % for case in other_cases:
+  * ${ case.case_type }, ${ case.court_location }
+  % endfor
+fields:
+  - Another case: other_cases.there_is_another
+    input type: radio
+    choices:
+      - "Yes, there is another case.": True
+      - "No, I do not know of another case.": False
+---
+---
+id: Great job!  You are almost done.
+question: |
+  Great job! You are almost done
+subquestion: |
+    The court and law enforcement also need information about ${ respondent_name } to give ${ respondent_name } copies of any court orders ${ "and your petition for a long-term protective order" if term in ('1 year', 'both') else ""}.
+
+    Law enforcement will use this information to help find ${ respondent_name }.
+
+    After law enforcement gives ${ respondent_name }  a copy of the protective order, it is a crime for ${ respondent_name } to violate the order.  If you do not know an answer, you can leave it blank.  It does not affect the judge's decision.
+continue button field: great_job_you_are_almost_done
+---
+id: Respondent information
+question: |
+  Respondent information
+subquestion: |
+  Answer as many questions as much as you can.
+fields:
+  - "Does ${ respondent_name } have any other names or nicknames?": other_parties_aliases
+    datatype: yesnomaybe
+  - What other names do people know ${ respondent_name } as?: other_parties[0].alias_text_list
+    datatype: area
+    show if: other_parties_aliases
+  - "How tall is ${ respondent_name }?": other_parties[0].height
+    required: False
+    hint: e.g., 5 foot 10 inches
+    validate: |
+      # If the user entry only includes digits, prompt for a unit as well
+      lambda y: True if not y.isnumeric() else validation_error(word("Please include a unit. E.g., 6 foot 1 inch."))
+  - "How much does ${ respondent_name } weigh?": other_parties[0].weight
+    hint: e.g., 180 pounds
+    required: False
+    validate: |
+      lambda y: True if not y.isnumeric() else validation_error(word("Please include a unit. E.g., 180 pounds."))
+  - Eye color: other_parties[0].eye_color
+    required: False
+  - Hair color: other_parties[0].hair_color
+    required: False
+  - Sex: other_parties[0].sex
+    required: False
+  - note: |
+      Using your own words, briefly describe anything else that can help law enforcement identify ${respondent_name}
+  - "${respondent_name }'s physical appearance": other_parties[0].physical_other_details
+    hint: e.g., details about tattoo, unusual walk, etc.
+    required: False
+validation code: |
+  if len(str(showifdef('other_parties[0].physical_other_details', '') or '')) > 88:
+    validation_error("There is only space for 88 characters on the form.", field='other_parties[0].physical_other_details')
+---
+id: Respondent's residence for domestic violence petitioners
+sets:
+  - respondent_residence_same_as_mailing
+  - respondent_residence_description
+question: |
+  Where does ${ respondent_name } live?
+fields:
+  - code: |
+      ([{'label': 'Does ' + str(respondent_name) + ' live at ' + other_parties[0].address.on_one_line() + '?',
+         'field': 'respondent_residence_same_as_mailing',
+         'datatype': 'yesnoradio',
+         'label above field': True},
+        {'label': 'Where does ' + str(respondent_name) + ' live?',
+         'field': 'respondent_residence_description',
+         'input type': 'area',
+         'required': False,
+         'js show if': 'val("respondent_residence_same_as_mailing") === false'}]
+       if showifdef('other_parties[0].address_known', False) else
+       [{'label': 'Where does ' + str(respondent_name) + ' live?',
+         'field': 'respondent_residence_description',
+         'input type': 'area',
+         'required': False}])
+---
+id: respondent current location
+code: |
+  if len(str(respondent_residence).strip()) and respondent_at_residence_now:
+    respondent_current_location = respondent_residence
+  else:
+    respondent_current_location = respondent_current_location_description
+---
+id: Where is respondent now
+sets:
+  - respondent_at_residence_now
+  - respondent_current_location_description
+question: |
+  Where is ${ respondent_name } now?
+fields:
+  # With no known residence, only the description box is on the screen (so no js show if names a missing field).
+  - code: |
+      ([{'label': 'Is ' + str(respondent_name) + ' at ' + str(respondent_residence) + ' right now?',
+         'field': 'respondent_at_residence_now',
+         'datatype': 'yesnoradio',
+         'label above field': True},
+        {'label': 'Where is ' + str(respondent_name) + ' now (street address or specific physical description of the place)?',
+         'field': 'respondent_current_location_description',
+         'input type': 'area',
+         'required': False,
+         'label above field': True,
+         'js show if': 'val("respondent_at_residence_now") === false'}]
+       if len(str(respondent_residence).strip()) else
+       [{'label': 'Where is ' + str(respondent_name) + ' now (street address or specific physical description of the place)?',
+         'field': 'respondent_current_location_description',
+         'input type': 'area',
+         'required': False,
+         'label above field': True}])
+---
+id: Information about respondent's home
+question: |
+  Information about ${ respondent_name }'s home
+fields:
+  - Building type - check all that apply: other_parties[0].building_type
+    datatype: checkboxes
+    required: False
+    choices:
+      - "log house": log
+      - "frame house": frame
+      - "apartment": apartment
+      - "duplex": duplex
+      - "separate garage": separate_garage
+      - "attached garage": attached_garage
+    none of the above: |
+      None of the above
+  - note: |
+      **Building details**
+  - Number of floors: other_parties[0].house_floors
+    required: False
+  - Main color: other_parties[0].house_main_color
+    required: False
+  - Trim color: other_parties[0].house_trim_color
+    required: False
+  - Hazards at ${ respondent_name }'s home (dogs, traps, guns): other_parties[0].home_hazards
+    required: False
+    label above field: True
+  - Does law enforcement need a 4x4 to get to ${ respondent_name }'s home?: other_parties[0].access_need_4x4
+    datatype: yesnoradio
+    required: False
+    label above field: True
+---
+id: Respondent's employer
+question: |
+  ${ respondent_name }'s employer
+fields:
+  # Prefills from id: Child support when that screen already set these.
+  - ${ respondent_name }'s job: other_parties[0].occupation
+    required: False
+  - ${ respondent_name }'s employer: other_parties[0].employer
+    required: False
+  - Employer address: other_parties[0].employer_address
+    input type: area
+    required: False
+  - Work phone: other_parties[0].work_phone
+    required: False
+  - Work hours: other_parties[0].work_hours
+    required: False
+  - ${ respondent_name }'s supervisor's name: other_parties[0].work_supervisor
+    required: False
+    label above field: True
+continue button field: respondent_employer_info
+validation code: |
+  if defined('other_parties[0].work_phone') and len(other_parties[0].work_phone):
+    if not phone_number_is_valid(other_parties[0].work_phone):
+      validation_error("Please enter a phone number in the format (xxx) xxx-xxxx (US numbers only)", field="other_parties[0].work_phone")
+    other_parties[0].work_phone = phone_number_formatted(other_parties[0].work_phone)
+---
+id: Respondent's vehicle information
+question: |
+  ${ respondent_name }'s vehicle information
+fields:
+  - note: |
+      **${ respondent_name }'s main vehicle**
+  - Make: other_parties[0].vehicle_make
+    required: False
+  - Model: other_parties[0].vehicle_model
+    required: False
+  - Color: other_parties[0].vehicle_color
+    required: False
+  - Year: other_parties[0].vehicle_year
+    required: False
+  - Plate number: other_parties[0].vehicle_plate
+    required: False
+  - State: other_parties[0].vehicle_plate_state
+    input type: dropdown
+    default: ${ AL_DEFAULT_STATE }
+    code: |
+      states_list()
+    required: False
+  - Vehicle type - check all that apply: other_parties[0].vehicle_types
+    datatype: checkboxes
+    required: False
+    choices:
+      - "2-door car": 2_door
+      - "4-door car": 4_door
+      - "SUV": suv
+      - "van": van
+      - "pickup truck": pickup
+      - "canopy": canopy
+      - "toolbox": toolbox
+      - "camper": camper
+  - Other descriptors: other_parties[0].vehicle_other
+    input type: area
+    required: False
+  - Describe any other vehicles ${ respondent_name } uses: other_parties[0].other_vehicles
+    input type: area
+    required: False
+    label above field: True
+---
+id: Notice to respondent before filing
+question: |
+  Notice to ${ respondent_name }
+subquestion: |
+  You don’t have to tell ${ respondent_name } that you are asking for a protective order. But if you did tell ${ respondent_name } you were going to file a petition, describe your efforts below.
+fields:
+  - Did you notify ${ respondent_name } before filing this petition?: other_parties[0].notified_before_filing
+    datatype: yesnoradio
+    label above field: True
+  - How did you notify ${ respondent_name }?: other_parties[0].notify_efforts
+    input type: area
+    label above field: True
+    show if: other_parties[0].notified_before_filing
+---
+id: Officer safety information
+question: |
+  Officer safety information
+fields:
+  - Has ${ respondent_name } had any previous contact with law enforcement?: other_parties[0].previous_police_contact
+    datatype: yesnomaybe
+    required: False
+    label above field: True
+  - Explain: other_parties[0].previous_police_contact_explanation
+    input type: area
+    required: False
+    show if: other_parties[0].previous_police_contact
+  - Did ${ respondent_name } ever threaten the petitioner, family, or law enforcement?: other_parties[0].made_threats
+    datatype: yesnomaybe
+    required: False
+    label above field: True
+  - Describe the threat: other_parties[0].threats_description
+    input type: area
+    required: False
+    show if: other_parties[0].made_threats
+  - Which of these weapons does ${ respondent_name } have access to?: other_parties[0].possible_weapons
+    datatype: checkboxes
+    required: False
+    label above field: True
+    choices:
+      - pistol
+      - rifle
+      - knife
+      - some other weapon: other
+      - None that I know about: none
+  - What other weapon or weapons?: other_parties[0].other_weapons
+    required: False
+    show if: other_parties[0].possible_weapons['other']
+  - What may officers expect of ${ respondent_name }'s mental state? Include any alcohol or drug use.: other_parties[0].mental_health_substance_history
+    input type: area
+    required: False
+    label above field: True
+  # Domestic violence only. Lists open cases that already involve the respondent, then asks about any other
+  # (or any) pending legal action. Built in Python so the note and label can change with the case list.
+  - code: |
+      ([] if not showifdef('domestic_violence', False) else (
+        (lambda cases: (
+          ([{'note':
+              '<p>You already told us about these open cases involving '
+              + str(respondent_name) + ':</p><ul>'
+              + ''.join(
+                  '<li>' + str(c.case_type) + ', ' + str(c.court_location) + '</li>'
+                  for c in cases)
+              + '</ul>'}]
+            if cases else [])
+          + [{'label':
+                ('Tell law enforcement about any other legal action pending that involves '
+                 + str(respondent_name)
+                 + ' (child custody, eviction, bankruptcy, repossession of property)?')
+                if cases else
+                ('Tell the court about any legal action pending that involves '
+                 + str(respondent_name)
+                 + ' (child custody, eviction, bankruptcy, repossession of property)?'),
+              'field': 'other_parties[0].legal_action_pending_description',
+              'input type': 'area',
+              'required': False,
+              'label above field': True},
+             {'label': "I do not know of any other pending legal action",
+              'field': 'other_parties[0].legal_action_pending_unknown',
+              'datatype': 'yesno'}]
+        ))([c for c in open_cases if c.person_involved in ('respondent', 'both')])
+      ))
+continue button field: officer_safety_info
+validation code: |
+  # DV-127 weapons fields are free text, so turn the checkboxes into one line of text.
+  if defined('other_parties[0].possible_weapons'):
+    weapons = other_parties[0].possible_weapons
+    if weapons['none'] and any(weapons[k] for k in ('pistol', 'rifle', 'knife', 'other')):
+      validation_error("If you choose “None that I know about,” uncheck the other weapon boxes.", field='other_parties[0].possible_weapons')
+    if weapons['none']:
+      other_parties[0].weapons_accessible = "None that I know about"
+    else:
+      labels = []
+      for key in ('pistol', 'rifle', 'knife', 'other'):
+        if not weapons[key]:
+          continue
+        if key == 'other':
+          other_text = str(showifdef('other_parties[0].other_weapons', '') or '').strip()
+          labels.append(other_text if other_text else 'some other weapon')
+        else:
+          labels.append(key)
+      if labels:
+        other_parties[0].weapons_accessible = ', '.join(labels)
+  # Legal action: if they check "I don't know of any," that is what the DV-127 should print.
+  if showifdef('domestic_violence', False) and showifdef('other_parties[0].legal_action_pending_unknown', False):
+    other_parties[0].legal_action_pending_description = "I do not know of any."
+---
+comment: |
+  Court contact values used to prefill id: Law Enforcement Information.
+  Confidential court values are preferred when the petitioner marked that method confidential.
+code: |
+  if advocate_is_contact_person:
+    court_main_phone_number = str((showifdef('advocate.confidential_phone_number') if showifdef('court_main_phone_confidential', False) else showifdef('advocate.phone_number')) or '').strip()
+  else:
+    court_main_phone_number = str((showifdef('users[0].confidential_phone_number') if showifdef('court_main_phone_confidential', False) else showifdef('users[0].phone_number')) or '').strip()
+---
+code: |
+  if advocate_is_contact_person:
+    court_other_phone_number = str((showifdef('advocate.confidential_other_number') if showifdef('court_other_phone_confidential', False) else showifdef('advocate.other_number')) or '').strip()
+  else:
+    court_other_phone_number = str((showifdef('users[0].confidential_other_number') if showifdef('court_other_phone_confidential', False) else showifdef('users[0].other_number')) or '').strip()
+---
+code: |
+  if advocate_is_contact_person:
+    court_email_address = str((showifdef('advocate.confidential_email') if showifdef('court_email_confidential', False) else showifdef('advocate.email')) or '').strip()
+  else:
+    court_email_address = str((showifdef('users[0].confidential_email') if showifdef('court_email_confidential', False) else showifdef('users[0].email')) or '').strip()
+---
+id: Law Enforcement Information
+question: |
+  Law Enforcement Information
+subquestion: |
+  When you ask the court for a protective order, you must also file a separate form for law enforcement. If you want to give law enforcement different contact information than you put in your petition, change it below.
+fields:
+  - Main phone number: police_main_phone
+    required: False
+    default: ${ court_main_phone_number }
+  - Is it safe for law enforcement to leave messages on this main phone?: users[0].cell_messages_safe
+    datatype: yesnoradio
+    required: False
+    label above field: True
+  - Other phone number: police_other_phone
+    required: False
+    default: ${ court_other_phone_number }
+  - Is it safe for law enforcement to leave messages on the other phone?: users[0].other_phone_messages_safe
+    datatype: yesnoradio
+    required: False
+    label above field: True
+  - Email address: police_email
+    datatype: email
+    required: False
+    default: ${ court_email_address }
+  - Is it safe for law enforcement to contact you at this email address?: users[0].email_safe
+    datatype: yesnoradio
+    required: False
+    label above field: True
+  - code: |
+      ([{'label': 'Physical address',
+         'field': 'users[0].police_physical_address',
+         'required': False,
+         'default': users[0].stay_away_home_address.on_one_line()
+                    if (defined('users[0].stay_away_home_address.address')
+                        and len(str(users[0].stay_away_home_address.address).strip()))
+                    else ''}]
+       if showifdef('respondent_stay_away_from_petitioners_home', False) else [])
+  - Do you want to be notified when ${ respondent_name } is served?: users[0].notify_when_served
+    datatype: yesnoradio
+    label above field: True
+continue button field: police_contact_info
+validation code: |
+  if defined('police_main_phone') and len(str(police_main_phone or '').strip()):
+    if not phone_number_is_valid(police_main_phone):
+      validation_error("Please enter a phone number in the format (xxx) xxx-xxxx (US numbers only)", field="police_main_phone")
+    police_main_phone = phone_number_formatted(police_main_phone)
+  if defined('police_other_phone') and len(str(police_other_phone or '').strip()):
+    if not phone_number_is_valid(police_other_phone):
+      validation_error("Please enter a phone number in the format (xxx) xxx-xxxx (US numbers only)", field="police_other_phone")
+    police_other_phone = phone_number_formatted(police_other_phone)
+---
+id: Court Hearings unavailable times
+question: |
+  Court Hearings
+fields:
+  - List any specific times in the next 3 days when you are NOT available for the judge to call you for a hearing: users[0].unavailable_times
+    input type: area
+    required: False
+    label above field: True
+---
+id: Court Hearings long-term
+question: |
+  Court Hearings
+subquestion: |
+  Long-term hearings are held in person. If you need to attend by telephone or Zoom, you have to explain why. The judge may or may not grant your request.
+fields:
+  - Do you need to attend the long-term hearing by telephone or Zoom?: attend_long_term_hearing_by_phone_or_zoom
+    datatype: yesnoradio
+    label above field: True
+  - Why do you need to appear at the long-term hearing by telephone or Zoom?: attend_long_term_hearing_by_phone_or_zoom_reason
+    input type: area
+    label above field: True
+    show if: attend_long_term_hearing_by_phone_or_zoom
