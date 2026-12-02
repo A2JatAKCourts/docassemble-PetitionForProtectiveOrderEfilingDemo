@@ -1567,67 +1567,55 @@ validation code: |
 ---
 id: court location
 question: |
-  What court do you want to file in?
-subquestion: |2
-  You can file:
-  
-  * at your local court,
-  <div class="alert alert-info" role="alert">
-  Ultimately, we will put in the name and address of ${users[0].name.familiar()}'s local court here, possibly with a map showing where the court is.
-  </div>
-  * at ${ respondent_name }'s local court, or
-  <div class="alert alert-info" role="alert">
-  Ultimately, we will put in the name and address of ${ respondent_name }'s local court here, possibly with a map showing where the court is.
-  </div>
-  * the court where the abuse, assault or stalking occurred.
-  <div class="alert alert-info" role="alert">
-   Ultimately, we will put in the name and address of the court local to where the ${ "abuse" if protective_order_petition_type in ('DV-100', 'DV-100m') else "" }${ "assault" if protective_order_petition_type == 'CIV-750' else "" }${ "stalking" if protective_order_petition_type == 'CIV-752' else "" } ocurred, if we have this information, possibly with a map showing where the court is.
-  </div>
-  
-  Where do you want to file?
-field: court_location
-dropdown:
-  - Anchorage
-  - Angoon
-  - Aniak
-  - Bethel
-  - Cordova
-  - Delta Junction
-  - Dillingham
-  - Emmonak
-  - Fairbanks
-  - Fort Yukon
-  - Galena
-  - Glennallen
-  - Haines
-  - Homer
-  - Hoonah
-  - Hooper Bay
-  - Juneau
-  - Kake
-  - Kenai
-  - Ketchikan
-  - Kodiak
-  - Kotzebue
-  - Naknek
-  - Nenana
-  - Nome
-  - Palmer
-  - Petersburg
-  - Prince of Wales
-  - Sand Point
-  - Seward
-  - Sitka
-  - Skagway
-  - Saint Marys
-  - Saint Paul Island
-  - Tok
-  - Unalakleet
-  - Unalaska
-  - Utqiagvik
-  - Valdez
-  - Wrangell
-  - Yakutat
+  Court location
+
+fields: 
+  - Do you know the court you want to file in?: know_your_court
+    datatype: yesnoradio
+  - which court?: court_location
+    choices:
+      - Anchorage
+      - Angoon
+      - Aniak
+      - Bethel
+      - Cordova
+      - Delta Junction
+      - Dillingham
+      - Emmonak
+      - Fairbanks
+      - Fort Yukon
+      - Galena
+      - Glennallen
+      - Haines
+      - Homer
+      - Hoonah
+      - Hooper Bay
+      - Juneau
+      - Kake
+      - Kenai
+      - Ketchikan
+      - Kodiak
+      - Kotzebue
+      - Naknek
+      - Nenana
+      - Nome
+      - Palmer
+      - Petersburg
+      - Prince of Wales
+      - Sand Point
+      - Seward
+      - Sitka
+      - Skagway
+      - Saint Marys
+      - Saint Paul Island
+      - Tok
+      - Unalakleet
+      - Unalaska
+      - Utqiagvik
+      - Valdez
+      - Wrangell
+      - Yakutat
+    show if: know_your_court
 ---
 code: |
   if court_location == 'Angoon':
