@@ -2121,7 +2121,7 @@ attachment:
       - "respondents_legal_action_pending_description": |
               % if other_parties[0].legal_action_pending:
               Yes
-              % elif not other_parties[0].legal_action_pending is None:
+              % elif not other_parties[0].legal_action_pending:
               No
               % else:
               I do not know of any.
