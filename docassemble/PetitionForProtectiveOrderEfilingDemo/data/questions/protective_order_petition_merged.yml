@@ -1,4 +1,6 @@
 comment: |
+  2026-12-02 updated with edits from dev team Final Language docx Dec 2 2026
+  2026-12-01 updated to use the new DV-128 form.and working on court location., but needed to pull to dev for substantive team to play with.
   2026-11-29 MERGED interview. Built from protective_order_efiling_demo_simple.yml (demo) and
   protective_order_petition.yml (comprehensive); both of those files are untouched.
   Contact screens: inverted layout (value first, then confidential) from court_information-*.yml.
@@ -585,7 +587,7 @@ event: kickout_advocate_is_too_young
 question: |
   You have to be 18 to file a petition for a protective order for someone else
 subquestion: |
-  You said your birthdate is ${ advocate.birthdate }.  If you entered the wrong birthdate, hit undo and go back and change it.
+  You said your birthdate is ${ advocate.birthdate }.  If you entered the wrong birthdate, go back and change it.
 
   If you are not 18, the **Exit and delete my answers** button takes you to the court's [Domestic Violence, Sexual Assault and Stalking Protective Orders](https://ak-courts.info/dv) web page.
 buttons:
@@ -932,7 +934,7 @@ code: |
         adult_for_respondent_address_unknown
   respondent_contact_info_collected = True
 ---
-id: Respondents address
+id: Respondent's contact information
 sets:
   - "other_parties[0].address.address"
   - "other_parties[0].address.city"
@@ -940,21 +942,7 @@ sets:
   - "other_parties[0].address.unit"
   - "other_parties[0].address.state"
 question: |
-  How can the court and law enforcement get in touch with ${ respondent_name }?
-subquestion: |
-  It is important to provide any information you know to help law enforcement find and serve ${ respondent_name }. If law enforcement cannot find RFN, your hearing may be postponed until law enforcement can find and serve RFN.
-
-  [something something about the court and law enforcement needing to be able to find and serve RFN] to help law enforcement find and serve ${ respondent_name }.  If law enforcement cannot find ${ respondent_name }, your hearing may be postponed until law enforcement can find them.
-
-
-
-  If the judge grants your petition it does not take effect until law enforcement serves ${ respondent_name } with the order.
-
-  And the court needs to be able to send notices to ${ respondent_name }.
-
-  % if showifdef('protective_order_petition_type', '') in ('CIV-750', 'CIV-752') and showifdef('other_parties[0].residence_address_known', False) and len(str(showifdef('other_parties[0].residence_address.address', '') or '').strip()):
-  You already gave us <br>${ other_parties[0].residence_address.block() }<br> as ${ respondent_name }'s residence.
-  % endif
+  ${ respondent_name }'s contact information
 fields:
   - code: |
       ([dict(
@@ -995,24 +983,12 @@ fields:
       ]
   - note: |
       ---
-  - Main phone: other_parties[0].phone_number
-    required: False
-  - Other phone: other_parties[0].other_number
-    required: False
   - Email: other_parties[0].email
     datatype: email
     required: False
-  - note: |
-      ---
-  - Driver's license number: other_parties[0].state_id_drivers_license
+  - Main phone: other_parties[0].phone_number
     required: False
-  - State: other_parties[0].id_state
-    input type: dropdown
-    default: ${ AL_DEFAULT_STATE }
-    code: |
-      states_list()
-    required: False
-  - Last 4 digits of ${respondent_name}'s Social Security number: other_parties[0].ssn_last_four
+  - Other phone: other_parties[0].other_number
     required: False
 validation code: |
   # Sexual assault / stalking with a residence address entered: the "Do you know ... address?" question and the mailing
@@ -1080,12 +1056,9 @@ code: |
   petitioner_contact_info
   if respondent_stay_away_from_petitioners_home and stay_away_is_same_as_mailing_address:
     copy_stay_away_home_address_to_mailing_address
-  # DV-100 / DV-100m print petitioners_names_and_aliases; DV-128 prints users_with_aliases.
-  # The attachments use `skip undefined: True`, which leaves a field blank instead of working out an
-  # undefined variable, so these have to be computed here, before the documents.
-  # users_aliases triggers id: Petitioner's aliases (users[0].alias_text_list when Yes).
-  users_aliases
-  users_with_aliases
+  # filers_aliases triggers id: Filer's aliases (contact person's alias_text_list when Yes).
+  # Name and aliases stay on separate PDF fields — never concatenated.
+  filers_aliases
   petitioner_contact_info_collected = True
 ---
 code: |
@@ -1122,11 +1095,13 @@ id: Petitioner's contact info
 need:
   - users[0].confidential_address
 question: |
-  We need a few more details about you to finish everything.
+  Your contact information
 subquestion: |
-  The court needs some contact information from you.   If it is not be safe for the respondent to see your contact information, it can be left off your public court documents.
+  The court needs some contact information from you.
+  
+  If it is not safe for the respondent to see your contact information, it can be left off your public court documents.
 
-  The Court needs:
+  The court needs:
 fields:
   # FIELD 1: main phone. court_main_phone is only a placeholder; the validation code at the bottom
   # copies it into users[0].phone_number or users[0].confidential_phone_number.
@@ -1308,9 +1283,9 @@ id: Advocates's contact info
 need:
   - advocate.confidential_address
 question: |
-  We need a few more details about you to finish everything.
+  Your contact information
 subquestion: |
-  The court needs some contact information from you.   If it is not be safe for the respondent to see your contact information, it can be left off your public court documents.
+  The court needs some contact information from you.   If it is not safe for the respondent to see your contact information, it can be left off your public court documents.
 
    The Court needs:
 fields:
@@ -1762,29 +1737,21 @@ code: |
   )
 ---
 id: Filer's aliases
+comment: |
+  Asked about the contact person (users[0], or the advocate when advocate_is_contact_person).
+  The nickname field is built in code so it writes to advocate.alias_text_list or users[0].alias_text_list.
+  PDF name fields and alias fields stay separate (no "Name (AKA: ...)" string).
 question: |
   Any other names or nicknames used
 fields:
-  - "Do you have have any other names or nicknames?": users_aliases
+  - "Do you have any other names or nicknames?": filers_aliases
     datatype: yesnoradio
-  - "What other names do people know you as?": users[0].alias_text_list
-    datatype: area
-    show if: users_aliases
----
-code: |
-  # DV-128 is about the contact person, so when the advocate is the contact person (a guardian, or a parent
-  # filing for children) this has to be the advocate's name, not users[0] (the person who needs the order).
-  # Despite its name this variable now holds the CONTACT PERSON's name (plus aliases, if any were given).
-  if advocate_is_contact_person:
-    contact_person_prefix = 'advocate'
-  else:
-    contact_person_prefix = 'users[0]'
-  contact_person = advocate if advocate_is_contact_person else users[0]
-  # Check if the text field has content and isn't just spaces
-  if defined(contact_person_prefix + '.alias_text_list') and contact_person.alias_text_list.strip():
-    users_with_aliases = f"{contact_person} (AKA: {contact_person.alias_text_list.strip()})"
-  else:
-    users_with_aliases = str(contact_person)
+  - code: |
+      [{
+        'label': 'What other names do people know you as?',
+        'field': ('advocate' if advocate_is_contact_person else 'users[0]') + '.alias_text_list',
+        'show if': 'filers_aliases',
+      }]
 ---
 id: submitted_form
 comment: |
@@ -2038,7 +2005,7 @@ attachment:
       - "respondents_eye_color": ${ other_parties[0].eye_color }
       - "respondents_state_id_drivers_license": ${ other_parties[0].drivers_license }
       - "respondents_id_state": ${ other_parties[0].drivers_license_state }
-      - "respondents_friends_contacts": ${ other_parties[0].friends_contacts }
+      - "respondents_friends_contacts": ${ other_parties[0].other_places_might_be }
       - "respondents_home_hazards": ${ other_parties[0].home_hazards }
       - "respondents_other_physical_identifiers": ${ other_parties[0].other_physical_identifiers }
       # Building type: checkboxes on id: Information about respondent's home (comprehensive only).
@@ -2214,8 +2181,6 @@ attachment:
           ${ showifdef('users[0].other_number', '') }
           % endif
 ---
-comment: |
-  uploaded version 10/26 and updated attachment block to match
 attachment:
   name: DV-128 Confidential Contact Information Sheet
   filename: DV-128 Confidential Contact Information Sheet
@@ -2224,54 +2189,58 @@ attachment:
   skip undefined: True
   tagged pdf: True
   fields:
-      - "docket_number": ${ docket_number }
+      - "case_number": ${ docket_number }
       - "petitioners_name": ${ users[0] }
-      - "respondents_name": ${ other_parties[0] }
-      - "users_is_petitioner": ${ not advocate_is_contact_person }
-      - "users_is_respondent": False
-      - "users_is_other": ${ advocate_is_contact_person }
-      - "users_other_role": |
+      - "respondent_name": ${ other_parties[0] }
+      - "petitioner_contact": True
+      - "respondent_contact": False
+      - "other": False
+      - "other_contact_person_role": ""
+      - "filer_name": |
           % if advocate_is_contact_person:
-          % if showifdef('users[0].relationship_to_advocate', '') == 'other':
-          ${ showifdef('users[0].relationship_to_advocate_other', '') } of ${ users[0] }
+          ${ advocate }
           % else:
-          ${ showifdef('users[0].relationship_to_advocate', '') } of ${ users[0] }
+          ${ users[0] }
           % endif
-          % else:
-          ${ "" }
-          % endif
-      - "users_name_and_aliases": ${users_with_aliases }
-      # showifdef: a number that was not marked confidential is never set, and with `skip undefined`
-      # ONE undefined variable blanks the whole field (that is why the main phone was missing).
-      - "users_phone_numbers": |
+      - "filer_aliases": |
           % if advocate_is_contact_person:
-          ${ showifdef('advocate.confidential_phone_number', '') }
-          ${ showifdef('advocate.confidential_other_number', '') }
+          ${ advocate.alias_text_list }
           % else:
-          ${ showifdef('users[0].confidential_phone_number', '') }
-          ${ showifdef('users[0].confidential_other_number', '') }
+          ${ users[0].alias_text_list }
           % endif
-      - "users_email": |
+      - "filer_main_phone_number": |
+          % if advocate_is_contact_person:
+          ${ advocate.confidential_phone_number }
+          % else:
+          ${ users[0].confidential_phone_number }
+          % endif
+      - "filer_other_phone_number": |
+          % if advocate_is_contact_person:
+          ${ advocate.confidential_other_number }
+          % else:
+          ${ users[0].confidential_other_number }
+          % endif
+      - "filer_email": |
           % if advocate_is_contact_person:
           ${ advocate.confidential_email }
           % else:
           ${ users[0].confidential_email }
           % endif
-      - "users_address_block": |
+      - "filer_address": |
           % if advocate_is_contact_person:
-          ${ advocate.confidential_address.on_one_line() }
+          ${ advocate.confidential_address.block() }
           % else:
-          ${ users[0].confidential_address.on_one_line() }
+          ${ users[0].confidential_address.block() }
           % endif
-      - "users_signature_date": ${ today() }
-      - "users_name": |
+      - "filer_signature_date": ${ today() }
+      - "filer_signature": |
+          ${ user.signature }
+      - "filer_name__2": |
           % if advocate_is_contact_person:
-          ${ advocate.name }
+          ${ advocate }
           % else:
           ${ users[0] }
           % endif
-      - "users_signature": |
-          ${ user.signature }
 ---
 ---
 attachment:
@@ -2677,13 +2646,8 @@ attachment:
         ${ adult_for_respondent.email } (petitioner/guardian)
         % endif
     - "petitioners_using_dv128": ${ petitioners_using_dv128 }
-    # Name + aliases for the petitioner (users[0]); asked via users_aliases in petitioner contact info collected.
-    - "petitioners_names_and_aliases": |
-        % if defined('users[0].alias_text_list') and users[0].alias_text_list.strip():
-        ${ users[0] } (AKA: ${ users[0].alias_text_list.strip() })
-        % else:
-        ${ users[0] }
-        % endif
+    # Despite the PDF field name, this is the aliases box only; petitioner name is a separate field.
+    - "petitioners_names_and_aliases": ${ showifdef('users[0].alias_text_list', '') }
     - "petitioners_safe_mailing_address_on_one_line": |
         % if petitioners_using_dv128:
         Confidential - See form DV-128
@@ -2866,13 +2830,8 @@ attachment:
         ${ adult_for_respondent.email } (petitioner/guardian)
         % endif
     - "petitioners_using_dv128": ${ petitioners_using_dv128 }
-    # Name + aliases for the petitioner (users[0]); asked via users_aliases in petitioner contact info collected.
-    - "petitioners_names_and_aliases": |
-        % if defined('users[0].alias_text_list') and users[0].alias_text_list.strip():
-        ${ users[0] } (AKA: ${ users[0].alias_text_list.strip() })
-        % else:
-        ${ users[0] }
-        % endif
+    # Despite the PDF field name, this is the aliases box only; petitioner name is a separate field.
+    - "petitioners_names_and_aliases": ${ showifdef('users[0].alias_text_list', '') }
     - "petitioners_safe_mailing_address_on_one_line": |
         % if petitioners_using_dv128:
         Confidential - See form DV-128
