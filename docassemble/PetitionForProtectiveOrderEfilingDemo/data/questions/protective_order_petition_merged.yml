@@ -2119,7 +2119,7 @@ attachment:
       - "respondents_mental_health_substance_history1": ${ other_parties[0].mental_health_substance_history }
       - "respondents_mental_health_substance_history2": ${""}
       - "respondents_legal_action_pending_description": |
-              % if other_parties[0].legal_action_pending
+              % if other_parties[0].legal_action_pending:
               Yes
               % elif not other_parties[0].legal_action_pending is None:
               No
