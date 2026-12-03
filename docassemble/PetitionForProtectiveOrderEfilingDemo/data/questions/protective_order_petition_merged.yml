@@ -2104,19 +2104,28 @@ attachment:
           No threats
           % endif
       - "respondents_threats_description2": ${""}
-      - "respondents_weapons_accessible1": ${ other_parties[0].weapons_accessible }
+      # Checkbox answers from id: Officer safety information, joined for the free-text DV-127 lines.
+      - "respondents_weapons_accessible1": |
+          % if defined('other_parties[0].possible_weapons'):
+          ${ ', '.join(
+              (['None that I know about'] if other_parties[0].possible_weapons.get('none') else [])
+              + (['pistol'] if other_parties[0].possible_weapons.get('pistol') else [])
+              + (['rifle'] if other_parties[0].possible_weapons.get('rifle') else [])
+              + (['knife'] if other_parties[0].possible_weapons.get('knife') else [])
+              + ([(str(showifdef('other_parties[0].other_weapons', '') or '').strip() or 'some other weapon')] if other_parties[0].possible_weapons.get('other') else [])
+            ) }
+          % endif
       - "respondents_weapons_accessible2": ${""}
       - "respondents_mental_health_substance_history1": ${ other_parties[0].mental_health_substance_history }
       - "respondents_mental_health_substance_history2": ${""}
-      # Open case types always (when open_cases was gathered). Domestic violence also adds the officer-safety
-      # description ("I don't know of any." is written into that variable when they check the box).
       - "respondents_legal_action_pending_description": |
-          % if defined('open_cases') and len(open_cases):
-          ${ ', '.join([str(c.case_type) for c in open_cases]) }
-          % endif
-          % if showifdef('domestic_violence', False):
-          ${ showifdef('other_parties[0].legal_action_pending_description', '') }
-          % endif
+              % if other_parties[0].legal_action_pending
+              Yes
+              % elif not other_parties[0].legal_action_pending is None:
+              No
+              % else:
+              I do not know of any.
+              % endif
 ---
 attachment:
   name: TF 835 Self Certification No Notary Available

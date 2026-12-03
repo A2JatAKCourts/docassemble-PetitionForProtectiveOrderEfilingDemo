@@ -93,11 +93,13 @@ code: |
     if order_stay_away_places:
       other_places_to_stay_away_from.gather()
       places_to_stay_away_from_exceptions
+      # Not-to-contact exceptions are only on the domestic violence path.
+      if not no_domestic_violence_relationship:
+        places_not_to_contact_exceptions
     if no_domestic_violence_relationship:
       want_other_protections_for_sa_st
     else:
       # domestic_violence is True (DV-100 / DV-100m only)
-      places_not_to_contact_exceptions
       temporary_possession_of_petitioners_residence
       order_vehicle_possession
       temporary_possession_of_personal_items
@@ -957,7 +959,7 @@ fields:
     datatype: yesnowide
     label above field: True
     help: |
-      Law enforcement must notify ${ petitioners_as_object } of the time and date law enforcement will take ${ respondent_name } to the residence.  ${ petitioners_as_subject } may be there.  Any item ${ petitioners_as_subject } objects to ${ respondent_name } removing, law enforcement will restrain ${ respondent_name } from removing.
+      Law enforcement must notify ${ petitioners_as_object } of the time and date law enforcement will take ${ respondent_name } to the residence.  ${ petitioners_as_object } may be there.  Any item ${ petitioners_as_object } ${ "objects" if petitioner_group == "one person" else "object" } to ${ respondent_name } removing, law enforcement will restrain ${ respondent_name } from removing.
   - List other things it is ok for ${ respondent_name } to get. : respondents_things
     input type: area
     label above field: True
@@ -1082,20 +1084,20 @@ id: Temporary possession of pets
 question: |
   Temporary possession of pets
 fields:
-  - "I want the judge to order that I have temporary possession of a pet": order_possess_pet
+  - "I want the judge to order that I have temporary possession of these pets:": order_possess_pet
     datatype: yesno
     label above field: True
-  - "Type of animal:": possess_pet_type
+  - "Types of animals:": possess_pet_type
     show if: order_possess_pet
-  - "Pet's name": possess_pet_name
+  - "Pet names": possess_pet_name
     show if: order_possess_pet
-  - I ask the court to order law enforcement to help me take possession of a pet: order_help_possess_pet
-    datatype: yesno
-    label above field: True
-    show if: order_possess_pet
-  - note: |
-      If you do not ask for help now, and you need it later, you will have to file new paperwork to ask the judge and may have to come back to court.
-    show if: order_possess_pet
+  # - I ask the court to order law enforcement to help me take possession of these pets: order_help_possess_pet
+  #   datatype: yesno
+  #   label above field: True
+  #   show if: order_possess_pet
+  # - note: |
+  #     If you do not ask for help now, and you need it later, you will have to file new paperwork to ask the judge and may have to come back to court.
+  #   show if: order_possess_pet
 ---
 id: Law enforcement assistance for temporary possession of items and pets
 question: |
@@ -1128,7 +1130,7 @@ subquestion: |
   * ${ possess_other_description if showifdef('possess_other_description') else 'other personal items or papers' }
   % endif
   % if order_possess_pet:
-  * a pet${ (' (' + possess_pet_type + ')') if showifdef('possess_pet_type') else '' }${ (', ' + possess_pet_name) if showifdef('possess_pet_name') else '' }
+  * ${ ( possess_pet_name + ', ') if showifdef('possess_pet_name') else '' }${ (' (' + possess_pet_type + ')') if showifdef('possess_pet_type') else '' }
   % endif
 fields:
   - "I ask the court to issue an order requiring law enforcement to help me take possession of the items listed above.": help_get_temporary_possession_items
@@ -1163,6 +1165,8 @@ fields:
       - "${ respondent_name } not to enter, follow, or interfere with the operation of any vehicle occupied by you or in possession.": not bother vehicle
       - "${ respondent_name } not to possess or use controlled substances.": not use substances
       - Other: other short term protections
+    required: False
+    none of the above: False
   - Describe other protections you need the judge to order: other_short_term_protections_description
     datatype: area
     js show if: |
@@ -1175,6 +1179,7 @@ fields:
   - "Do you want to ask the judge to order any other protections for ${ petitioners_as_object }?": want_other_protections_for_sa_st
     datatype: yesnoradio
     label above field: True
+    required: False
   - What protections: other_protections_requested_by_sexual_assault_or_stalking_petitioners
     datatype: area
     show if: want_other_protections_for_sa_st
@@ -1450,6 +1455,8 @@ fields:
       - "${ respondent_name } to enroll in and complete, at their expense a program for the rehabilitation of batterers, also called (Domestic Violence Intervention & Accountability Programs (DVIPA))[https://dps.alaska.gov/cdvsa/bip/]. ": DVIPA
       - "${ respondent_name } to enroll in and complete, at their expense program for a treatment for substance abuse.": substance abuse program
       - Other: other
+    none of the above: False
+    required: False
   - Other requests for long-term protection: other_long_term_protections_description
     datatype: area
     js show if: |
@@ -1783,7 +1790,7 @@ fields:
   - ${ respondent_name }'s supervisor's name: other_parties[0].work_supervisor
     required: False
     label above field: True
-  - ${ respondent_name }is unemployed: other_parties[0].unemployed
+  - ${ respondent_name } is unemployed: other_parties[0].unemployed
     datatype: yesnowide
     disable others: True
     required: False
@@ -1823,7 +1830,8 @@ fields:
       - rifle
       - knife
       - some other weapon: other
-      - None that I know about: none
+    none of the above: |
+      None that I know about
   - What other weapon or weapons?: other_parties[0].other_weapons
     required: False
     show if: other_parties[0].possible_weapons['other']
@@ -1836,29 +1844,6 @@ fields:
     required: False
     label above field: True
 continue button field: officer_safety_info
-validation code: |
-  # DV-127 weapons fields are free text, so turn the checkboxes into one line of text.
-  if defined('other_parties[0].possible_weapons'):
-    weapons = other_parties[0].possible_weapons
-    if weapons['none'] and any(weapons[k] for k in ('pistol', 'rifle', 'knife', 'other')):
-      validation_error("If you choose “None that I know about,” uncheck the other weapon boxes.", field='other_parties[0].possible_weapons')
-    if weapons['none']:
-      other_parties[0].weapons_accessible = "None that I know about"
-    else:
-      labels = []
-      for key in ('pistol', 'rifle', 'knife', 'other'):
-        if not weapons[key]:
-          continue
-        if key == 'other':
-          other_text = str(showifdef('other_parties[0].other_weapons', '') or '').strip()
-          labels.append(other_text if other_text else 'some other weapon')
-        else:
-          labels.append(key)
-      if labels:
-        other_parties[0].weapons_accessible = ', '.join(labels)
-  # Legal action: if they check "I don't know of any," that is what the DV-127 should print.
-  if showifdef('domestic_violence', False) and showifdef('other_parties[0].legal_action_pending_unknown', False):
-    other_parties[0].legal_action_pending_description = "I do not know of any."
 ---
 comment: |
   Court contact values used to prefill id: Law Enforcement Information.
