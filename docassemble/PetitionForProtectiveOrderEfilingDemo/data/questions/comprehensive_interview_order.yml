@@ -1,4 +1,5 @@
 comment: |
+  2026-12-03 substantive team edits - new intro screen, 
   2026-12-02 edited substantive team edits - fixed screen for no domestic violence relationship for multiple petitioners, and combined with intro to sexual assault and stalking path for individuals, then gave multi petitioners who do not qualify for domestic violence choices to pick which petitioner to ask for sexual assault or stalking order
   2026-11-29 MERGED interview - still missing more advanced google maps court_locations and updated efiling.yml but good to test team questions now.
   2026-11-16 Include this file from protective_order_petition_merged.yml (see the commented
@@ -40,7 +41,7 @@ code: |
   set_parts(
     title="",
     short_title="",
-    tab_title="POP")
+    tab_title="Form-Builder")
   dynamic_navbar_title = ""
   log("AL logo URL: " + str(al_logo.url_for()))
 
@@ -170,17 +171,22 @@ code: |
 
 
 ---
+comment: |
+  last updated by team 2026-12-03
 id: Protective order petition intro
 continue button field: protective_order_petition_intro
 question: |
   Protective order petition
 subquestion: |
-  Use this tool to ask the court for an order to protect you, your children, or you **and** your children from domestic violence, sexual assault, or stalking.
+  Use the Form-Builder to ask the court for an order to protect you, your children, or both you and your children from domestic violence, sexual assault, or stalking. Form-Builder asks questions and fills out the form that asks the court to protect you. The form is called a “petition”.  Form-Builder also fills out the other forms the court needs.
+
+  At the end, you can use this tool to file your forms with the court or you can save a copy of the completed forms to file later.
+
 
   <dialog id="safety-dialog" aria-labelledby="safety-title">
   <h2 id="safety-title" class="h5"If you are in danger, call 911</h2>
 
-  <p>To leave this site quickly, at any time, use the <strong>Safe exit</strong> button. It takes you to Google News. It does <strong>not</strong> clear the history of the pages you have looked at. If you use the back button it will return to this tool.</p>
+  <p>To leave this site quickly, at any time, use the <strong>Safe exit</strong> button. It takes you to Google News. It does <strong>not</strong> clear the history of the pages you have looked at. If you use the back button it will return to the Form-Builder.</p>
 
   <div class="d-flex gap-2">
   <a class="btn btn-danger" href="https://news.google.com"
@@ -191,15 +197,15 @@ subquestion: |
 
   <h2 class="h4 da-no-outline">Before you start</h2>
   <ol>
-  <li> The court will contact you after you file your petition. We need:
+  <li><strong>Contacting you:</strong> The court will contact you after you file your petition. We need:
      <ul>
-      <li>a phone number, so the court can call you with questions or if there is a telephonic court hearing.</li>
-      <li>an email address if you choose to file your petition with this tool.</li>
-      <li>a mailing address where the court can send your court documents.</li>
+      <li>a <strong>phone number</strong> - You may have a hearing with the judge and if you do, the court will call you. The court may also call you with questions.</li>
+      <li>an <strong>email address</strong> - If you file using the Form-Builder, you have to give the court an email. The court will send court papers to this email. Use a safe email.</li>
+      <li>a <strong>mailing address</strong> - The court requires a mailing address. Use an address where you feel safe getting mail.</li>
      </ul>
-  <li>If it is not be safe for { the respondent } to see your contact information, it can be left off your public court documents.</li>
-  <li>You must provide enough information about the person you need to be protected from so law enforcement can find them. Use what you know. <strong>Do not put yourself at risk to get more information than you already have</strong>.</li>
-  <li>Organize your thoughts about the things that happened and the order they happened so you can describe them clearly in your petition.</li>
+  <li><strong>Keeping your information safe</strong> - If it is not safe for the person you are seeking protection from to see your contact information, the Form-Builder can help you keep it private. Only the court will see it.</li>
+  <li><strong>Tell us about the {respondent}</strong>  – The “respondent” is the person you need to be protected from.  We need enough information about the respondent so law enforcement can find them. Use what you know. Do not put yourself in danger to find out more.</li>
+  <li><strong>Think about what happened</strong> - Organize your thoughts about what happened and when. Try to put the events in order. This helps you explain things clearly.</li>
   </ol>
 
   <h2 class="h4 da-no-outline">When you are finished</h2>
@@ -307,7 +313,7 @@ fields:
   - "g. Other family relationship.": g_family_relationship
     datatype: yesnowide
   - note: |
-      ${ respondent_name } is Petitioner's
+      ${ respondent_name } is ${ petitioners_as_first_person_possessive }:
     show if: g_family_relationship
   - child or stepchild: family_relationship_child
     datatype: yesnowide
@@ -341,9 +347,21 @@ fields:
     show if: g_family_relationship
   - describe other family relationship: family_relationship_other_describe
     show if: family_relationship_other
-  - "h. Petitioner is a child of a person in a relationship described in (a) through (g) above.": h_child_of_dv_relationship
+  - label: |
+      h.
+      % if petitioner_group == 'you':
+      I am
+      % elif petitioner_group == 'one person':
+      ${ users[0].familiar() } is
+      % elif petitioner_group == 'children':
+      At least one of the children is
+      % else:
+      At least one of us is
+      % endif
+      a child of a person in a relationship described in (a) through (g) above.
+    field: h_child_of_dv_relationship
     datatype: yesnowide
-  - I or we have none of these relationships with ${ respondent_name  }: no_domestic_violence_relationship
+  - ${ petitioners_as_subject } ${ "has" if petitioner_group == "one person" else "have" } none of these relationships with ${ respondent_name  }: no_domestic_violence_relationship
     datatype: yesnowide
     disable others: True
 continue button field: petitioner_respondent_domestic_violence_relationship
@@ -475,9 +493,9 @@ under: |
 id: kickout when petitioner is not eligible for protective order
 event: kickout_not_eligible_for_protective_order
 question: |
-  This tool may not work for ${ petitioners_as_object }.
+  The Form-Builder may not work for ${ petitioners_as_object }.
 subquestion: |
-  This tool creates forms to ask for a domestic violence, sexual assault, or stalking protective order. Based on your answers, the tool cannot fill out your forms.
+  TThe Form-Builder creates forms to ask for a domestic violence, sexual assault, or stalking protective order. Based on your answers, the Form-Builder cannot fill out your forms.
 
   If you think you made a mistake on your answers, you can go back and change your answers.
   

@@ -56,14 +56,15 @@ include:
   - docassemble.AssemblyLine:assembly_line.yml
   - docassemble.ALAnyState:any_state.yml
   - docassemble.AKA2JBranding:custom_organization.yml
+  - docassemble.AKA2JBranding:al_organization_title_form_builder.yml
   - docassemble.ALToolbox:phone-number-validation.yml
   - efiling.yml
 ---
 metadata:
   title: >-
-    Protective Order petition
+    Protective Order Petition
   short title: >-
-    Protective Order petition
+    Protective Order Petition
   description: |-
     This form allows you to petition the court for a protective order in cases of domestic violence. It can help ensure your safety and the safety of any minors involved.
   can_I_use_this_form: |
@@ -174,7 +175,7 @@ objects:
 ---
 terms:
   respondent: |
-    The person you or your children need protection from.
+    The person you or your children need to be protected from.
 ---
 code: |
   al_name_suffixes = [
@@ -238,7 +239,7 @@ code: |
   set_parts(
     title="",
     short_title="",
-    tab_title="CIPO")
+    tab_title="Form-Builder")
   dynamic_navbar_title = ""
 
   who_needs_the_order_collected
@@ -309,10 +310,12 @@ code: |
     if choose_petitioners_again == 'change':
       who_needs_the_order = 'myself'
       users.target_number = 1
+  if who_needs_the_order == 'myself' and users[0].age_in_years() < 18:
+    kickout_filer_is_too_young
   if who_needs_the_order in ('children', 'adult'):
     advocate.name.first
     if who_needs_the_order == 'children' and advocate.age_in_years() < 18:
-      kickout_advocate_is_too_young
+      kickout_filer_is_too_young
   # Name first, then relationship. Relationship is only for a child (or adult ward) the filer is
   # asking for — never for the parent themself when who_needs_the_order is 'self and children'
   # (users[0] is the parent; users[1+] are the children).
@@ -370,7 +373,7 @@ fields:
     - "I am a lawyer, filing for a client.": lawyer
 
   - note: |
-      Only choose "I am a lawyer, ..." if you are going to enter an appearance in this case.  You will need to upload the EOA before you file your client's petition using this tool.
+      Do not choose this button unless you are going to enter an appearance in this case.  At the end of this interview, you will need to upload your EOA to file with this petition.
     show if:
       variable: who_needs_the_order
       is: lawyer
@@ -425,7 +428,7 @@ subquestion: |
       If the other person committed a crime of domestic violence against you but not your ${ "child" if number_of_children == 1 else "children" }, the judge can still include these protections in your order:
 
         * temporary orders about where your ${ "child" if number_of_children == 1 else "children" } will live.
-        * child support. And
+        * child support.
         * the other person to stay away from specific locations, including your ${ "child" if number_of_children == 1 else "children" }'s school.
 
       You can ask for these things even if the other person did not commit domestic violence against your child.
@@ -472,7 +475,7 @@ fields:
   - code: |
       users[i].name_fields()
   - Birthdate: users[i].birthdate
-    datatype: date
+    datatype: BirthDate
 validation code: |
   if (who_needs_the_order == 'children' or (who_needs_the_order == 'lawyer' and lawyer_filing_for == 'child')) and users[i].age_in_years() > 18:
     validation_error("The child must be under 18 years old.")
@@ -579,17 +582,19 @@ fields:
   - code: |
       advocate.name_fields()
   - Your birthdate: advocate.birthdate
-    datatype: date
+    datatype: BirthDate
     max: ${ today() }
 ---
-id: kickout when advocate is too young to file
-event: kickout_advocate_is_too_young
+id: kickout when filer is too young to file
+event: kickout_filer_is_too_young
 question: |
-  You have to be 18 to file a petition for a protective order for someone else
+  You must be 18 to file
 subquestion: |
-  You said your birthdate is ${ advocate.birthdate }.  If you entered the wrong birthdate, go back and change it.
+  You said your birthdate is ${ advocate.birthdate if advocate_is_contact_person else users[0].birthdate }. If you are not 18, ${ "you cannot file a petition for someone else" if advocate_is_contact_person else "you need a parent or guardian to file for you" }.
+  
+  If you entered the wrong birthdate, go back and change it.
 
-  If you are not 18, the **Exit and delete my answers** button takes you to the court's [Domestic Violence, Sexual Assault and Stalking Protective Orders](https://ak-courts.info/dv) web page.
+  The **Exit and delete my answers** button takes you to the court's [Domestic Violence, Sexual Assault and Stalking Protective Orders](https://ak-courts.info/dv) web page.
 buttons:
   - Exit and delete my answers: exit
     url: https://ak-courts.info/dv
@@ -744,21 +749,13 @@ fields:
 id: short or long term
 question: |
   What length of protective order are you asking for?
-subquestion: |
-  **20-day order (“ex parte” protective order)**
-
-  This order can take effect immediately based on only the petition and Petitioner’s testimony, before ${ respondent_name } knows about the ex parte petition.  If the judge grants the ex parte order, the police will serve it on ${ respondent_name }.  If the judge denies the ex parte order, but the court still sets a hearing on your request for a long-term order, the police will serve ${ respondent_name } a copy of this petition and notice of the long-term hearing date.
-
-  **Long-term protective order (one-year order)**
-
-  This order can only be issued after notice to ${ respondent_name } and a court hearing.  It will last for one year, unless the court ends it sooner.  You can later ask that it be extended for another year if needed.  The police will notify ${ respondent_name } of the hearing.
 fields:
   - Length of protective order: term
     input type: radio
     choices:
-      - "Both a 20-day order and a long-term protective order.": both
-      - "20-day order (“ex parte” protective order)": 20 days
-      - "Long-term protective order (one-year order)": 1 year
+      - "Both a 20-day order and a long-term protective order. ": both
+      - "20-day order (“ex parte” protective order)<br>This order can take effect immediately based on only the petition and Petitioner’s testimony, before ${ respondent_name } knows about the ex parte petition.  If the judge grants the ex parte order, the police will serve it on ${ respondent_name }.  If the judge denies the ex parte order, but the court still sets a hearing on your request for a long-term order, the police will serve ${ respondent_name } a copy of this petition and notice of the long-term hearing date.": 20 days
+      - "Long-term protective order (one-year order)<br>This order can only be issued after notice to ${ respondent_name } and a court hearing.  It will last for one year, unless the court ends it sooner.  You can later ask that it be extended for another year if needed.  The police will notify ${ respondent_name } of the hearing.": 1 year
 ---
 id: stay away from home collected
 code: |
@@ -1591,6 +1588,7 @@ fields:
       - Wrangell
       - Yakutat
     show if: know_your_court
+  
 ---
 code: |
   if court_location == 'Angoon':
