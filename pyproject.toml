@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "docassemble.PetitionForProtectiveOrderEfilingDemo"
-version = "26.12.04"
+version = "26.12.07"
 description = "A docassemble extension."
 readme = "README.md"
 authors = [
