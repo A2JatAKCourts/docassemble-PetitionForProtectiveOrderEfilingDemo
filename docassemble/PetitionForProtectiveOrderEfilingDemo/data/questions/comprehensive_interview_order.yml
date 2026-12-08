@@ -1,5 +1,5 @@
 comment: |
-  2026-12-03 substantive team edits - new intro screen, 
+  2026-12-04 more sustantive team edits
   2026-12-02 edited substantive team edits - fixed screen for no domestic violence relationship for multiple petitioners, and combined with intro to sexual assault and stalking path for individuals, then gave multi petitioners who do not qualify for domestic violence choices to pick which petitioner to ask for sexual assault or stalking order
   2026-11-29 MERGED interview - still missing more advanced google maps court_locations and updated efiling.yml but good to test team questions now.
   2026-11-16 Include this file from protective_order_petition_merged.yml (see the commented
@@ -568,6 +568,7 @@ question: |
 subquestion: |
   Describe the ${ "domestic violence" if not no_domestic_violence_relationship else "sexual assault" }. You can list more than one incident.  This is your chance to tell the judge everything that happened.  If you do not write about something that happened here, you may not be able to tell the judge about it later.   For each instance, describe as well as you can:
 
+    * When did it happen?
     * Where did it happen?
     % if not no_domestic_violence_relationship:
     * Were any children involved and, if so, how?
@@ -578,6 +579,20 @@ subquestion: |
 fields:
   - Describe what happened: sexual_assault_domestic_violence_incident
     input type: area
+---
+id: Petitioner describes stalking incidents
+question: |
+  What happened?
+subquestion: |
+  Tell the judge about at least two times ${ respondent_name } had nonconsensual contact with you when you did not want them to.
+fields:
+  - First contact: nonconsensual_contact_first
+    input type: area
+  - Second contact: nonconsensual_contact_second
+    input type: area
+  - Additional non-consensual contacts: nonconsensual_contacts_additional
+    input type: area
+    required: False
 ---
 id: Petitioner explains why ${ respondent_name } should have known not to contact
 question: |
@@ -599,20 +614,6 @@ fields:
     js show if: |
       val('no_contact_knowledge') == 'implicit'
 ---
-id: Petitioner describes stalking incidents
-question: |
-  What happened?
-subquestion: |
-  Tell the judge about at least two times ${ respondent_name } had nonconsensual contact with you when you did not want them to.
-fields:
-  - First contact: nonconsensual_contact_first
-    input type: area
-  - Second contact: nonconsensual_contact_second
-    input type: area
-  - Additional non-consensual contacts: nonconsensual_contacts_additional
-    input type: area
-    required: False
----
 id: Petitioner describes how the contacts made them feel
 question: |
   How did you feel?
@@ -625,7 +626,7 @@ id: Petitioner describes why protective order is necessary
 question: |
   Need for protective order
 fields:
-  - "Explain why you need a protective order to keep ${ petitioners_as_object.replace('you', 'yourself', 1) if petitioner_group in ('you', 'you and children') else petitioners_as_object } safe from further ${ 'sexual assault' if sexual_assault else 'stalking' }": reason_protective_order_needed
+  - "Explain why need a protective order to keep ${ 'yourself' if petitioner_group == 'you' else users[0].familiar() } safe from further ${ 'sexual assault' if sexual_assault else 'stalking' }": reason_protective_order_needed
     input type: area
     label above field: True
 ---
@@ -683,7 +684,7 @@ subquestion: |
   In the next set of questions, you can ask the judge for more protections.
 continue button field: protections
 ---
-id: No stalking order
+id: No stalking protection in order for sexual assault petitioners
 question: |
   No stalking order
 fields:
@@ -713,20 +714,45 @@ subquestion: |
   The judge can order ${ respondent_name } not to contact ${ petitioners_as_object } at all.
 
   Or the judge can order that ${ respondent_name } is allowed to contact ${ petitioners_as_object } in some ways.
-  
+
   For example, ${ respondent_name } can only contact ${ petitioners_as_object } by text and it must be about the children and can only be weeknights between 5 and 7 pm.
 fields:
   - What do you want the judge to order?: no_contact_order
     input type: radio
     choices:
-      - Nothing.  ${ respondent_name } may contact ${ petitioners_as_first_person_object } in any way: any is fine
+      - Nothing.  ${ respondent_name } may contact ${ petitioners_as_first_person_object }: any is fine
       - ${ respondent_name } may not contact ${ petitioners_as_first_person_object } at all: none
       - "${ respondent_name } may contact ${ petitioners_as_first_person_object } only in some ways:": some
+  - by email: no_contact_except_by_email
+    datatype: yesno
+    js show if: |
+      val('no_contact_order') === 'some'
+  - "What email address?": contact_by_email_address
+    js show if: |
+      val('no_contact_order') === 'some' && val('no_contact_except_by_email')
+  - through a lawyer: no_contact_except_by_attorney
+    datatype: yesno
+    js show if: |
+      val('no_contact_order') === 'some'
+  - telephone: no_contact_except_by_phone
+    datatype: yesno
+    js show if: |
+      val('no_contact_order') === 'some'
+  - "What phone number?": contact_by_phone
+    js show if: |
+      val('no_contact_order') === 'some' && val('no_contact_except_by_phone')
+  - by text: no_contact_except_by_text
+    datatype: yesno
+    js show if: |
+      val('no_contact_order') === 'some'
+  - "What text number?": contact_by_text_number
+    js show if: |
+      val('no_contact_order') === 'some' && val('no_contact_except_by_text')
   - "other messaging app": no_contact_except_by_message_app
     datatype: yesno
     js show if: |
       val('no_contact_order') === 'some'
-  - "messaging app": contact_message_app
+  - "What messaging app?": contact_message_app
     js show if: |
       val('no_contact_order') === 'some' && val('no_contact_except_by_message_app')
   - "social media": no_contact_except_by_social_media
@@ -736,11 +762,11 @@ fields:
   - "What social media?": contact_social_media
     js show if: |
       val('no_contact_order') === 'some' && val('no_contact_except_by_social_media')
-  - "through a third person (such as a grandparent)": no_contact_except_by_3rd_party
+  - "through a third person, like a grandparent": no_contact_except_by_3rd_party
     datatype: yesno
     js show if: |
       val('no_contact_order') === 'some'
-  - name: contact_by_3rd_party_name
+  - named: contact_by_3rd_party_name
     js show if: |
       val('no_contact_order') === 'some' && val('no_contact_except_by_3rd_party')
   - "other": no_contact_except_other
