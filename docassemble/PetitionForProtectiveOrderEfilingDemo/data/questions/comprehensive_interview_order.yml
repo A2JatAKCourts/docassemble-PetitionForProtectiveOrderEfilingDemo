@@ -119,9 +119,9 @@ code: |
         # Asks the "which children" screen first (only if users[1+] are children), with each checked child's
         # relationship to the respondent, then how many other children, then the list of children.
         children.gather()
+        visitation_schedule
         jurisdiction
         custody_orders.gather()
-        visitation_schedule
         if order_child_support:
           person_to_get_child_support
       # The term choices are '20 days', '1 year' and 'both'. The old file tested for 'long'.
