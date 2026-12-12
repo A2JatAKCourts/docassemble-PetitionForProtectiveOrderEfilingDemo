@@ -122,8 +122,8 @@ code: |
         visitation_schedule
         jurisdiction
         custody_orders.gather()
-        if order_child_support:
-          person_to_get_child_support
+      if order_child_support:
+        person_to_get_child_support
       # The term choices are '20 days', '1 year' and 'both'. The old file tested for 'long'.
       if term in ('1 year', 'both'):
         long_term_protections
