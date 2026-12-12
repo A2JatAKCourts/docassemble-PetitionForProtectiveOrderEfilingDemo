@@ -1,12 +1,13 @@
 comment: |
+  2026-12-10 updating with team edits from Dec 8-9 team meetings
   2026-12-02 updated with edits from dev team Final Language docx Dec 2 2026
   2026-12-01 updated to use the new DV-128 form.and working on court location., but needed to pull to dev for substantive team to play with.
   2026-11-29 MERGED interview. Built from protective_order_efiling_demo_simple.yml (demo) and
   protective_order_petition.yml (comprehensive); both of those files are untouched.
   Contact screens: inverted layout (value first, then confidential) from court_information-*.yml.
 
-  HOW IT WORKS
   - Every question/code block that BOTH the demo and the comprehensive interview use lives in this file.
+  HOW IT WORKS
   - demo_interview_order (below) is the pared-down order and is what runs by default.
   - To run the comprehensive interview, un-comment the `include: comprehensive_interview_order.yml`
     block below. That file sets use_comprehensive_order = True, which switches the main order.
@@ -177,17 +178,6 @@ terms:
   respondent: |
     The person you or your children need to be protected from.
 ---
-code: |
-  al_name_suffixes = [
-    "Jr.",
-    "Sr.",
-    "II",
-    "III",
-    "IV",
-    "MD",
-    "PhD",
-    "Esq."
-  ]
 ---
 features:
   address autocomplete: True
@@ -369,11 +359,11 @@ fields:
     - "Me. I need a protective order for myself.": myself
     - "A minor child or children.": children
     - "Myself and a minor child or children.": self and children
-    - "An adult I am a guardian for.": adult
-    - "I am a lawyer, filing for a client.": lawyer
+    - "An adult I am the guardian for.": adult
+    - "A client. I am their lawyer": lawyer
 
   - note: |
-      Do not choose this button unless you are going to enter an appearance in this case.  At the end of this interview, you will need to upload your EOA to file with this petition.
+      Only choose this button if you are going to enter an appearance in this case.  To file with the Form-Builder, you will need to upload an Entry of Appearance at the end of this interview.
     show if:
       variable: who_needs_the_order
       is: lawyer
@@ -427,8 +417,8 @@ subquestion: |
 
       If the other person committed a crime of domestic violence against you but not your ${ "child" if number_of_children == 1 else "children" }, the judge can still include these protections in your order:
 
-        * temporary orders about where your ${ "child" if number_of_children == 1 else "children" } will live.
-        * child support.
+        * temporary orders about where your ${ "child" if number_of_children == 1 else "children" } will live,
+        * child support, and
         * the other person to stay away from specific locations, including your ${ "child" if number_of_children == 1 else "children" }'s school.
 
       You can ask for these things even if the other person did not commit domestic violence against your child.
@@ -473,7 +463,8 @@ question: |
   % endif
 fields:
   - code: |
-      users[i].name_fields()
+      users[i].name_fields(show_suffix=False)
+  - Suffix: users[i].name.suffix
   - Birthdate: users[i].birthdate
     datatype: BirthDate
 validation code: |
@@ -580,7 +571,8 @@ question: |
   What is your name and birthdate?
 fields:
   - code: |
-      advocate.name_fields()
+      advocate.name_fields(show_suffix=False)
+  - Suffix: advocate.name.suffix
   - Your birthdate: advocate.birthdate
     datatype: BirthDate
     max: ${ today() }
@@ -591,7 +583,7 @@ question: |
   You must be 18 to file
 subquestion: |
   You said your birthdate is ${ advocate.birthdate if advocate_is_contact_person else users[0].birthdate }. If you are not 18, ${ "you cannot file a petition for someone else" if advocate_is_contact_person else "you need a parent or guardian to file for you" }.
-  
+
   If you entered the wrong birthdate, go back and change it.
 
   The **Exit and delete my answers** button takes you to the court's [Domestic Violence, Sexual Assault and Stalking Protective Orders](https://ak-courts.info/dv) web page.
@@ -642,8 +634,6 @@ fields:
   - Last name: other_parties[0].name.last
     required: False
   - Suffix: other_parties[0].name.suffix
-    code: |
-      al_name_suffixes
     required: False
   - "I do not know the person's name": respondent_name_known
     datatype: noyes
@@ -671,6 +661,11 @@ fields:
       variable: knows_respondents_birthdate
       is: False
     label above field: True
+  - note: |
+      If you do not know, do your best to guess.  A number is required.
+    show if:
+      variable: knows_respondents_birthdate
+      is: False
 ---
 id: Do you know respondent's parent or guardian?
 question: |
@@ -754,8 +749,26 @@ fields:
     input type: radio
     choices:
       - "Both a 20-day order and a long-term protective order. ": both
-      - "20-day order (“ex parte” protective order)<br>This order can take effect immediately based on only the petition and Petitioner’s testimony, before ${ respondent_name } knows about the ex parte petition.  If the judge grants the ex parte order, the police will serve it on ${ respondent_name }.  If the judge denies the ex parte order, but the court still sets a hearing on your request for a long-term order, the police will serve ${ respondent_name } a copy of this petition and notice of the long-term hearing date.": 20 days
-      - "Long-term protective order (one-year order)<br>This order can only be issued after notice to ${ respondent_name } and a court hearing.  It will last for one year, unless the court ends it sooner.  You can later ask that it be extended for another year if needed.  The police will notify ${ respondent_name } of the hearing.": 1 year
+      - "20-day order (“ex parte” protective order)": 20 days
+      - "Long-term protective order (one-year order)": 1 year
+under: |
+  #### <i class="fa-regular fa-lightbulb"></i> Learn More ####
+  A 20-day order lasts for 20-days. The judge can grant a 20-day order before ${ respondent_name } even knows you asked for it. The judge does not need to hear from ${ respondent_name } before deciding. The judge will decide the 20-day order quickly.
+
+  A long-term order lasts for one year. A judge can only grant a long-term order after a hearing. At this hearing, you and ${ respondent_name } both have a chance to tell the judge your side.
+
+  If the judge grants the 20-day order, law enforcement will give ${ respondent_name } a copy of:
+
+  * the order,
+  * your petition, and
+  * any information about a long-term hearing.
+
+  If the judge denies the 20-day order, but schedules a hearing for your long-term request, law enforcement will give ${ respondent_name } a copy of:
+
+  * your petition, and
+  * information about a long-term hearing.
+
+  If the judge denies both the 20-day order and the long-term order, neither the court nor law enforcement will notify ${ respondent_name } that you filed a petition.
 ---
 id: stay away from home collected
 code: |
@@ -776,13 +789,13 @@ id: Stay away from petitioner's home
 question: |
   Stay Away from residence
 subquestion: |
-  If the judge orders ${ respondent_name } to stay away from where ${ petitioner_personal_pronoun } ${ 'lives' if petitioner_group == 'one person' else 'live' }, ${ petitioner_possessive_pronoun } address will be on the court order so ${ respondent_name } knows where to stay away from and law enforcement can enforce it.
+  The judge can order that ${ respondent_name } stay away from where ${ petitioner_personal_pronoun } ${ 'lives' if petitioner_group == 'one person' else 'live' }. If the judge orders this, ${ petitioner_possessive_pronoun } address will be on the court order so ${ respondent_name } knows where to stay away from and law enforcement can enforce it.
 
   For some people, it is safer to keep their address off their court paperwork.  For others, it is safer to ask for a stay-away order, even if it means the other person will learn their address from the court order.
 fields:
-  - "Do you want the judge to order ${ respondent_name } to stay away from the place ${ petitioner_personal_pronoun } ${ 'lives' if petitioner_group == 'one person' else 'live' }?": respondent_stay_away_from_petitioners_home
+  - "Do you want the judge to order that ${ respondent_name } stay away from the place ${ petitioner_personal_pronoun } ${ 'lives' if petitioner_group == 'one person' else 'live' }?": respondent_stay_away_from_petitioners_home
     datatype: yesnoradio
-  - Does ${ respondent_name } live with ${ petitioner_personal_pronoun }?: other_parties[0].lives_with_petitioners
+  - Is this also ${ respondent_name }'s current residence?: other_parties[0].lives_with_petitioners
     datatype: yesnoradio
     js show if: |
       val("respondent_stay_away_from_petitioners_home") === true &&
@@ -809,13 +822,15 @@ fields:
   - code: |
       users[0].stay_away_home_address.address_fields(
         country_code=AL_DEFAULT_COUNTRY, default_state=AL_DEFAULT_STATE, show_country=False, required={"zip": True})
+  - Or describe where ${ respondent_name } should stay away from: respondent_stay_away_from_home_description
+    input type: area
+    required: False
   - note: |
       We will mark on your petition that you do not want this address to be confidential from ${ respondent_name }.
   - Distance to stay away from (for example, “500 feet” or “1 mile”): stay_away_home_distance
     required: False
     label above field: True
 continue button field: get_users_stay_away_home_address
----
 ---
 id: Respondent's residence for sexual assault and stalking petitioners
 sets:
@@ -828,19 +843,19 @@ question: |
   ${ respondent_name }'s residence
 fields:
   - Do you know where ${ respondent_name } lives?: other_parties[0].residence_address_known
+    input type: radio
+    choices:
+      - "Yes. I know the address": yes address known
+      - "Yes. I can describe it but I do not know the address": yes address unknown
+      - No.: no
     datatype: yesnoradio
     label above field: True
   - Does ${ respondent_name } live in the same building as ${ petitioners_as_object }?: same_building_if_known
     datatype: yesnoradio
     label above field: True
-    show if: other_parties[0].residence_address_known
-  - Does ${ respondent_name } live in the same building as ${ petitioners_as_object }?: same_building_if_unknown
-    datatype: yesnomaybe
-    label above field: True
-    show if:
-      variable: other_parties[0].residence_address_known
-      is: False
-  - How far does ${ respondent_name } live from ${ petitioner_possessive_pronoun } residence (for example, "500 feet" or "1 mile", "10 minute drive"): other_parties[0].residence_distance
+    js show if: |
+      val("other_parties[0].residence_address_known") === "yes address known" || val("other_parties[0].residence_address_known") === "yes address unknown"
+  - How far away from ${ petitioner_possessive_pronoun } residence does ${ respondent_name } live?: other_parties[0].residence_distance
     required: False
     label above field: True
   #  show if: other_parties[0].residence_address_known
