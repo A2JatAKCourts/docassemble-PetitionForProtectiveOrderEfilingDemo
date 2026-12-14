@@ -28,8 +28,9 @@ code: |
 objects:
   - other_places_to_stay_away_from: DAList.using(object_type=ALAddress, complete_attribute='complete')
   - other_expenses: DAList.using(object_type=DAObject, complete_attribute='complete', there_are_any=True)
-  - custody_orders: DAList.using(object_type=DAObject, complete_attribute='complete')
   - open_cases: DAList.using(object_type=DAObject, complete_attribute='complete')
+  - custody_orders: DAList.using(object_type=DAObject, complete_attribute='complete')
+  - open_domestic_violence_criminal_cases: DAList.using(object_type=DAObject, complete_attribute='complete')
   - other_cases: DAList.using(object_type=DAObject, complete_attribute='complete')
 ---
 terms:
@@ -121,7 +122,6 @@ code: |
         children.gather()
         visitation_schedule
         jurisdiction
-        custody_orders.gather()
       if order_child_support:
         person_to_get_child_support
       # The term choices are '20 days', '1 year' and 'both'. The old file tested for 'long'.
@@ -132,27 +132,29 @@ code: |
           other_expenses.gather()
         order_other_long_term_protections
         # Long-term phone/Zoom hearing is asked later on id: Court Hearings (with short-term unavailable times).
-    open_cases.gather()
-    other_cases.gather()
-    hardest_part_done
-    respondent_contact_info_collected
-    other_parties_aliases
-    respondent_residence
-    other_parties[0].building_type
-    respondent_current_location
-    other_parties[0].vehicle_types
-    respondent_employer_info
-    officer_safety_info
-    # Docx "Notice to RFN": only when asking for a short-term (20-day) order.
+      open_domestic_violence_criminal_cases.gather()
+  open_cases.gather()
+  # custody_orders starts with the open cases that include a custody order, then any others are added.
+  # order_temporary_custody is only asked on the domestic violence path, so it stays second.
+  if not no_domestic_violence_relationship and order_temporary_custody:
+    custody_orders.gather()
+  other_cases.gather()
 
-    if domestic_violence:
-      a_few_more_details_to_finish
-    petitioner_contact_info_collected
-    petitioner_police_contact_info
-    
-    if term in ('20 days', 'both'):
-      other_parties[0].notified_before_filing
-    # Docx "Court Hearings": DV only. Short-term unavailable times; long-term phone/Zoom.
+  hardest_part_done
+  respondent_contact_info_collected
+  other_parties_aliases
+  other_parties[0].building_type
+  other_parties[0].other_places_might_be
+  other_parties[0].vehicle_types
+  respondent_employer_info
+  officer_safety_info
+  a_few_more_details_to_finish
+  if domestic_violence:
+    a_few_more_details_to_finish
+  petitioner_contact_info_collected
+  petitioner_police_contact_info
+  if term in ('20 days', 'both'):
+    other_parties[0].notified_before_filing
 
     # TODO (left out for now, as in the demo): address_test_results (TEMPORARY) and penultimate_screen.
     # Neither is defined in the merged file yet; when the final screen is copied, call it here again.
@@ -849,8 +851,6 @@ fields:
     show if: order_stay_away_places
 ---
 id: Other places Respondent must stay away from - details
-sets:
-  - "other_places_to_stay_away_from[i].address"
 question: |
   What other places do you want the judge to order ${ respondent_name } to stay away from?
 subquestion: |
@@ -1386,7 +1386,6 @@ code: |
   children.target_number = len(children.elements) + extra_children_count
 ---
 id: child petitioner relationship to respondent
-sets: users[i].relationship_to_respondent
 question: |
   How is ${ respondent_name } related to ${ users[i].familiar() }?
 fields:
@@ -1463,76 +1462,6 @@ fields:
       variable: person_law_enforcement_give_kids_to
       is: someone
 ---
-id: Custody orders
-question: |
-  Custody orders
-subquestion: |
-  You are asking for a temporary schedule for the following children:
-  for:
-  % for child in children:
-  * ${ child.name.full() }
-  % endfor
-fields:
-  - Do you have any custody orders for the children?: custody_orders.there_are_any
-    datatype: yesnomaybe
----
-id: Custody order details
-sets:
-  - custody_orders[i].applies_to
-  - custody_orders[i].state
-  - custody_orders[i].case_number
-  - custody_orders[i].granted_to
-question: |
-  % if len(custody_orders) > 1:
-  Tell the court about your ${ ordinal(i) } custody order
-  % else:
-  Tell the court about your custody order
-  % endif
-fields:
-  - Which children does the order apply to?: custody_orders[i].applies_to
-    datatype: object_checkboxes
-    choices: children
-    default: children
-    none of the above: False
-    show if:
-      code: children.target_number > 1
-  - State that issued the order: custody_orders[i].state
-    code: |
-      states_list()
-    default: ${ AL_DEFAULT_STATE }
-  - Case number, if you know it: custody_orders[i].case_number
-    required: False
-  - Who does the order grant custody to?: custody_orders[i].granted_to
-validation code: |
-  if children.target_number == 1:
-    custody_orders[i].applies_to = [children[0]]
----
-id: custody order is complete
-sets: custody_orders[i].complete
-code: |
-  custody_orders[i].applies_to
-  custody_orders[i].state
-  custody_orders[i].case_number
-  custody_orders[i].granted_to
-  custody_orders[i].complete = True
----
-id: Another custody order
-question: |
-  Do you have another custody order?
-subquestion: |
-  So far you have listed:
-
-  % for order in custody_orders:
-
-  * ${ order.state }, case number ${ order.case_number if order.case_number else 'not given' }, custody to ${ order.granted_to }
-  % endfor
-fields:
-  - Is there another custody order?: custody_orders.there_is_another
-    input type: radio
-    choices:
-      - "There is another custody order.": True
-      - "I do not know of another custody order.": False
-    default: False
 ---
 id: Visitation
 question: |
@@ -1651,10 +1580,52 @@ comment: |
   7. open cases and other cases
   (Long-term phone/Zoom hearing moved to id: Court Hearings, after Law Enforcement Information.)
 ---
+id: Open domestic violence criminal cases
+question: |
+  Open domestic violence criminal cases
+subquestion: |
+  Do you know of any **open** domestic violence criminal cases in Alaska or elsewhere, that involve you or ${ respondent_name }?:
+fields:
+  - Open domestic violence criminal cases: open_domestic_violence_criminal_cases.there_are_any
+    datatype: yesnoradio
+---
+id: Open domestic violence criminal details
+question: |
+  Tell the court about the ${ ordinal(i) } open domestic violence criminal case
+fields:
+  - Type of case: open_domestic_violence_criminal_cases[i].case_type
+  - Court location: open_domestic_violence_criminal_cases[i].court_location
+  - Who is involved in this case?: open_domestic_violence_criminal_cases[i].person_involved
+    input type: radio
+    choices:
+      - Me: petitioner
+      - ${ respondent_name }: respondent
+      - Both of us: both
+---
+id: open domestic violence criminal case is complete
+question: |
+  Is there another open domestic violence criminal case?
+subquestion: |
+  So far you have listed:
 
+  % for case in open_domestic_violence_criminal_cases:
+    
+  * ${ case.case_type }, ${ case.court_location } involving ${ case.person_involved }
+  % endfor
+fields:
+  - Another open domestic violence criminal case: open_domestic_violence_criminal_cases.there_is_another
+    input type: radio
+    choices:
+      - "There is another open domestic violence criminal case.": True
+      - "I do not know of another open domestic violence criminal case.": False
+---
 id: Open cases
 question: |
+  % if no_domestic_violence_relationship:
   Open cases
+  % else:
+  Open civil cases
+  % endif
 subquestion: |
   % if no_domestic_violence_relationship:
   Do you know of any **open** court cases, in Alaska or elsewhere, that involve you or ${ respondent_name }?:
@@ -1666,21 +1637,11 @@ fields:
     datatype: yesnoradio
 ---
 id: Open case details
-sets:
-  - open_cases[i].case_type
-  - open_cases[i].court_location
-  - open_cases[i].person_involved
 question: |
   % if len(open_cases) > 1:
   Tell the court about the ${ ordinal(i) } open case
   % else:
   Tell the court about the open case
-  % endif
-subquestion: |
-  % if showifdef('custody_orders.there_are_any'):
-  List all cases, even if you included it in the custody order section.
-  % else:
-  List all cases.
   % endif
 fields:
   - Type of case: open_cases[i].case_type
@@ -1691,6 +1652,38 @@ fields:
       - Me: petitioner
       - ${ respondent_name }: respondent
       - Both of us: both
+  - Does this case include a custody order for ${children.familiar_or()}?: open_cases[i].includes_custody_order
+    datatype: yesnoradio
+    label above field: True
+    show if:
+      code: |
+        not no_domestic_violence_relationship and order_temporary_custody
+---
+id: Custody order details
+question: |
+  % if len([open_case for open_case in open_cases.elements if getattr(open_case, 'includes_custody_order', False)]) > 1:
+  Tell the court about the custody order in the ${ ordinal(i) } open case
+  % else:
+  Tell the court about the custody order in this open case
+  % endif
+fields:
+  - Which children does the order apply to?: open_cases[i].custody_applies_to
+    datatype: object_checkboxes
+    choices: children
+    default: children
+    none of the above: False
+    show if:
+      code: children.target_number > 1
+  - State that issued the order: open_cases[i].custody_state
+    code: |
+      states_list()
+    default: ${ AL_DEFAULT_STATE }
+  - Case number, if you know it: open_cases[i].custody_case_number
+    required: False
+  - Who does the order grant custody to?: open_cases[i].custody_granted_to
+validation code: |
+  if children.target_number == 1:
+    open_cases[i].custody_applies_to = [children[0]]
 ---
 id: open case is complete
 sets: open_cases[i].complete
@@ -1698,6 +1691,12 @@ code: |
   open_cases[i].case_type
   open_cases[i].court_location
   open_cases[i].person_involved
+  if not no_domestic_violence_relationship and order_temporary_custody:
+    if open_cases[i].includes_custody_order:
+      open_cases[i].custody_applies_to
+      open_cases[i].custody_state
+      open_cases[i].custody_case_number
+      open_cases[i].custody_granted_to
   open_cases[i].complete = True
 ---
 id: Another open case
@@ -1715,6 +1714,110 @@ fields:
     choices:
       - "There is another open case.": True
       - "I do not know of another open case.": False
+---
+id: custody orders start with the open cases
+comment: |
+  The custody_orders list starts with every open case the user said includes a custody order.
+  The custody fields were already asked on that open case, so they are copied onto the new
+  custody_orders[n] and that item is already complete. Later custody orders are appended by
+  custody_orders.gather().
+sets: custody_orders_started_from_open_cases
+code: |
+  open_cases.gathered
+  seeded_open_cases = []
+  if not no_domestic_violence_relationship and order_temporary_custody and open_cases.there_are_any:
+    for open_case in open_cases.elements:
+      if open_case.includes_custody_order:
+        seeded_open_cases.append(open_case)
+  for open_case in seeded_open_cases:
+    custody_order = custody_orders.appendObject()
+    custody_order.applies_to = list(open_case.custody_applies_to)
+    custody_order.state = open_case.custody_state
+    custody_order.case_number = open_case.custody_case_number
+    custody_order.granted_to = open_case.custody_granted_to
+    custody_order.complete = True
+  # How many custody orders at the start of the list were copied from open cases.
+  seeded_custody_orders_count = len(seeded_open_cases)
+  custody_orders_started_from_open_cases = True
+---
+id: custody orders there are any
+comment: |
+  The only block that sets custody_orders.there_are_any.
+  When at least one order was copied from an open case, the answer is yes and the
+  "do you have any" screen is skipped. Otherwise that screen is asked.
+sets: custody_orders.there_are_any
+code: |
+  custody_orders_started_from_open_cases
+  if seeded_custody_orders_count:
+    custody_orders.there_are_any = True
+  else:
+    custody_orders.there_are_any = any_custody_orders
+---
+id: Any custody orders
+question: |
+  Do you have any custody orders for ${ children.familiar_or() }?
+fields:
+  - no label: any_custody_orders
+    datatype: yesnomaybe
+---
+id: Custody orders list details
+question: |
+  % if len(custody_orders) > 1:
+  Tell the court about your ${ ordinal(i) } custody order
+  % else:
+  Tell the court about your custody order
+  % endif
+subquestion: |
+  % if i > 0:
+  You have already told the court about:
+  % for order in custody_orders.elements[:i]:
+  * ${ order.state }, case number ${ order.case_number if order.case_number else 'not given' }, custody to ${ order.granted_to }
+  % endfor
+  % endif
+fields:
+  - Which children does the order apply to?: custody_orders[i].applies_to
+    datatype: object_checkboxes
+    choices: children
+    default: children
+    none of the above: False
+    show if:
+      code: children.target_number > 1
+  - State that issued the order: custody_orders[i].state
+    code: |
+      states_list()
+    default: ${ AL_DEFAULT_STATE }
+  - Case number, if you know it: custody_orders[i].case_number
+    required: False
+  - Who does the order grant custody to?: custody_orders[i].granted_to
+validation code: |
+  if children.target_number == 1:
+    custody_orders[i].applies_to = [children[0]]
+---
+id: custody order is complete
+sets: custody_orders[i].complete
+code: |
+  custody_orders[i].applies_to
+  custody_orders[i].state
+  custody_orders[i].case_number
+  custody_orders[i].granted_to
+  custody_orders[i].complete = True
+---
+id: Another custody order
+question: |
+  Do you have another custody order?
+subquestion: |
+  So far you have listed:
+
+  % for order in custody_orders:
+  * ${ order.state }, case number ${ order.case_number if order.case_number else 'not given' }, custody to ${ order.granted_to }
+  % endfor
+fields:
+  - Is there another custody order?: custody_orders.there_is_another
+    input type: radio
+    choices:
+      - "There is another custody order.": True
+      - "I do not know of another custody order.": False
+    default: False
 ---
 id: Other cases there are any
 question: |
@@ -1734,9 +1837,6 @@ fields:
       Both you and ${ respondent_name } must tell the court of any court cases involving either of you that arise while a petition for protective order is pending.  [AS 18.65.865(d)](https://www.akleg.gov/basis/statutes.asp#18.65.865).
 ---
 id: Other case details
-sets:
-  - other_cases[i].case_type
-  - other_cases[i].court_location
 question: |
   % if len(other_cases) > 1:
   Tell the court about the ${ ordinal(i) } other case
@@ -1774,8 +1874,11 @@ question: |
   You have done the hardest part
 subquestion: |
   The rest of the questions ask for contact information for you and ${ respondent_name }.
-  
+
   Some information is for the court and some information is for law enforcement so they can give ${ respondent_name } a copy of any court orders ${ "and your petition for a long-term protective order" if term in ('1 year', 'both') else "" }.
+
+  Law enforcement uses this information to help find ${ respondent_name }. After law enforcement gives ${ respondent_name } a copy of the protective order, it is a crime for ${ respondent_name } to violate the order. If you do not know an answer, you can leave it blank. It does not affect the judge's decision.
+
 continue button field: hardest_part_done
 ---
 
@@ -1812,12 +1915,12 @@ validation code: |
   if len(str(showifdef('other_parties[0].physical_other_details', '') or '')) > 88:
     validation_error("There is only space for 88 characters on the form.", field='other_parties[0].physical_other_details')
 ---
-id: Respondent's residence for domestic violence petitioners
+id: Respondent's home
 sets:
   - respondent_residence_same_as_mailing
   - respondent_residence_description
 question: |
-  Where does ${ respondent_name } live?
+  ${ respondent_name }'s home
 fields:
   - code: |
       ([{'label': 'Does ' + str(respondent_name) + ' live at ' + other_parties[0].address.on_one_line() + '?',
@@ -2030,6 +2133,46 @@ fields:
     label above field: True
 continue button field: officer_safety_info
 ---
+id: hearing details
+question: |
+  Hearing details
+subquestion: |
+  % if term in ('20 days', 'both'):
+  ### Hearing details for 20-day hearing
+  When deciding whether to issue a protective order, the judge may or may not hold a 20-day hearing.  If the judge holds a hearing, the court will call you.
+  % endif
+  % if term in ('1 year', 'both'):
+  Long-term hearings are held in person. If you need to attend the hearing by phone or Zoom, you have to explain the reason. The judge may or may not grant your request.
+
+  If you attend by phone or Zoom, it may be harder for you to show the judge your evidence, present witnesses, or see and hear what is happening in the courtroom.
+  % endif
+fields:
+  - "List any specific times in the next 3 days when you are not available for a 20-day hearing:": petitioner_unavailable_times
+    input type: area
+    label above field: True
+    required: False
+    show if:
+      code: term in ('20 days', 'both')
+  - Do you need to attend the long-term hearing by telephone or Zoom? : petitioner_long_term_hearing_by_phone_or_zoom
+    datatype: yesnoradio
+    required: False
+    label above field: True
+    show if:
+      code: term in ('1 year', 'both')
+  - Why do you need to appear at the long-term hearing by telephone or Zoom? : petitioner_long_term_hearing_by_phone_or_zoom_reason
+    input type: area
+    required: False
+    show if: petitioner_long_term_hearing_by_phone_or_zoom
+  - Do you need an interpreter for court hearings? : need_interpreter
+    datatype: yesnoradio
+    required: False
+    label above field: True
+  - What language do you need an interpreter for? : interpreter_language
+    input type: area
+    required: False
+    show if: need_interpreter
+continue button field: a_few_more_details_to_finish
+---
 comment: |
   Court contact values used to prefill id: Law Enforcement Information.
   Confidential court values are preferred when the petitioner marked that method confidential.
@@ -2051,25 +2194,7 @@ code: |
   else:
     court_email_address = str((showifdef('users[0].confidential_email') if showifdef('court_email_confidential', False) else showifdef('users[0].email')) or '').strip()
 ---
-id: We need a few more details about you to finish everything.
-question: |
-  We need a few more details about you to finish everything.
-fields:
-  - List any specific times in the next 3 days when you are **not** available for the judge to call you for a hearing: petitioner_unavailable_times
-    input type: area
-    label above field: True
-    required: False
-  - Do you need to attend the long-term hearing by telephone or Zoom? : petitioner_long_term_hearing_by_phone_or_zoom
-    datatype: yesnoradio
-    required: False
-    label above field: True
-    show if:
-      code: term in ('1 year', 'both')
-  - Why do you need to appear at the long-term hearing by telephone or Zoom? : petitioner_long_term_hearing_by_phone_or_zoom_reason
-    input type: area
-    required: False
-    show if: petitioner_long_term_hearing_by_phone_or_zoom
-continue button field: a_few_more_details_to_finish
+
 
 ---
 id: Law Enforcement Information
@@ -2130,7 +2255,7 @@ id: Notice to respondent before filing
 question: |
   Notice to ${ respondent_name }
 subquestion: |
-  You don’t have to tell ${ respondent_name } that you are asking for a protective order. But if you did tell ${ respondent_name } you were going to file a petition, describe your efforts below.
+  You do not have to tell ${ respondent_name } that you are asking for a protective order. But if you did tell ${ respondent_name } you were going to file a petition, describe your efforts below.
 fields:
   - Did you notify ${ respondent_name } before filing this petition?: other_parties[0].notified_before_filing
     datatype: yesnoradio
