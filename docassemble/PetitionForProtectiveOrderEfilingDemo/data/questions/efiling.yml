@@ -1,4 +1,13 @@
 ---
+comment: |
+  COPY of ymls/efiling.yml for protective_order_petition_merged.yml (the original is untouched).
+  Changed: the tests on who_needs_the_order in ('child', 'children') now use advocate_is_contact_person
+  (advocate.is_form_filler, advocate.party_type, and the advocate parts of set_efile_variables and efile_and_email).
+  Changed: email confidentiality is ONE variable, court_email_confidential (was efile_users_email_confidential /
+  efile_advocate_email_confidential). A confidential email becomes the email the filing uses (users[0].email /
+  advocate.email), and is copied there just before e-filing.
+  Everything else is as in ymls/efiling.yml.
+---
 include:
   - docassemble.EFSPIntegration:efiling_integration.yml
 ---
@@ -97,7 +106,10 @@ code: |
   adult_for_respondent.party_type_default = None
 ---
 code: |
-  advocate.is_form_filler = who_needs_the_order in ("child", "children")
+  # advocate_is_contact_person is defined in protective_order_petition_merged.yml.
+  # It covers 'children', 'adult' and a lawyer filing for a child or an adult ward.
+  # (A lawyer is not the advocate, but the lawyer answers as the person they represent.)
+  advocate.is_form_filler = advocate_is_contact_person
 ---
 if: can_check_efile
 code: |
@@ -109,7 +121,7 @@ code: |
     users[i].is_form_filler
     users[i].is_new
   
-  if who_needs_the_order in ('child', 'children'):
+  if advocate_is_contact_person:
     advocate.party_type
     advocate.is_new
     advocate.is_form_filler
@@ -140,21 +152,14 @@ code: |
   if tf_835_self_certification_no_notary_available.enabled:
     tf_835_self_certification_no_notary_available.completed
 
-  # Is required when user is efiling, not otherwise
-  if who_needs_the_order in ('child', 'children'):
-    efile_advocate_email_confidential
-  else:
-    efile_users_email_confidential
-
-  # Slight hack: email is required if efiling, but we ask for it before we know if the users is efiling
+  # Everyone who e-files confirms the email address the court will use. This is the last screen before e-filing
+  # ("efile user email address" / "efile advocate email address" in protective_order_petition_merged.yml). It is
+  # pre-filled with the email they gave (or their confidential email), and the answer is saved in users[0].email
+  # / advocate.email, which is the email the filing uses.
   if users[0].is_form_filler:
-    if not efile_users_email_confidential: 
-      users[0].email
-
+    efile_user_email
   if defined("advocate.is_form_filler") and advocate.is_form_filler:
-    if not efile_advocate_email_confidential: 
-      advocate.email
-
+    efile_advocate_email
   # Don't need to show fees, it will always be $0.
   tyler_payment_id = None
   review_fees = True 
@@ -174,34 +179,22 @@ code: |
   set_efile_variables = True
 ---
 code: |
-  # Slight hack: email is required if efiling, but we ask for it before we know if the users is efiling
-  if users[0].is_form_filler:
-    if efile_users_email_confidential: 
-      # Use the predetermined confidential email
-      users[0].email = "SeeCaseNotes@akcourts.gov"
-    if defined("court_main_phone_confidential") and court_main_phone_confidential:
-      users[0].phone_number = "0000000000"
-    if defined("court_other_phone_confidential") and court_other_phone_confidential:
-      users[0].other_number = "0000000000"
-    if defined("petitioners_using_dv128") and petitioners_using_dv128:
-      users[0].address.address = "See Case Notes"
-      users[0].address.unit = ""
-      users[0].address.zip = ""
-      users[0].address.city = ""
+  # Sent just before e-filing, only if the user chose to e-file, so the user never sees these values.
+  # Every PDF prints "Confidential - See form DV-128" for anything confidential, so none of this prints on a form.
+  if user_wants_efile:
+    if users[0].is_form_filler:
+      if defined("petitioners_using_dv128") and petitioners_using_dv128:
+        users[0].address.address = "See Case Notes"
+        users[0].address.unit = ""
+        users[0].address.zip = ""
+        users[0].address.city = ""
 
-  if defined("advocate.is_form_filler") and advocate.is_form_filler:
-    if efile_advocate_email_confidential: 
-      # Use the predetermined confidential email
-      advocate.email = "SeeCaseNotes@akcourts.gov"
-    if defined("court_main_phone_confidential") and court_main_phone_confidential:
-      advocate.phone_number = "0000000000"
-    if defined("court_other_phone_confidential") and court_other_phone_confidential:
-      advocate.other_number = "0000000000"
-    if defined("petitioners_using_dv128") and petitioners_using_dv128:
-      advocate.address.address = "See Case Notes"
-      advocate.address.unit = ""
-      advocate.address.zip = ""
-      advocate.address.city = ""
+    if defined("advocate.is_form_filler") and advocate.is_form_filler:
+      if defined("petitioners_using_dv128") and petitioners_using_dv128:
+        advocate.address.address = "See Case Notes"
+        advocate.address.unit = ""
+        advocate.address.zip = ""
+        advocate.address.city = ""
 
   # Putting all info in the final screen, not the intermediate screen
   show_efile_resp = True
@@ -219,7 +212,6 @@ subquestion: |
 fields:
   - Do you want to e-file?: user_wants_efile
     datatype: yesnoradio
-continue button label: Submit document to court
 ---
 id: you-will-not-be-able-to-efile
 question: |
@@ -230,7 +222,7 @@ subquestion: |
   However, you can still continue and download a completed form at the end.
 continue button field: show_no_efile
 ---
-id: submitted form
+id: old_submitted_form
 question: |
   % if efile_resp.response_code == 200:
   Your forms were submitted
@@ -246,9 +238,9 @@ subquestion: |
   We recommend you continue down below to download the form for your own records.
   Click **Back to download screen** to get a copy of your forms and instructions.
   % endif
-  
+
   Here are your forms.
-  
+
   ${ al_court_bundle.as_pdf() }
 
   ${ collapse_template(debug_details) }

@@ -160,6 +160,8 @@ code: |
     # Neither is defined in the merged file yet; when the final screen is copied, call it here again.
 
     court_location
+    if exhibit_attachment.exhibits.has_exhibits:
+      exhibit_attachment.exhibits.gather()
 
     if efiling_this_run:
       # Ask "Do you want to e-file?" first. Only people who say Yes get the email confirmation screen
