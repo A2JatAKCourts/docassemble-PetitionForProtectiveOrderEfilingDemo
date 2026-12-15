@@ -1,5 +1,5 @@
 comment: |
-  2026-12-14 added upload exhibits step, github issue #84
+  2026-12-14 added upload exhibits step, github issue #84, #92 validation for stay away from home address or stay away from home description
   2026-12-10 updating with team edits from Dec 8-9 team meetings
   2026-12-02 updated with edits from dev team Final Language docx Dec 2 2026
   2026-12-01 updated to use the new DV-128 form.and working on court location., but needed to pull to dev for substantive team to play with.
@@ -826,7 +826,8 @@ question: |
 fields:
   - code: |
       users[0].stay_away_home_address.address_fields(
-        country_code=AL_DEFAULT_COUNTRY, default_state=AL_DEFAULT_STATE, show_country=False, required={"zip": True})
+        country_code=AL_DEFAULT_COUNTRY, default_state=AL_DEFAULT_STATE, show_country=False,
+        required={'address': False, 'city': False, 'state': False, 'zip': False})
   - Or describe where ${ respondent_name } should stay away from: respondent_stay_away_from_home_description
     input type: area
     required: False
@@ -836,6 +837,13 @@ fields:
     required: False
     label above field: True
 continue button field: get_users_stay_away_home_address
+validation code: |
+  stay_away_address_given = any(
+    len(str(showifdef('users[0].stay_away_home_address.' + part, '') or '').strip())
+    for part in ('address', 'city', 'zip'))
+  stay_away_described = len(str(showifdef('respondent_stay_away_from_home_description', '') or '').strip()) > 0
+  if not (stay_away_address_given or stay_away_described):
+    validation_error("Please enter an address or describe where " + str(respondent_name) + " should stay away from.")
 ---
 id: Respondent's residence for sexual assault and stalking petitioners
 sets:
