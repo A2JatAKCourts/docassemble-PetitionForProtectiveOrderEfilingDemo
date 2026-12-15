@@ -1,4 +1,5 @@
 comment: |
+  2026-12-14 added upload exhibits in interview order, bug github issue #94
   2026-12-10 updating with team edits from Dec 8-9 team meetings
   2026-12-04 more sustantive team edits
   2026-12-02 edited substantive team edits - fixed screen for no domestic violence relationship for multiple petitioners, and combined with intro to sexual assault and stalking path for individuals, then gave multi petitioners who do not qualify for domestic violence choices to pick which petitioner to ask for sexual assault or stalking order
@@ -159,9 +160,9 @@ code: |
     # TODO (left out for now, as in the demo): address_test_results (TEMPORARY) and penultimate_screen.
     # Neither is defined in the merged file yet; when the final screen is copied, call it here again.
 
-    court_location
-    if exhibit_attachment.exhibits.has_exhibits:
-      exhibit_attachment.exhibits.gather()
+  court_location
+  if exhibit_attachment.exhibits.has_exhibits:
+    exhibit_attachment.exhibits.gather()
 
     if efiling_this_run:
       # Ask "Do you want to e-file?" first. Only people who say Yes get the email confirmation screen
@@ -939,23 +940,25 @@ fields:
 ---
 id: Not to contact places exceptions
 question: |
-  Would ${ respondent_name } have a reason for going to any of the places you need them to stay away from?
+  Exceptions to not contacting
 subquestion: |
   % if order_stay_away_places:
    You are asking the judge to order that ${ respondent_name } not contact.
 
-  % if stay_away_job:
+  % if stay_away_job and other_parties[0].works_at_stay_away_job:
   * Your job
   % endif
-  % if stay_away_school:
+  % if stay_away_school and other_parties[0].goes_to_stay_away_school:
   * Your school
   % endif
-  % if stay_away_childrens_school:
+  % if stay_away_childrens_school and other_parties[0].has_child_at_stay_away_school:
   * Your children's school
   % endif
   % if other_places_to_stay_away_from.there_are_any:
   % for place in other_places_to_stay_away_from:
+  % if place.respondent_not_contact:
   * ${ place.name }
+  % endif
   % endfor
   % endif
   % endif
