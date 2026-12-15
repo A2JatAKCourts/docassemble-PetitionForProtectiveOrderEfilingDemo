@@ -1,4 +1,5 @@
 comment: |
+  2026-12-15 fixed bug # 94 getting stuck on no contact place exceptions screen, and delete no domestic violence relationship conditional from contacting job, school, and children's school, for sexual assault and stalking paths
   2026-12-14 added upload exhibits in interview order, bug github issue #94 - unresolved, #95 typo fixed
   2026-12-10 updating with team edits from Dec 8-9 team meetings
   2026-12-04 more sustantive team edits
@@ -97,9 +98,7 @@ code: |
     if order_stay_away_places:
       other_places_to_stay_away_from.gather()
       places_to_stay_away_from_exceptions
-      # Not-to-contact exceptions are only on the domestic violence path.
-      if not no_domestic_violence_relationship:
-        places_not_to_contact_exceptions
+      places_not_to_contact_exceptions
     if no_domestic_violence_relationship:
       want_other_protections_for_sa_st
     else:
@@ -806,7 +805,7 @@ fields:
     datatype: yesnoradio
     label above field: True
     js show if: |
-      val('order_stay_away_places') == true && val('stay_away_job') == true && ${ 'false' if no_domestic_violence_relationship else 'true' }
+      val('order_stay_away_places') == true && val('stay_away_job') == true
   - "${ petitioners_as_first_person_possessive } school": stay_away_school
     datatype: yesno
     show if: order_stay_away_places
@@ -826,7 +825,7 @@ fields:
     datatype: yesnoradio
     label above field: True
     js show if: |
-      val('order_stay_away_places') == true && val('stay_away_school') == true && ${ 'false' if no_domestic_violence_relationship else 'true' }
+      val('order_stay_away_places') == true && val('stay_away_school') == true
   - "${ petitioners_as_first_person_possessive  } children's school": stay_away_childrens_school
     datatype: yesno
     show if: order_stay_away_places
@@ -847,7 +846,7 @@ fields:
     datatype: yesnoradio
     label above field: True
     js show if: |
-      val('order_stay_away_places') == true && val('stay_away_childrens_school') == true && ${ 'false' if no_domestic_violence_relationship else 'true' }
+      val('order_stay_away_places') == true && val('stay_away_childrens_school') == true 
   - "Other. You can put private places or public places where ${ petitioners_as_subject } ${ 'spends' if petitioner_group == 'one person' else 'spend' } a lot of time. For example, ${ petitioners_as_first_person_possessive } mother's house": other_places_to_stay_away_from.there_are_any
     datatype: yesnoradio
     label above field: True
@@ -881,9 +880,6 @@ fields:
   - Do you want the judge to order that ${ respondent_name } not contact this place also?: other_places_to_stay_away_from[i].respondent_not_contact
     datatype: yesnoradio
     label above field: True
-    show if:
-      code: |
-        not no_domestic_violence_relationship
 ---
 id: Other place to stay away from is complete
 sets: other_places_to_stay_away_from[i].complete
@@ -891,8 +887,7 @@ code: |
   other_places_to_stay_away_from[i].name
   other_places_to_stay_away_from[i].address
   other_places_to_stay_away_from[i].distance
-  if not no_domestic_violence_relationship:
-    other_places_to_stay_away_from[i].respondent_not_contact
+  other_places_to_stay_away_from[i].respondent_not_contact
   other_places_to_stay_away_from[i].complete = True
 ---
 id: Another other place to stay away from?
@@ -938,29 +933,36 @@ fields:
     input type: area
     required: False
 ---
+id: not contact exception place list
+comment: |
+  Built before the exceptions screen.
+  Job/school lines use not_contact_petitioners_* when those answers exist. defined() is required.
+  Reading place.respondent_not_contact inside the question's for loop makes docassemble ask that
+  attribute again and the other-places list never finishes.
+code: |
+  not_contact_exception_places = []
+  if order_stay_away_places:
+    if stay_away_job and defined('other_parties[0].not_contact_petitioners_job') and other_parties[0].not_contact_petitioners_job:
+      not_contact_exception_places.append("Your job")
+    if stay_away_school and defined('other_parties[0].not_contact_petitioners_school') and other_parties[0].not_contact_petitioners_school:
+      not_contact_exception_places.append("Your school")
+    if stay_away_childrens_school and defined('other_parties[0].not_contact_childrens_school') and other_parties[0].not_contact_childrens_school:
+      not_contact_exception_places.append("Your children's school")
+    if defined('other_places_to_stay_away_from.there_are_any') and other_places_to_stay_away_from.there_are_any:
+      for place in list(other_places_to_stay_away_from.elements):
+        if place.instanceName and defined(place.instanceName + '.respondent_not_contact') and place.respondent_not_contact and defined(place.instanceName + '.name'):
+          not_contact_exception_places.append(place.name)
+---
 id: Not to contact places exceptions
 question: |
   Exceptions to not contacting
 subquestion: |
   % if order_stay_away_places:
-   You are asking the judge to order that ${ respondent_name } not contact.
+  You are asking the judge to order that ${ respondent_name } not contact:
+  % for place_name in not_contact_exception_places:
 
-  % if stay_away_job and other_parties[0].works_at_stay_away_job:
-  * Your job
-  % endif
-  % if stay_away_school and other_parties[0].goes_to_stay_away_school:
-  * Your school
-  % endif
-  % if stay_away_childrens_school and other_parties[0].has_child_at_stay_away_school:
-  * Your children's school
-  % endif
-  % if other_places_to_stay_away_from.there_are_any:
-  % for place in other_places_to_stay_away_from:
-  % if place.respondent_not_contact:
-  * ${ place.name }
-  % endif
+  * ${ place_name }
   % endfor
-  % endif
   % endif
 fields:
   - "Describe any situations when ${ respondent_name } needs to contact any of these places": places_not_to_contact_exceptions
