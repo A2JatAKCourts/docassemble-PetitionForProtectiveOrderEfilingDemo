@@ -255,6 +255,8 @@ code: |
   court_location
   if exhibit_attachment.exhibits.has_exhibits:
     exhibit_attachment.exhibits.gather()
+  if who_needs_the_order == 'lawyer':
+    lawyers_eoa["final"]
 
   # TODO (left out for now): address_test_results (TEMPORARY), penultimate_screen
   if efiling_this_run:
@@ -1833,6 +1835,12 @@ code: |
   
   set_gather_exhibits = True
 ---
+question: |
+  Upload your Entry of Appearance
+fields:
+  - Entry of Appearance: lawyers_eoa["final"]
+    datatype: files
+---
 id: submitted_form
 comment: |
   The download screen after a successful e-filing (the court answered with response code 200).
@@ -1958,7 +1966,6 @@ objects:
 
   - exhibit_attachment: ALExhibitDocument.using(title="Exhibits to Petition for Protective Order", filename="Exhibits to Petition for Protective Order", include_exhibit_cover_pages=True, add_page_numbers=True)
 
-
  ###### add addenda to these petitions then change has_addendum=False to True
   - domestic_violence_protective_order_petition: ALDocument.using(title="Domestic Violence Protective Order Petition", filename="domestic_violence_protective_order_petition", has_addendum=False)
   - sexual_assault_protective_order_petition: ALDocument.using(title="Sexual Assault Protective Order Petition", filename="sexual_assault_protective_order_petition", has_addendum=False)
@@ -1970,16 +1977,19 @@ objects:
   - dv_128_confidential_contact_information_sheet: ALDocument.using(title="DV-128 Confidential Contact Information Sheet", filename="dv_128_confidential_contact_information_sheet", has_addendum=False)
 
   - tf_835_self_certification_no_notary_available: ALDocument.using(title="TF-835 Self-Certification (No Notary Available)", filename="tf_835_self_certification_no_notary_available", enabled=True, has_addendum=False)
+
+  - lawyers_eoa: ALDocumentUpload.using(title="Entry of Appearance", filename="entry_of_appearance", has_addendum=False)
 ---
 # Bundles group the ALDocuments into separate downloads, such as for court and for the user
 objects:
   #  - al_user_bundle: ALDocumentBundle.using(elements=[domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, dv_127_confidential_law_enforcement_information_sheet,dv_128_confidential_contact_information_sheet, tf_835_self_certification_no_notary_available], title="Your Petition for a Protective Order", filename="protective_order_petition_bundle", enabled=True)
-  - al_user_bundle: ALDocumentBundle.using(elements=[protective_order_petition_post_interview_instructions, domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, exhibit_attachment, dv_127_confidential_law_enforcement_information_sheet, dv_128_confidential_contact_information_sheet, tf_835_self_certification_no_notary_available], title="Your Petition for a Protective Order", filename="protective_order_petition_bundle", enabled=True)
-  - al_court_bundle: ALDocumentBundle.using(elements=[domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, exhibit_attachment, dv_127_confidential_law_enforcement_information_sheet, dv_128_confidential_contact_information_sheet, tf_835_self_certification_no_notary_available], title="Petition for a Protective Order", filename="protective_order_petition_bundle", enabled=True)
+  - al_user_bundle: ALDocumentBundle.using(elements=[protective_order_petition_post_interview_instructions, domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, exhibit_attachment, dv_127_confidential_law_enforcement_information_sheet, dv_128_confidential_contact_information_sheet, tf_835_self_certification_no_notary_available, lawyers_eoa], title="Your Petition for a Protective Order", filename="protective_order_petition_bundle", enabled=True)
+  - al_court_bundle: ALDocumentBundle.using(elements=[domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, exhibit_attachment, dv_127_confidential_law_enforcement_information_sheet, dv_128_confidential_contact_information_sheet, tf_835_self_certification_no_notary_available, lawyers_eoa], title="Petition for a Protective Order", filename="protective_order_petition_bundle", enabled=True)
 ---
 code: |
   dv_127_confidential_law_enforcement_information_sheet.enabled = True
   protective_order_petition_post_interview_instructions.enabled = True
+  lawyers_eoa.enabled = (who_needs_the_order == 'lawyer')
 ---
 template: protective_order_petition_post_interview_instructions.title
 content: |

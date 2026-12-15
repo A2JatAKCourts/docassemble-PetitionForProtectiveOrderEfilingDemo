@@ -1,5 +1,5 @@
 comment: |
-  2026-12-15 fixed bug # 94 getting stuck on no contact place exceptions screen, and delete no domestic violence relationship conditional from contacting job, school, and children's school, for sexual assault and stalking paths
+  2026-12-15 fixed bug # 94 getting stuck on no contact place exceptions screen, and delete no domestic violence relationship conditional from contacting job, school, and children's school, for sexual assault and stalking paths, added upload screens for lawyers_eoa
   2026-12-14 added upload exhibits in interview order, bug github issue #94 - unresolved, #95 typo fixed
   2026-12-10 updating with team edits from Dec 8-9 team meetings
   2026-12-04 more sustantive team edits
@@ -162,6 +162,9 @@ code: |
   court_location
   if exhibit_attachment.exhibits.has_exhibits:
     exhibit_attachment.exhibits.gather()
+  if who_needs_the_order == 'lawyer':
+    lawyers_eoa["final"]
+
 
     if efiling_this_run:
       # Ask "Do you want to e-file?" first. Only people who say Yes get the email confirmation screen
