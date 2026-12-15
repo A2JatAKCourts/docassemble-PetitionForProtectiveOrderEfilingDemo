@@ -1479,6 +1479,7 @@ fields:
   - What would be safe and reasonable?: visitation_schedule
     input type: area
     label above field: True
+    required: False
 ---
 id: Child support
 question: |
