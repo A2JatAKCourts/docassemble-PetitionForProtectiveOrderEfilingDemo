@@ -1,5 +1,5 @@
 comment: |
-  2026-12-14 added upload exhibits in interview order, bug github issue #94
+  2026-12-14 added upload exhibits in interview order, bug github issue #94 - unresolved, #95 typo fixed
   2026-12-10 updating with team edits from Dec 8-9 team meetings
   2026-12-04 more sustantive team edits
   2026-12-02 edited substantive team edits - fixed screen for no domestic violence relationship for multiple petitioners, and combined with intro to sexual assault and stalking path for individuals, then gave multi petitioners who do not qualify for domestic violence choices to pick which petitioner to ask for sexual assault or stalking order
@@ -997,9 +997,9 @@ fields:
       If you do not ask for help now, and you need it later, you will have to file new paperwork to ask the judge and may have to come back to court.
     show if: temporary_possession_of_petitioners_residence
 ---
-id: Temporary possession of vehicles
+id: Temporary possession of a vehicle
 question: |
-  Temporary possession of vehicles
+  Temporary possession of a vehicle
 fields:
   - "I want the judge to order that I have temporary possession of this vehicle and have all keys to it:": order_vehicle_possession
     required: False
