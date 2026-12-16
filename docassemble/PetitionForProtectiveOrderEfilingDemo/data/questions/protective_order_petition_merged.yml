@@ -1,5 +1,5 @@
 comment: |
-  2026-12-14 added upload exhibits step, github issue #84, #92 validation for stay away from home address or stay away from home description
+  2026-12-14 added upload exhibits step, github issue #84, #92 validation for stay away from home address or stay away from home description, #87 respondent birthdate, #91, #112 deleted period after physical address block, add notice of need for interpreter
   2026-12-10 updating with team edits from Dec 8-9 team meetings
   2026-12-02 updated with edits from dev team Final Language docx Dec 2 2026
   2026-12-01 updated to use the new DV-128 form.and working on court location., but needed to pull to dev for substantive team to play with.
@@ -134,9 +134,9 @@ code: |
 code: |
   github_repo_name = 'PetitionForProtectiveOrderIssues'
 ---
-template: interview_short_title
-content: |
-  File your Protective Order petition today
+# template: interview_short_title
+# content: |
+#   File your Protective Order petition today
 ---
 code: |
   al_form_type = "starts_case"
@@ -651,7 +651,7 @@ validation code: |
 ---
 id: respondent birthdate
 question: |
-  How old is ${ respondent_name }?
+  ${ respondent_name }'s birthdate
 fields:
   - Do you know ${ respondent_name }'s birthdate?: knows_respondents_birthdate
     datatype: yesnoradio
@@ -833,8 +833,8 @@ fields:
   - Or describe where ${ respondent_name } should stay away from: respondent_stay_away_from_home_description
     input type: area
     required: False
-  - note: |
-      We will mark on your petition that you do not want this address to be confidential from ${ respondent_name }.
+ # GH #91 - note: |
+ # GH         We will mark on your petition that you do not want this address to be confidential from ${ respondent_name }.
   - Distance to stay away from (for example, “500 feet” or “1 mile”): stay_away_home_distance
     required: False
     label above field: True
@@ -1158,7 +1158,7 @@ fields:
   # The email is optional here. It only becomes required later in the interview if they e-file.
   # The validation code at the bottom copies the email that is used into users[0].email or
   # users[0].confidential_email.
-  - "You told us your email address is ${ showifdef('resume_email_address', '') }.  Is this where you want the court to send your court documents?": send_email_to_resume_email_address
+  - "You told us your email address is: ${ showifdef('resume_email_address', '') }.  Is this where you want the court to send your court documents?": send_email_to_resume_email_address
     datatype: yesnoradio
     label above field: True
     show if:
@@ -1180,8 +1180,8 @@ fields:
   # court_petitioner_contact_address is only a placeholder. The validation code at the bottom copies it
   # into users[0].mailing_address or users[0].confidential_address.
   - note: |
-      You told us ${ petitioner_possessive_pronoun } physical address is <br>
-      ${ users[0].stay_away_home_address.block() }.
+      You told us ${ petitioner_possessive_pronoun } physical address is: <br>
+      ${ users[0].stay_away_home_address.block() }
     show if:
       code: |
         defined('respondent_stay_away_from_petitioners_home') and respondent_stay_away_from_petitioners_home
@@ -1900,7 +1900,6 @@ subquestion: |
 
   Use the options on this page to view, download and send your form.
 
-
   ${ al_user_bundle.download_list_html() }
 
   ${ al_user_bundle.send_button_html(show_editable_checkbox=False) }
@@ -1952,7 +1951,7 @@ subject: |
 content: |
   Hello ${ advocate.name if advocate_is_contact_person else users[0].name },
 
-  The Alaska Court has sent a response to your filing in {{ case_title }}, envelope {{ envelope_id }}.
+  The Alaska Court has sent a response to your filing in {{ case_title }}, bundle {{ envelope_id }}.
 
   Status: {{ status }}
 
@@ -1978,34 +1977,37 @@ objects:
 
   - tf_835_self_certification_no_notary_available: ALDocument.using(title="TF-835 Self-Certification (No Notary Available)", filename="tf_835_self_certification_no_notary_available", enabled=True, has_addendum=False)
 
+  - tf_985_notice_of_need_for_interpreter: ALDocument.using(title="TF-985 Notice of Need for Interpreter", filename="tf_985_notice_of_need_for_interpreter", has_addendum=False)
+
   - lawyers_eoa: ALDocumentUpload.using(title="Entry of Appearance", filename="entry_of_appearance", has_addendum=False)
 ---
 # Bundles group the ALDocuments into separate downloads, such as for court and for the user
 objects:
   #  - al_user_bundle: ALDocumentBundle.using(elements=[domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, dv_127_confidential_law_enforcement_information_sheet,dv_128_confidential_contact_information_sheet, tf_835_self_certification_no_notary_available], title="Your Petition for a Protective Order", filename="protective_order_petition_bundle", enabled=True)
-  - al_user_bundle: ALDocumentBundle.using(elements=[protective_order_petition_post_interview_instructions, domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, exhibit_attachment, dv_127_confidential_law_enforcement_information_sheet, dv_128_confidential_contact_information_sheet, tf_835_self_certification_no_notary_available, lawyers_eoa], title="Your Petition for a Protective Order", filename="protective_order_petition_bundle", enabled=True)
-  - al_court_bundle: ALDocumentBundle.using(elements=[domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, exhibit_attachment, dv_127_confidential_law_enforcement_information_sheet, dv_128_confidential_contact_information_sheet, tf_835_self_certification_no_notary_available, lawyers_eoa], title="Petition for a Protective Order", filename="protective_order_petition_bundle", enabled=True)
+  - al_user_bundle: ALDocumentBundle.using(elements=[protective_order_petition_post_interview_instructions, domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, exhibit_attachment, dv_127_confidential_law_enforcement_information_sheet, dv_128_confidential_contact_information_sheet, tf_835_self_certification_no_notary_available, tf_985_notice_of_need_for_interpreter, lawyers_eoa], title="Your Petition for a Protective Order", filename="protective_order_petition_bundle", enabled=True)
+  - al_court_bundle: ALDocumentBundle.using(elements=[domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, exhibit_attachment, dv_127_confidential_law_enforcement_information_sheet, dv_128_confidential_contact_information_sheet, tf_835_self_certification_no_notary_available, tf_985_notice_of_need_for_interpreter, lawyers_eoa], title="Petition for a Protective Order", filename="protective_order_petition_bundle", enabled=True)
 ---
 code: |
   dv_127_confidential_law_enforcement_information_sheet.enabled = True
   protective_order_petition_post_interview_instructions.enabled = True
+  tf_985_notice_of_need_for_interpreter.enabled = (need_interpreter == True)
   lawyers_eoa.enabled = (who_needs_the_order == 'lawyer')
 ---
-template: protective_order_petition_post_interview_instructions.title
-content: |
-  Instructions
----
-template: protective_order_petition_attachment.title
-content: |
-  Protective Order petition
----
-template: al_user_bundle.title
-content: |
-  All forms to download for your records
----
-template: al_court_bundle.title
-content: |
-  All forms to deliver to court
+# template: protective_order_petition_post_interview_instructions.title
+# content: |
+#   Instructions
+# ---
+# template: protective_order_petition_attachment.title
+# content: |
+#   Protective Order petition
+# ---
+# template: al_user_bundle.title
+# content: |
+#   All forms to download for your records
+# ---
+# template: al_court_bundle.title
+# content: |
+#   All forms to deliver to court
 ---
 # Each attachment defines a key in an ALDocument. We use `i` as the placeholder here so the
 # same template is used for "preview" and "final" keys, and logic in the template checks
@@ -2993,3 +2995,11 @@ attachments:
   field code:
     exhibits: raw(exhibit_attachment.exhibits)
     include_exhibit_cover_pages: raw(exhibit_attachment.include_exhibit_cover_pages)
+---
+attachment:
+  name: TF-985 Notice of Need for Interpreter
+  filename: tf_985_notice_of_need_for_interpreter
+  variable name: tf_985_notice_of_need_for_interpreter[i]
+  skip undefined: True
+  docx template file: tf_985_notice_of_need_for_interpreter.docx
+  tagged pdf: True

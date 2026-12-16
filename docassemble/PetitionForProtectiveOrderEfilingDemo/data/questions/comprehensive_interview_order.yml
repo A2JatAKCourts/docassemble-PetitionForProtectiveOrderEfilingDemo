@@ -1,6 +1,5 @@
 comment: |
-  2026-12-15 fixed bug # 94 getting stuck on no contact place exceptions screen, and delete no domestic violence relationship conditional from contacting job, school, and children's school, for sexual assault and stalking paths, added upload screens for lawyers_eoa
-  2026-12-14 added upload exhibits in interview order, bug github issue #94 - unresolved, #95 typo fixed
+  2026-12-15 fixed bug # 94 getting stuck on no contact place exceptions screen, and delete no domestic violence relationship conditional from contacting job, school, and children's school, for sexual assault and stalking paths, added upload screens for lawyers_eoa #85, #111, #67 pets, #89, #90, #95 typo fixed, #96, #98, #99, #100 child support, #101 who should respondent pay child suppor to, #102 and #103, #104 check w group, #105 typo in link, #106 open domestic violence criminal cases complete code missing, #107 open cases #109 ssn last 4 digits
   2026-12-10 updating with team edits from Dec 8-9 team meetings
   2026-12-04 more sustantive team edits
   2026-12-02 edited substantive team edits - fixed screen for no domestic violence relationship for multiple petitioners, and combined with intro to sexual assault and stalking path for individuals, then gave multi petitioners who do not qualify for domestic violence choices to pick which petitioner to ask for sexual assault or stalking order
@@ -177,9 +176,6 @@ code: |
     # protective_order_petition_download is called from the merged file's mandatory block
   comprehensive_interview_order = True
 ---
-
-
-
 ---
 comment: |
   last updated by team 2026-12-03
@@ -310,40 +306,40 @@ fields:
     datatype: yesnowide
   - "Related by marriage (such as in-laws)": f_by_marriage
     datatype: yesnowide
-  - "Other family relationship.": g_family_relationship
+  - "Other family relationship. ${ respondent_name } is ${ petitioners_as_first_person_possessive }:": g_family_relationship
     datatype: yesnowide
-  - note: |
-      ${ respondent_name } is ${ petitioners_as_first_person_possessive }:
-    # show if: g_family_relationship
+  # note: |
+  #   ${ respondent_name } is ${ petitioners_as_first_person_possessive }:
+  # # show if: g_family_relationship
   - child or stepchild: family_relationship_child
-    datatype: yesnowide
+    datatype: yesno
     # show if: g_family_relationship
   - parent: family_relationship_parent
-    datatype: yesnowide
+    datatype: yesno
     # show if: g_family_relationship
   - step-parent: family_relationship_step_parent
-    datatype: yesnowide
+    datatype: yesno
     # show if: g_family_relationship
   - grandchild: family_relationship_grandchild
-    datatype: yesnowide
+    datatype: yesno
     # show if: g_family_relationship
   - grandparent: family_relationship_grandparent
-    datatype: yesnowide
+    datatype: yesno
     # show if: g_family_relationship
   - sibling: family_relationship_sibling
-    datatype: yesnowide
+    datatype: yesno
     # show if: g_family_relationship
   - uncle or aunt: family_relationship_pibling
-    datatype: yesnowide
+    datatype: yesno
     # show if: g_family_relationship
   - niece or nephew: family_relationship_nibling
-    datatype: yesnowide
+    datatype: yesno
     # show if: g_family_relationship
   - first cousin: family_relationship_cousin
-    datatype: yesnowide
+    datatype: yesno
     # show if: g_family_relationship
   - other relative: family_relationship_other
-    datatype: yesnowide
+    datatype: yesno
     # show if: g_family_relationship
   - Describe other family relationship: family_relationship_other_describe
     show if: family_relationship_other
@@ -360,6 +356,12 @@ fields:
       a child of a person in at least one of the relationships described above.
     field: h_child_of_dv_relationship
     datatype: yesnowide
+
+
+
+
+
+  
   - ${ petitioners_as_subject } ${ "has" if petitioner_group == "one person" else "have" } none of these relationships with ${ respondent_name  }: no_domestic_violence_relationship
     datatype: yesnowide
     disable others: True
@@ -667,7 +669,9 @@ id: Protections introduction
 question: |
   Protections
 subquestion: |
-  As part of the protective order, the judge can order another person to do or not do certain things to help keep ${ petitioners_as_object } safe.  If the judge grants your petition, the judge will order that ${ respondent_name } not 
+  As part of the protective order, the judge can order another person to do or not do certain things to help keep ${ petitioners_as_object } safe.  
+  
+  If the judge grants your petition, the judge will order that ${ respondent_name } not 
   % if domestic_violence:
   threaten ${ petitioners_as_object } or commit domestic violence acts, stalking, or harassment against ${ petitioners_as_object }.
   % elif sexual_assault:
@@ -711,7 +715,7 @@ subquestion: |
 
   Or the judge can order that ${ respondent_name } is allowed to contact ${ petitioners_as_object } in some ways.
 
-  For example, ${ respondent_name } can only contact ${ petitioners_as_object } by text and it must be about the children and can only be weeknights between 5 and 7 pm.
+  For example, ${ respondent_name } can only contact ${ petitioners_as_object } by text.
 fields:
   - What do you want the judge to order?: no_contact_order
     input type: radio
@@ -1132,9 +1136,7 @@ fields:
   - "I want the judge to order that I have temporary possession of these pets:": order_possess_pet
     datatype: yesno
     label above field: True
-  - "Types of animals:": possess_pet_type
-    show if: order_possess_pet
-  - "Pet names": possess_pet_name
+  - "Names and types of animal:": possess_pet_name_and_type
     show if: order_possess_pet
   # - I ask the court to order law enforcement to help me take possession of these pets: order_help_possess_pet
   #   datatype: yesno
@@ -1188,10 +1190,10 @@ id: Spousal Support
 question: |
   Spousal Support
 subquestion: |
-  The judge can order spousal support in certain circumstances.  This is most common when the respondent is in the military and the judge orders the respondent to pay the petitioner part of their dependency pay.
+  The judge can order spousal support in certain circumstances.  This is most common when the {respondent} is in the military and the judge orders the {respondent} to pay the petitioner part of their dependency pay.
 fields:
-  - "I want the judge to order spousal support each month.": order_spousal_support
-    datatype: yesno
+  - "Do you want the judge to order spousal support each month?": order_spousal_support
+    datatype: yesnoradio
   - "Monthly amount": spousal_support_needed
     datatype: currency
     required: False
@@ -1463,7 +1465,6 @@ fields:
     input type: radio
     choices:
       - Me: petitioner
-      - ${ respondent_name }: respondent
       - Someone else: someone
     show if: help_get_children_from_someone
   - "Name of person law enforcement should give ${ children[0].familiar() if children.target_number == 1 else 'the children' } to": person_law_enforcement_give_kids_to_name
@@ -1484,7 +1485,10 @@ fields:
   - What would be safe and reasonable?: visitation_schedule
     input type: area
     label above field: True
-    required: False
+    # required: False
+under: |
+  #### <i class="fa-regular fa-lightbulb"></i> Learn more ####
+  The judge may give visitation to ${ respondent_name } if it is safe for you and the children.  Tell the judge what you think would be safe and reasonable.  Be specific about dates and times and how exchanges of the children should happen.
 ---
 id: Child support
 question: |
@@ -1492,16 +1496,24 @@ question: |
 subquestion: |
   [education - most common in a long-term protective order.  When you prepare for the long-term hearing, gather as much information as you can to bring the judge and fill out the [DR-305](https://ak-courts.info/dr305).  You can also start a case at (Child Support Enforcement Division (CSED))[https://childsupport.alaska.gov/] to get an order for child support.
 fields:
-  - I request that Respondent pay child support to: person_to_get_child_support
+  - I want ${ respondent_name } to pay child support to: person_to_get_child_support
+    input type: radio
+    choices:
+      - Me: petitioner
+      - Someone else: someone
+  - Who should ${ respondent_name } pay?: person_to_get_child_support_name
+    show if:
+      variable: person_to_get_child_support
+      is: someone
     required: False
-  - Respondent's job: other_parties[0].occupation
+  - ${ respondent_name }'s job: other_parties[0].occupation
     required: False
-  - Name of Respondent's employer: other_parties[0].employer
+  - Name of ${ respondent_name }'s employer: other_parties[0].employer
     required: False
-  - Respondent's **monthly** take-home pay is $: other_parties[0].monthly_income
+  - ${ respondent_name }'s **monthly** take-home pay is $: other_parties[0].monthly_income
     datatype: currency
     required: False
-  - "How do you want to be paid child support (example Venmo, bank transfer, checks)?": child_support_payment_method
+  - "How should ${ respondent_name } pay child support (example Venmo, bank transfer, checks)?": child_support_payment_method
     required: False
 
 ---
@@ -1522,14 +1534,14 @@ subquestion: |
   I want ${ respondent_name } to pay for expenses related to filing this protective order. Check all that apply:
 fields:
   - costs and fees: order_costs_and_fees
-    datatype: yesno
+    datatype: yesnowide
   - How much?: costs_and_fees_amount
     datatype: currency
     show if: order_costs_and_fees
-  - who to pay?: costs_and_fees_who_to_pay
+  - Who should ${ respondent_name } pay?: costs_and_fees_who_to_pay
     show if: order_costs_and_fees
   - All attorney fees: all_attorney_fees
-    datatype: yesno
+    datatype: yesnowide
   - "Other. For example: medical expenses, counseling, shelter, and repair or replacement of damaged property.": other_costs_or_expenses
     datatype: yesno
     label above field: True
@@ -1543,7 +1555,7 @@ fields:
   - What is the expense?: other_expenses[i].expense
   - How much? $: other_expenses[i].amount
     datatype: currency
-  - Who to pay?: other_expenses[i].who_to_pay
+  - Who should ${ respondent_name } pay?: other_expenses[i].who_to_pay
 ---
 id: Other expense is complete
 sets: other_expenses[i].complete
@@ -1558,10 +1570,20 @@ question: |
   Do you have another expense?
 subquestion: |
   So far you have listed:
+  % if order_costs_and_fees: 
 
+  * costs and fees of: $${ costs_and_fees_amount} , paid to ${ costs_and_fees_who_to_pay  }
+  % endif
+  % if all_attorney_fees:
+
+  * all attorney fees
+  % endif
+  % if other_expenses:
   % for expense in other_expenses:
+
   * ${ expense.expense}, ${ currency(expense.amount) }
   % endfor
+  % endif
 field: other_expenses.there_is_another
 buttons:
   - "I have another expense.": True
@@ -1577,7 +1599,7 @@ fields:
       - "${ respondent_name } not to use or possess a deadly weapon, including a firearm.": not use or possess deadly weapon
       - "${ respondent_name } to surrender any firearm that ${ respondent_name } owns or possesses.": surrender firearm
       - "${ respondent_name } not to use or possess controlled substances.": not use or possess controlled substances
-      - "${ respondent_name } to enroll in and complete, at their expense a program for the rehabilitation of batterers, also called (Domestic Violence Intervention & Accountability Programs (DVIPA))[https://dps.alaska.gov/cdvsa/bip/]. ": DVIPA
+      - "${ respondent_name } to enroll in and complete, at their expense a program for the rehabilitation of batterers, also called [Domestic Violence Intervention & Accountability Programs (DVIPA)](https://dps.alaska.gov/cdvsa/bip/). ": DVIPA
       - "${ respondent_name } to enroll in and complete, at their expense program for a treatment for substance abuse.": substance abuse program
       - Other: other
     none of the above: False
@@ -1613,7 +1635,7 @@ fields:
       - ${ respondent_name }: respondent
       - Both of us: both
 ---
-id: open domestic violence criminal case is complete
+id: Another open domestic violence criminal case
 question: |
   Is there another open domestic violence criminal case?
 subquestion: |
@@ -1630,6 +1652,14 @@ fields:
       - "There is another open domestic violence criminal case.": True
       - "I do not know of another open domestic violence criminal case.": False
 ---
+id: open domestic violence criminal case is complete
+sets: open_domestic_violence_criminal_cases[i].complete
+code: |
+  open_domestic_violence_criminal_cases[i].case_type
+  open_domestic_violence_criminal_cases[i].court_location
+  open_domestic_violence_criminal_cases[i].person_involved
+  open_domestic_violence_criminal_cases[i].complete = True
+---
 id: Open cases
 question: |
   % if no_domestic_violence_relationship:
@@ -1638,11 +1668,7 @@ question: |
   Open civil cases
   % endif
 subquestion: |
-  % if no_domestic_violence_relationship:
-  Do you know of any **open** court cases, in Alaska or elsewhere, that involve you or ${ respondent_name }?:
-  % else:
-  Do you know of any **open** domestic violence criminal cases or **open** civil court cases, such as divorce or custody, in Alaska or elsewhere, that involve you or ${ respondent_name }?
-  % endif
+  Do you know of any **open** ${ "cases," if no_domestic_violence_relationship else "civil court cases, like divorce or custody," } in Alaska or elsewhere, that involve you or ${ respondent_name }?
 fields:
   - Open cases: open_cases.there_are_any
     datatype: yesnoradio
@@ -1921,6 +1947,10 @@ fields:
     hint: e.g., details about tattoo, unusual walk, etc.
     required: False
   - Last 4 digits of ${respondent_name}'s Social Security number: other_parties[0].ssn_last_four
+    datatype: text
+    maxlength: 4
+    minlength: 4
+    input type: tel # Optional: brings up numeric keypad on mobile
     required: False
 validation code: |
   if len(str(showifdef('other_parties[0].physical_other_details', '') or '')) > 88:
@@ -2149,10 +2179,11 @@ question: |
   Hearing details
 subquestion: |
   % if term in ('20 days', 'both'):
-  ### Hearing details for 20-day hearing
-  When deciding whether to issue a protective order, the judge may or may not hold a 20-day hearing.  If the judge holds a hearing, the court will call you.
+  #### 20-day hearing details
+  When deciding whether to issue a protective order, the judge may or may not hold a hearing.  If the judge holds a hearing, the court will call you.
   % endif
   % if term in ('1 year', 'both'):
+  #### Long-Term hearing details
   Long-term hearings are held in person. If you need to attend the hearing by phone or Zoom, you have to explain the reason. The judge may or may not grant your request.
 
   If you attend by phone or Zoom, it may be harder for you to show the judge your evidence, present witnesses, or see and hear what is happening in the courtroom.
