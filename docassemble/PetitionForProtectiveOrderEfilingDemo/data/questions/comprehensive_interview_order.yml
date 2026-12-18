@@ -659,13 +659,13 @@ fields:
     required: False
     js show if: |
       val('firearm_used') && val('other_weapon_used')
-  - If you did not already describe how ${ respondent_name } used the firearm, when you described what happened earlier, describe it here: weapon_use_during_incident
+  - If you did not already describe how ${ respondent_name } used the firearm when you described what happened earlier, describe it here: weapon_use_during_incident
     input type: area
     label above field: True
     required: False
     js show if: |
       val('firearm_used') && !val('other_weapon_used')
-  - If you did not already describe how ${ respondent_name } used the other weapon, when you described what happened earlier, describe it here: weapon_use_during_incident
+  - If you did not already describe how ${ respondent_name } used the other weapon when you described what happened earlier, describe it here: weapon_use_during_incident
     input type: area
     label above field: True
     required: False
