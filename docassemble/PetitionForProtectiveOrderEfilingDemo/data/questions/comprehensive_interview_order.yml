@@ -31,7 +31,7 @@ code: |
 ---
 objects:
   - other_places_to_stay_away_from: DAList.using(object_type=ALAddress, complete_attribute='complete')
-  - other_expenses: DAList.using(object_type=DAObject, complete_attribute='complete', there_are_any=True)
+  - other_expenses: DAList.using(object_type=DAObject, complete_attribute='complete')
   - open_cases: DAList.using(object_type=DAObject, complete_attribute='complete')
   - custody_orders: DAList.using(object_type=DAObject, complete_attribute='complete')
   - open_domestic_violence_criminal_cases: DAList.using(object_type=DAObject, complete_attribute='complete')
@@ -881,9 +881,11 @@ fields:
     js show if: |
       val('order_stay_away_places') == true && val('stay_away_childrens_school') == true 
   - note: |
-      You can put private places or public places where ${ petitioners_as_object } ${ 'spends' if petitioner_group == 'one person' else 'spend' } a lot of time. For example, ${ petitioner_possessive_pronoun } mother's house. 
+      You can put private places or public places where ${ petitioners_as_object } ${ 'spends' if petitioner_group == 'one person' else 'spend' } a lot of time. For example, ${ petitioner_possessive_pronoun } mother's house.
+    show if: order_stay_away_places
   - "Other places to stay away from": other_places_to_stay_away_from.there_are_any
     datatype: yesno
+    required: False
     show if: order_stay_away_places
   - "What place do you need ${ respondent_name } to stay away from?": other_places_to_stay_away_from[0].name
     # label above field: True
