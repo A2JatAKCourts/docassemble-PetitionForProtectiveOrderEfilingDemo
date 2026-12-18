@@ -1,5 +1,5 @@
 comment: |
-  2026-12-18 GH # 141 show address if law enforcement to accompany respondent to collect things, #140 and #164 continue to live at, 138 reformat screen and put first other details on this screen, 151, #159 bulleted other places to stay away from in subquestion, 168 required false in other places to stay away from, #141 [NEWLINE] bug and tweak to temp possession of petitioners residence screen so not just address shows up but description if it exists.
+  2026-12-18 GH  #143 respondent aliases not required # 141 show address if law enforcement to accompany respondent to collect things, #140 and #164 continue to live at, 138 reformat screen and put first other details on this screen, 151, #159 bulleted other places to stay away from in subquestion, 168 required false in other places to stay away from, #141 [NEWLINE] bug and tweak to temp possession of petitioners residence screen so not just address shows up but description if it exists.
   2026-12-17 GH #133 conditional label for firearm and weapon #132 what happened?, #113 move notify when served, space questions and change label, #174 temporary schedule for children, #178 Stalking Learn more paragraphs
   2026-12-16 working on problematic respondent residence address github issue #110
   2026-12-15 fixed bug # 94 getting stuck on no contact place exceptions screen, and delete no domestic violence relationship conditional from contacting job, school, and children's school, for sexual assault and stalking paths, added upload screens for lawyers_eoa #85, #111, #67 pets, #89, #90, #95 typo fixed, #96, #98, #99, #100 child support, #101 who should respondent pay child suppor to, #102 and #103, #104 check w group, #105 typo in link, #106 open domestic violence criminal cases complete code missing, #107 open cases #109 ssn last 4 digits
@@ -1980,6 +1980,7 @@ fields:
     datatype: yesnomaybe
   - What other names do people know ${ respondent_name } as?: other_parties[0].alias_text_list
     datatype: area
+    required: False
     show if: other_parties_aliases
   - "How tall is ${ respondent_name }?": other_parties[0].height
     required: False
