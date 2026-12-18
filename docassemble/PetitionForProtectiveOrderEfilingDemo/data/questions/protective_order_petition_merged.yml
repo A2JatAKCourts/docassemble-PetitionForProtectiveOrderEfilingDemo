@@ -2128,7 +2128,7 @@ attachment:
           % if other_parties[0].age_in_years() < 18:
           ${ adult_for_respondent.email } (petitioner/guardian)
           % endif
-      - "respondents_current_location_address": ${ showifdef('respondent_current_location', '') }
+      - "respondents_current_location_address": ${ respondent_current_location }
       - "respondents_sex": ${ other_parties[0].gender }
       - "respondents_race": ${ other_parties[0].race }
       - "respondents_birthdate": |
