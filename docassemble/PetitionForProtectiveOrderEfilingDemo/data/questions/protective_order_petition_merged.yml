@@ -803,7 +803,7 @@ subquestion: |
 fields:
   - "Do you want the judge to order that ${ respondent_name } stay away from the place ${ petitioner_personal_pronoun } ${ 'lives' if petitioner_group == 'one person' else 'live' }?": respondent_stay_away_from_petitioners_home
     datatype: yesnoradio
-  - Does ${ respondent_name }live with ${ petitioners_as_object }?: other_parties[0].lives_with_petitioners
+  - Does ${ respondent_name } live with ${ petitioners_as_object }?: other_parties[0].lives_with_petitioners
     datatype: yesnoradio
     js show if: |
       val("respondent_stay_away_from_petitioners_home") === true &&
