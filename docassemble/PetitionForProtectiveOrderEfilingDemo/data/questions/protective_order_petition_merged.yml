@@ -1,5 +1,5 @@
 comment: |
-  2026-12-17 GH #127 fixed forgotten language update, and #125 lawyer followup, #126 move validation for child's age to birthdate field
+  2026-12-17 GH #221, 131 GH #127 fixed forgotten language update, and #125 lawyer followup, #126 move validation for child's age to birthdate field
   2026-12-16 working on problematic respondent residence address github issue #110
   2026-12-14 added upload exhibits step, github issue #84, #92 validation for stay away from home address or stay away from home description, #87 respondent birthdate, #91, #112 deleted period after physical address block, add notice of need for interpreter
   2026-12-10 updating with team edits from Dec 8-9 team meetings
@@ -763,7 +763,7 @@ under: |
   #### <i class="fa-regular fa-lightbulb"></i> Learn More ####
   A 20-day order lasts for 20-days. The judge can grant a 20-day order before ${ respondent_name } even knows you asked for it. The judge does not need to hear from ${ respondent_name } before deciding. The judge will decide the 20-day order quickly.
 
-  A long-term order lasts for one year. A judge can only grant a long-term order after a hearing. At this hearing, you and ${ respondent_name } both have a chance to tell the judge your side.
+  A long-term order lasts for one year. A judge can only grant a long-term order after a hearing. ${ respondent_name } will get notice of this hearing. At this hearing, you and ${ respondent_name } both have a chance to tell the judge your side.
 
   If the judge grants the 20-day order, law enforcement will give ${ respondent_name } a copy of:
 

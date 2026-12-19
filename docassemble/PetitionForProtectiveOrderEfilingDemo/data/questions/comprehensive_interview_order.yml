@@ -1,5 +1,5 @@
 comment: |
-  2026-12-18 GH  #166 #192 #169 #170 #189 #190 temporary possession of petitioners residence #120 #183 #206 #145 respondents current location #210 other protections for non dv petitioners#204  #143 respondent aliases not required # 141 show address if law enforcement to accompany respondent to collect things, #140 and #164 continue to live at, 138 reformat screen and put first other details on this screen, 151, #159 bulleted other places to stay away from in subquestion, 168 required false in other places to stay away from, #141 [NEWLINE] bug and tweak to temp possession of petitioners residence screen so not just address shows up but description if it exists.
+  2026-12-18 GH #172 #131 #156 GH  #166 #192 #169 #170 #189 #190 temporary possession of petitioners residence #120 #183 #206 #145 respondents current location #210 other protections for non dv petitioners#204  #143 respondent aliases not required # 141 show address if law enforcement to accompany respondent to collect things, #140 and #164 continue to live at, 138 reformat screen and put first other details on this screen, 151, #159 bulleted other places to stay away from in subquestion, 168 required false in other places to stay away from, #141 [NEWLINE] bug and tweak to temp possession of petitioners residence screen so not just address shows up but description if it exists.
   2026-12-17 GH #133 conditional label for firearm and weapon #132 what happened?, #113 move notify when served, space questions and change label, #174 temporary schedule for children, #178 Stalking Learn more paragraphs
   2026-12-16 working on problematic respondent residence address github issue #110
   2026-12-15 fixed bug # 94 getting stuck on no contact place exceptions screen, and delete no domestic violence relationship conditional from contacting job, school, and children's school, for sexual assault and stalking paths, added upload screens for lawyers_eoa #85, #111, #67 pets, #89, #90, #95 typo fixed, #96, #98, #99, #100 child support, #101 who should respondent pay child suppor to, #102 and #103, #104 check w group, #105 typo in link, #106 open domestic violence criminal cases complete code missing, #107 open cases #109 ssn last 4 digits
@@ -191,7 +191,7 @@ continue button field: protective_order_petition_intro
 question: |
   Protective Order Petition
 subquestion: |
-  Use the Form-Builder to ask the court for an order to protect you, your children, or both you and your children from domestic violence, sexual assault, or stalking.  The Form-Builder asks questions and fills out all the forms you need to ask the court for a protective order. 
+  Use the Form-Builder to ask the court for an order to protect you, your children, or both you and your children from domestic violence, sexual assault, or stalking. The Form-Builder asks questions and fills out all the forms you need to ask the court for a protective order. 
 
 
   At the end, you can use this tool to file your forms with the court or you can save a copy of the completed forms to file later.
@@ -477,8 +477,8 @@ under: |
   * if you were 13, 14, or 15 years old, and the respondent was more than four years older than you.
   * if you were 16 or 17 years old, and the respondent was more than six years older than you.
   * if you were younger than 18 years old, the respondent was more than two years older than you, and the respondent had a position of authority over you (for example: a guardian, teacher, employer, or religious leader).
-  “Sexual penetration” means vaginal, anal, or oral sex; or inserting any body part or object into your genitals or anus.
-  “Sexual contact” includes (but is not limited to) touching your genitals or anus, causing you to touch the respondent’s genitals or anus, or causing you to come in contact with semen.
+  * “Sexual penetration” means vaginal, anal, or oral sex; or inserting any body part or object into your genitals or anus.
+  * “Sexual contact” includes (but is not limited to) touching your genitals or anus, causing you to touch the respondent’s genitals or anus, or causing you to come in contact with semen.
 ---
 id: Stalking
 question: |
@@ -594,7 +594,6 @@ subquestion: |
     % endif
     * Were there any injuries?
 
-  ${ "Before you file, you will be able to upload files for things you want the judge to see as part of your petition." if term in ('20-day', 'both') else "" }.
 fields:
   - Describe what happened: sexual_assault_domestic_violence_incident
     input type: area
@@ -1204,7 +1203,7 @@ fields:
       If you do not ask for help now, and ${ petitioners_as_subject } ${ 'needs' if petitioner_group == 'one person' else 'need' } it later, you will have to file new paperwork to ask the judge and may have to come back to court.
     show if: order_possess_pet
 ---
-# github issue 
+# github issue delete get law enforcement assistance for temporary possession of items and pets
 ---
 id: Spousal Support
 question: |
@@ -1214,6 +1213,7 @@ subquestion: |
 fields:
   - "Do you want the judge to order spousal support each month?": order_spousal_support
     datatype: yesnoradio
+    required: False
   - "Monthly amount": spousal_support_needed
     datatype: currency
     required: False
