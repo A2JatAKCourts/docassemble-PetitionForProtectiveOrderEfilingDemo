@@ -1,5 +1,5 @@
 comment: |
-  2026-12-18 GH #172 #131 #156 GH  #166 #192 #169 #170 #189 #190 temporary possession of petitioners residence #120 #183 #206 #145 respondents current location #210 other protections for non dv petitioners#204  #143 respondent aliases not required # 141 show address if law enforcement to accompany respondent to collect things, #140 and #164 continue to live at, 138 reformat screen and put first other details on this screen, 151, #159 bulleted other places to stay away from in subquestion, 168 required false in other places to stay away from, #141 [NEWLINE] bug and tweak to temp possession of petitioners residence screen so not just address shows up but description if it exists.
+  2026-12-18 GH #186 GH #172 #131 #156 GH  #166 #192 #169 #170 #189 #190 temporary possession of petitioners residence #120 #183 #206 #145 respondents current location #210 other protections for non dv petitioners#204  #143 respondent aliases not required # 141 show address if law enforcement to accompany respondent to collect things, #140 and #164 continue to live at, 138 reformat screen and put first other details on this screen, 151, #159 bulleted other places to stay away from in subquestion, 168 required false in other places to stay away from, #141 [NEWLINE] bug and tweak to temp possession of petitioners residence screen so not just address shows up but description if it exists.
   2026-12-17 GH #133 conditional label for firearm and weapon #132 what happened?, #113 move notify when served, space questions and change label, #174 temporary schedule for children, #178 Stalking Learn more paragraphs
   2026-12-16 working on problematic respondent residence address github issue #110
   2026-12-15 fixed bug # 94 getting stuck on no contact place exceptions screen, and delete no domestic violence relationship conditional from contacting job, school, and children's school, for sexual assault and stalking paths, added upload screens for lawyers_eoa #85, #111, #67 pets, #89, #90, #95 typo fixed, #96, #98, #99, #100 child support, #101 who should respondent pay child suppor to, #102 and #103, #104 check w group, #105 typo in link, #106 open domestic violence criminal cases complete code missing, #107 open cases #109 ssn last 4 digits
@@ -363,15 +363,23 @@ fields:
       a child of a person in at least one of the relationships described above.
     field: h_child_of_dv_relationship
     datatype: yesnowide
-
-
-
-
-
-  
   - ${ petitioners_as_subject } ${ "has" if petitioner_group == "one person" else "have" } none of these relationships with ${ respondent_name  }: no_domestic_violence_relationship
     datatype: yesnowide
     disable others: True
+validation code: |
+  if g_family_relationship and not any([
+      family_relationship_child,
+      family_relationship_parent,
+      family_relationship_step_parent,
+      family_relationship_grandchild,
+      family_relationship_grandparent,
+      family_relationship_sibling,
+      family_relationship_pibling,
+      family_relationship_nibling,
+      family_relationship_cousin,
+      family_relationship_other,
+      ]):
+    validation_error("Select at least one family relationship.", field='family_relationship_child')
 continue button field: petitioner_respondent_domestic_violence_relationship
 ---
 id: petitioner without a domestic violence relationship
