@@ -1747,7 +1747,7 @@ question: |
   Open civil cases
   % endif
 subquestion: |
-  Do you know of any **open** ${ "cases," if no_domestic_violence_relationship else "civil court cases, like divorce or custody," } in Alaska or elsewhere, that involve you or ${ respondent_name }?
+  Do you know of any **open** ${ "cases," if no_domestic_violence_relationship else "civil court cases, like divorce or custody," } in Alaska or elsewhere, that involve ${ petitioners_as_object } or ${ respondent_name }?
 fields:
   - Open cases: open_cases.there_are_any
     datatype: yesnoradio
@@ -1755,19 +1755,19 @@ fields:
 id: Open case details
 question: |
   % if len(open_cases) > 1:
-  Tell the court about the ${ ordinal(i) } open case
+  Next open case details
   % else:
-  Tell the court about the open case
+  Open case details
   % endif
 fields:
   - Type of case: open_cases[i].case_type
   - Court location: open_cases[i].court_location
-  - Who is involved in this case?: open_cases[i].person_involved
+  - Who does this case involve?: open_cases[i].person_involved
     input type: radio
     choices:
-      - Me: petitioner
-      - ${ respondent_name }: respondent
-      - Both of us: both
+      - ${ capitalize(petitioners_as_first_person_object) }: petitioner
+      - ${ capitalize(respondent_name) }: respondent
+      - ${ capitalize(petitioners_as_first_person_object) } and ${ capitalize(respondent_name) }: both
   - Does this case include a custody order for ${children.familiar_or()}?: open_cases[i].includes_custody_order
     datatype: yesnoradio
     label above field: True
@@ -1817,7 +1817,7 @@ code: |
 ---
 id: Another open case
 question: |
-  Is there another open case?
+  Another open case
 subquestion: |
   So far you have listed:
 
@@ -1825,10 +1825,10 @@ subquestion: |
   * ${ case.case_type }, ${ case.court_location }
   % endfor
 fields:
-  - Another open case: open_cases.there_is_another
+  - Is there another open case?: open_cases.there_is_another
     input type: radio
     choices:
-      - "There is another open case.": True
+      - "Yes. There is another open case.": True
       - "I do not know of another open case.": False
 ---
 id: custody orders start with the open cases
@@ -1873,7 +1873,7 @@ id: Any custody orders
 question: |
   Custody orders
 subquestion: |
-  You asked for a temporary schedule for ${ children.familiar_or() } Are there any custody orders for ${ children.familiar_or()} that you have not listed already?
+  You asked for a temporary schedule for ${ children.familiar_or() }. Are there any custody orders for ${ children.familiar_or()}${ " that you have not listed already?" if open_cases.there_are_any else "?" }
 fields:
   - no label: any_custody_orders
     datatype: yesnomaybe
@@ -1881,19 +1881,20 @@ fields:
 id: Custody orders list details
 question: |
   % if len(custody_orders) > 1:
-  Tell the court about your ${ ordinal(i) } custody order
+  Next custody order details
   % else:
-  Tell the court about your custody order
+  Custody order details
   % endif
 subquestion: |
   % if i > 0:
-  You have already told the court about:
+  You have already listed:
   % for order in custody_orders.elements[:i]:
+  
   * ${ order.state }, case number ${ order.case_number if order.case_number else 'not given' }, custody to ${ order.granted_to }
   % endfor
   % endif
 fields:
-  - Which children does the order apply to?: custody_orders[i].applies_to
+  - Which children does this order apply to?: custody_orders[i].applies_to
     datatype: object_checkboxes
     choices: children
     default: children
@@ -1922,7 +1923,7 @@ code: |
 ---
 id: Another custody order
 question: |
-  Do you have another custody order?
+  Another custody order
 subquestion: |
   So far you have listed:
 
@@ -1933,7 +1934,7 @@ fields:
   - Is there another custody order?: custody_orders.there_is_another
     input type: radio
     choices:
-      - "There is another custody order.": True
+      - "Yes. There is another custody order.": True
       - "I do not know of another custody order.": False
     default: False
 ---
