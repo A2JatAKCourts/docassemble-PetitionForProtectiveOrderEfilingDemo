@@ -1,5 +1,5 @@
 comment: |
-  2026-12-19GH  #175 #160  #85 script to check g_other_family_relationship field if any of the non-g_family_relationship fields are true.
+  2026-12-19GH  #177 #175 #160  #85 script to check g_other_family_relationship field if any of the non-g_family_relationship fields are true.
   2026-12-18 GH #186 GH #172 #131 #156 GH  #166 #192 #169 #170 #189 #190 temporary possession of petitioners residence #120 #183 #206 #145 respondents current location #210 other protections for non dv petitioners#204  #143 respondent aliases not required # 141 show address if law enforcement to accompany respondent to collect things, #140 and #164 continue to live at, 138 reformat screen and put first other details on this screen, 151, #159 bulleted other places to stay away from in subquestion, 168 required false in other places to stay away from, #141 [NEWLINE] bug and tweak to temp possession of petitioners residence screen so not just address shows up but description if it exists.
   2026-12-17 GH #133 conditional label for firearm and weapon #132 what happened?, #113 move notify when served, space questions and change label, #174 temporary schedule for children, #178 Stalking Learn more paragraphs
   2026-12-16 working on problematic respondent residence address github issue #110
@@ -1595,7 +1595,7 @@ question: |
 subquestion: |
   I want ${ respondent_name } to pay for expenses related to filing this protective order. Check all that apply.
 fields:
-  - costs and fees: order_costs_and_fees
+  - Costs and fees: order_costs_and_fees
     datatype: yesnowide
   - How much?: costs_and_fees_amount
     datatype: currency
