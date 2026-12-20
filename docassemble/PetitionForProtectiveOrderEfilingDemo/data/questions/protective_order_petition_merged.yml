@@ -1,5 +1,11 @@
 comment: |
-  2026-12-19 GH #150 wording
+  2026-12-19 confidential contact yes/no labels stay beside the field; label above field commented out
+  2026-12-19 mailing-address confidential yes/no label now says mailing address
+  2026-12-19 removed extra "Mailing address" note; section heading already covers the no-stay-away path
+  2026-12-19 mailing address fields use js show if so they follow the stay-away mailing-address answer
+  2026-12-19 mailing-address heading is two regular notes, not a code block
+  2026-12-19 stay-away mailing-address note is a regular note, not a code block
+  2026-12-19 GH #208 GH #150 wording
   2026-12-17 GH #221, 131 GH #127 fixed forgotten language update, and #125 lawyer followup, #126 move validation for child's age to birthdate field
   2026-12-16 working on problematic respondent residence address github issue #110
   2026-12-14 added upload exhibits step, github issue #84, #92 validation for stay away from home address or stay away from home description, #87 respondent birthdate, #91, #112 deleted period after physical address block, add notice of need for interpreter
@@ -1172,16 +1178,17 @@ subquestion: |
   
   If it is not safe for the respondent to see your contact information, it can be left off your public court documents.
 
-  The court needs:
+  ##### The court needs
 fields:
   # FIELD 1: main phone. court_main_phone is only a placeholder; the validation code at the bottom
   # copies it into users[0].phone_number or users[0].confidential_phone_number.
   - note: |
-      A phone number to call you.  The court may call if they have questions or if there is a telephonic court hearing.
+      **A phone number to call you**<br>
+      The court may call if they have questions or if there is a telephonic court hearing.
   - Main phone number: court_main_phone
   - "Do you need to keep your main phone number confidential from ${ respondent_name }?": court_main_phone_confidential
     datatype: yesnoradio
-    label above field: True
+    # label above field: True
   # FIELD 2: other phone (optional). The yes/no is always visible so the user knows right away
   # that the number can be kept confidential. It is only required once a number is typed
   # (checked in the validation code at the bottom), which copies the number into
@@ -1190,7 +1197,7 @@ fields:
     required: False
   - "Do you need to keep your other phone number confidential from ${ respondent_name }?": court_other_phone_confidential
     datatype: yesnoradio
-    label above field: True
+    # label above field: True
     required: False
   # FIELD 3: email. Three pieces, in this order:
   #   a) "Use the email you gave earlier?" (only if resume_email_address exists; it is a variable from
@@ -1202,27 +1209,31 @@ fields:
   # The email is optional here. It only becomes required later in the interview if they e-file.
   # The validation code at the bottom copies the email that is used into users[0].email or
   # users[0].confidential_email.
+  - note: |
+      **An email address to send you court documents**
   - "You told us your email address is: ${ showifdef('resume_email_address', '') }.  Is this where you want the court to send your court documents?": send_email_to_resume_email_address
     datatype: yesnoradio
-    label above field: True
+    # label above field: True
     show if:
       code: |
         bool(showifdef('resume_email_address', ''))
   - code: |
       [dict(
-        label=("My email address is" if showifdef('resume_email_address', '') else "An email address to send you court documents"),
+        label=("My email address is" if showifdef('resume_email_address', '') else "Email address"),
         field='court_email',
         datatype='email',
         required=False,
         **({'js show if': 'val("send_email_to_resume_email_address") === false'} if showifdef('resume_email_address', '') else {}))]
   - "Do you need to keep your email address confidential from ${ respondent_name }?": court_email_confidential
     datatype: yesnoradio
-    label above field: True
+    # label above field: True
     required: False
   # FIELD 4: mailing address. Order: (stay-away note and "is this also your mailing address?" if they
   # gave a stay-away address), a heading, the address, then the confidential yes/no.
   # court_petitioner_contact_address is only a placeholder. The validation code at the bottom copies it
   # into users[0].mailing_address or users[0].confidential_address.
+  - note: |
+      **A mailing address for your court contact information**
   - note: |
       You told us the place ${ petitioner_personal_pronoun } ${ 'lives' if petitioner_group == 'one person' else 'live' } is: <br>
       ${ users[0].stay_away_home_address.block() }
@@ -1235,27 +1246,39 @@ fields:
       code: |
         defined('respondent_stay_away_from_petitioners_home') and respondent_stay_away_from_petitioners_home
     label above field: True
-  # If they said the stay-away address is also their mailing address, show this note. It is built
-  # in Python (not Mako), so respondent_name is added with + str(...).
+  # If they said the stay-away address is also their mailing address, show this note.
+  # show if keeps it off the page when the stay-away radio is missing. js show if
+  # shows it after they answer Yes on this screen.
+  - note: |
+      This address will not be confidential from ${ respondent_name } because you asked the judge to order ${ respondent_name } to stay away from this address.  If you have changed your mind, you can edit on the review screen at the end of the questions.
+    show if:
+      code: |
+        defined('respondent_stay_away_from_petitioners_home') and respondent_stay_away_from_petitioners_home
+    js show if: |
+      val("stay_away_is_same_as_mailing_address") === true
+  # With a stay-away address, this heading sits above the boxes and only shows after they
+  # answer No to "is this also your mailing address?" With no stay-away address, the section
+  # heading "A mailing address for your court contact information" is already above the boxes.
+  - note: |
+      **My mailing address is**
+    show if:
+      code: |
+        defined('respondent_stay_away_from_petitioners_home') and respondent_stay_away_from_petitioners_home
+    js show if: |
+      val("stay_away_is_same_as_mailing_address") === false
+  # ONE set of address fields (the placeholder). If they gave a stay-away address, hide these
+  # until they answer No to "is this also your mailing address?" If they did not ask for a
+  # stay-away order, show the fields. js show if is only attached when that radio is on the screen.
   - code: |
-      [dict(
-        note="This address will not be confidential from " + str(respondent_name) + " because you asked the judge to order " + str(respondent_name) + " to stay away from this address.  If you have changed your mind, you can edit on the review screen at the end of the questions.",
-        **{'js show if': 'val("stay_away_is_same_as_mailing_address") === true'})] if showifdef('respondent_stay_away_from_petitioners_home', False) else []
-  # Heading above the address. With a stay-away address it only shows after they answer No to
-  # "is this also your mailing address?", and reads "My mailing address is".
-  - code: |
-      [dict(
-        note=("**My mailing address is**" if showifdef('respondent_stay_away_from_petitioners_home', False) else "**A mailing address for your court contact information**"),
-        **({'js show if': 'val("stay_away_is_same_as_mailing_address") === false'} if showifdef('respondent_stay_away_from_petitioners_home', False) else {}))]
-  # ONE set of address fields (the placeholder). Hidden when the stay-away address is used.
-  - code: |
-      court_petitioner_contact_address.address_fields(
-        country_code=AL_DEFAULT_COUNTRY, default_state=AL_DEFAULT_STATE, show_country=False, required={"zip": True},
-        **({"show_if": {"variable": "stay_away_is_same_as_mailing_address", "is": False}} if showifdef('respondent_stay_away_from_petitioners_home', False) else {}))
+      [
+        dict(f, **({'js show if': 'val("stay_away_is_same_as_mailing_address") === false'} if showifdef('respondent_stay_away_from_petitioners_home', False) else {}))
+        for f in court_petitioner_contact_address.address_fields(
+          country_code=AL_DEFAULT_COUNTRY, default_state=AL_DEFAULT_STATE, show_country=False, required={"zip": True})
+      ]
   # The confidential yes/no comes AFTER the address. petitioners_using_dv128 is still the one switch.
   - code: |
       [dict(
-        label="Do you need to keep confidential from " + str(respondent_name) + "?",
+        label="Do you need to keep your mailing address confidential from " + str(respondent_name) + "?",
         field='petitioners_using_dv128',
         datatype='yesnoradio',
         **({'js show if': 'val("stay_away_is_same_as_mailing_address") === false'} if showifdef('respondent_stay_away_from_petitioners_home', False) else {}))] 
@@ -1358,16 +1381,17 @@ question: |
 subquestion: |
   The court needs some contact information from you.   If it is not safe for the respondent to see your contact information, it can be left off your public court documents.
 
-   The Court needs:
+  ##### The court needs
 fields:
   # FIELD 1: main phone. court_main_phone is only a placeholder; the validation code at the bottom
   # copies it into advocate.phone_number or advocate.confidential_phone_number.
   - note: |
-      A phone number to call you.  The court may call if they have questions or if there is a telephonic court hearing.
+      **A phone number to call you**<br>
+      The court may call if they have questions or if there is a telephonic court hearing.
   - Main phone number: court_main_phone
   - "Do you need to keep your main phone number confidential from ${ respondent_name }?": court_main_phone_confidential
     datatype: yesnoradio
-    label above field: True
+  #  label above field: True
   # FIELD 2: other phone (optional). The yes/no is always visible so the user knows right away
   # that the number can be kept confidential. It is only required once a number is typed
   # (checked in the validation code at the bottom), which copies the number into
@@ -1376,7 +1400,7 @@ fields:
     required: False
   - "Do you need to keep your other phone number confidential from ${ respondent_name }?": court_other_phone_confidential
     datatype: yesnoradio
-    label above field: True
+  #  label above field: True
     required: False
   # FIELD 3: email. Three pieces, in this order:
   #   a) "Use the email you gave earlier?" (only if resume_email_address exists; it is a variable from
@@ -1388,22 +1412,24 @@ fields:
   # The email is optional here. It only becomes required later in the interview if they e-file.
   # The validation code at the bottom copies the email that is used into advocate.email or
   # advocate.confidential_email.
+  - note: |
+      **An email address to send you court documents**
   - "You told us your email address is ${ showifdef('resume_email_address', '') }.  Is this where you want the court to send your court documents?": send_email_to_resume_email_address
     datatype: yesnoradio
-    label above field: True
+    # label above field: True
     show if:
       code: |
         bool(showifdef('resume_email_address', ''))
   - code: |
       [dict(
-        label=("My email address is" if showifdef('resume_email_address', '') else "An email address to send you court documents"),
+        label=("My email address is" if showifdef('resume_email_address', '') else "Email address"),
         field='court_email',
         datatype='email',
         required=False,
         **({'js show if': 'val("send_email_to_resume_email_address") === false'} if showifdef('resume_email_address', '') else {}))]
   - "Do you need to keep your email address confidential from ${ respondent_name }?": court_email_confidential
     datatype: yesnoradio
-    label above field: True
+    # label above field: True
     required: False
   # FIELD 4: mailing address. Order: (stay-away note and "is this also your mailing address?" if they
   # gave a stay-away address), a heading, the address, then the confidential yes/no.
@@ -1412,6 +1438,8 @@ fields:
   # petitioner_possessive_pronoun already gives the right words for an advocate: users[0].familiar()'s for
   # one person, "the children's" for more than one child (see the "petitioner group" code in
   # protective_order_petition_merged.yml). users[0].stay_away_home_address is still the petitioner's address.
+  - note: |
+      **A mailing address for your court contact information**
   - note: |
       You told us the place ${ petitioner_personal_pronoun } ${ 'lives' if petitioner_group == 'one person' else 'live' } is: <br>
       ${ users[0].stay_away_home_address.block() }.
@@ -1424,27 +1452,39 @@ fields:
       code: |
         defined('respondent_stay_away_from_petitioners_home') and respondent_stay_away_from_petitioners_home
     label above field: True
-  # If they said the stay-away address is also their mailing address, show this note. It is built
-  # in Python (not Mako), so respondent_name is added with + str(...).
+  # If they said the stay-away address is also their mailing address, show this note.
+  # show if keeps it off the page when the stay-away radio is missing. js show if
+  # shows it after they answer Yes on this screen.
+  - note: |
+      This address will not be confidential from ${ respondent_name } because you asked the judge to order ${ respondent_name } to stay away from this address.  If you have changed your mind, you can edit on the review screen at the end of the questions.
+    show if:
+      code: |
+        defined('respondent_stay_away_from_petitioners_home') and respondent_stay_away_from_petitioners_home
+    js show if: |
+      val("stay_away_is_same_as_mailing_address") === true
+  # With a stay-away address, this heading sits above the boxes and only shows after they
+  # answer No to "is this also your mailing address?" With no stay-away address, the section
+  # heading "A mailing address for your court contact information" is already above the boxes.
+  - note: |
+      **My mailing address is**
+    show if:
+      code: |
+        defined('respondent_stay_away_from_petitioners_home') and respondent_stay_away_from_petitioners_home
+    js show if: |
+      val("stay_away_is_same_as_mailing_address") === false
+  # ONE set of address fields (the placeholder). If they gave a stay-away address, hide these
+  # until they answer No to "is this also your mailing address?" If they did not ask for a
+  # stay-away order, show the fields. js show if is only attached when that radio is on the screen.
   - code: |
-      [dict(
-        note="This address will not be confidential from " + str(respondent_name) + " because you asked the judge to order " + str(respondent_name) + " to stay away from this address.  If you have changed your mind, you can edit on the review screen at the end of the questions.",
-        **{'js show if': 'val("stay_away_is_same_as_mailing_address") === true'})] if showifdef('respondent_stay_away_from_petitioners_home', False) else []
-  # Heading above the address. With a stay-away address it only shows after they answer No to
-  # "is this also your mailing address?", and reads "My mailing address is".
-  - code: |
-      [dict(
-        note=("**My mailing address is**" if showifdef('respondent_stay_away_from_petitioners_home', False) else "**A mailing address for your court contact information**"),
-        **({'js show if': 'val("stay_away_is_same_as_mailing_address") === false'} if showifdef('respondent_stay_away_from_petitioners_home', False) else {}))]
-  # ONE set of address fields (the placeholder). Hidden when the stay-away address is used.
-  - code: |
-      court_advocate_contact_address.address_fields(
-        country_code=AL_DEFAULT_COUNTRY, default_state=AL_DEFAULT_STATE, show_country=False, required={"zip": True},
-        **({"show_if": {"variable": "stay_away_is_same_as_mailing_address", "is": False}} if showifdef('respondent_stay_away_from_petitioners_home', False) else {}))
+      [
+        dict(f, **({'js show if': 'val("stay_away_is_same_as_mailing_address") === false'} if showifdef('respondent_stay_away_from_petitioners_home', False) else {}))
+        for f in court_advocate_contact_address.address_fields(
+          country_code=AL_DEFAULT_COUNTRY, default_state=AL_DEFAULT_STATE, show_country=False, required={"zip": True})
+      ]
   # The confidential yes/no comes AFTER the address. petitioners_using_dv128 is still the one switch.
   - code: |
       [dict(
-        label="Do you need to keep confidential from " + str(respondent_name) + "?",
+        label="Do you need to keep your mailing address confidential from " + str(respondent_name) + "?",
         field='petitioners_using_dv128',
         datatype='yesnoradio',
         **({'js show if': 'val("stay_away_is_same_as_mailing_address") === false'} if showifdef('respondent_stay_away_from_petitioners_home', False) else {}))]

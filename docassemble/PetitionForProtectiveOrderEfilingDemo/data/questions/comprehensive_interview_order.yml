@@ -1,5 +1,5 @@
 comment: |
-  2026-12-19GH  #177 #175 #160  #85 script to check g_other_family_relationship field if any of the non-g_family_relationship fields are true.
+  2026-12-19GH  #177 #175 #160  #85 script to check g_other_family_relationship field if any of the non-g_family_relationship fields are true. Relationship validation uses showifdef so checking no_domestic_violence_relationship (disable others) does not error on undefined g_family_relationship.
   2026-12-18 GH #186 GH #172 #131 #156 GH  #166 #192 #169 #170 #189 #190 temporary possession of petitioners residence #120 #183 #206 #145 respondents current location #210 other protections for non dv petitioners#204  #143 respondent aliases not required # 141 show address if law enforcement to accompany respondent to collect things, #140 and #164 continue to live at, 138 reformat screen and put first other details on this screen, 151, #159 bulleted other places to stay away from in subquestion, 168 required false in other places to stay away from, #141 [NEWLINE] bug and tweak to temp possession of petitioners residence screen so not just address shows up but description if it exists.
   2026-12-17 GH #133 conditional label for firearm and weapon #132 what happened?, #113 move notify when served, space questions and change label, #174 temporary schedule for children, #178 Stalking Learn more paragraphs
   2026-12-16 working on problematic respondent residence address github issue #110
@@ -368,18 +368,22 @@ fields:
     datatype: yesnowide
     disable others: True
 validation code: |
-  if g_family_relationship and not any([
-      family_relationship_child,
-      family_relationship_parent,
-      family_relationship_step_parent,
-      family_relationship_grandchild,
-      family_relationship_grandparent,
-      family_relationship_sibling,
-      family_relationship_pibling,
-      family_relationship_nibling,
-      family_relationship_cousin,
-      family_relationship_other,
-      ]):
+  # Checking no_domestic_violence_relationship disables the other boxes, so they
+  # are not submitted and g_family_relationship / family_relationship_* are undefined.
+  if (not showifdef('no_domestic_violence_relationship', False)
+      and showifdef('g_family_relationship', False)
+      and not any([
+        showifdef('family_relationship_child', False),
+        showifdef('family_relationship_parent', False),
+        showifdef('family_relationship_step_parent', False),
+        showifdef('family_relationship_grandchild', False),
+        showifdef('family_relationship_grandparent', False),
+        showifdef('family_relationship_sibling', False),
+        showifdef('family_relationship_pibling', False),
+        showifdef('family_relationship_nibling', False),
+        showifdef('family_relationship_cousin', False),
+        showifdef('family_relationship_other', False),
+        ])):
     validation_error("Select at least one family relationship.", field='family_relationship_child')
 script: |
   <script>
