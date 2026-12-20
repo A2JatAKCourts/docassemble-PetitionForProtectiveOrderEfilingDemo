@@ -1,4 +1,6 @@
 comment: |
+  
+  2026-12-20 GH #180 dv criminal cases
   2026-12-19 confidential contact yes/no labels stay beside the field; label above field commented out
   2026-12-19 mailing-address confidential yes/no label now says mailing address
   2026-12-19 removed extra "Mailing address" note; section heading already covers the no-stay-away path
@@ -544,12 +546,15 @@ code: |
   else:
     petitioners_as_subject = 'we'
 ---
+---
 id: who the petitioner group is, as a first-person object
 comment: |
   First-person object form for labels like "contact me" or "help me take possession".
   petitioners_as_object is second-person ("you"); petitioner_personal_pronoun is also "you".
-  This is the me / us counterpart to petitioners_as_subject (I / we):
-  me; child's or adult ward's name; the children; us (self and children).
+  This is the first-person object counterpart to petitioners_as_subject:
+  me; child's or adult ward's name; the children;
+  me and the child's name; me and the children.
+  The adult and child petitioners are identified explicitly rather than using "us".
 code: |
   if petitioner_group == 'you':
     petitioners_as_first_person_object = 'me'
@@ -557,8 +562,10 @@ code: |
     petitioners_as_first_person_object = users[0].name.familiar()
   elif petitioner_group == 'children':
     petitioners_as_first_person_object = 'the children'
+  elif petitioner_group == 'you and children' and users.target_number == 2:
+    petitioners_as_first_person_object = 'me and ' + users[1].name.familiar()
   else:
-    petitioners_as_first_person_object = 'us'
+    petitioners_as_first_person_object = 'me and the children'
 ---
 id: who the petitioner group is, as a first-person possessive
 comment: |
