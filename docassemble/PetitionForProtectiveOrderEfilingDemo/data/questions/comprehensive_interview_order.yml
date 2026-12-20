@@ -1,4 +1,6 @@
 comment: |
+  2026-12-20 GH #193, #194 Temporary possession of pets: names and types of animal stay on screen and are required only if order_possess_pet
+  2026-12-20 GH 194 pronouns commented out js show ifs on law enforcement help for temporary possession of personal items and papers
   2026-12-20  GH #197 #198 #207 other cases label #180 dv criminal cases
   2026-12-19 GH #196 #155 #182 #181 #177 #175 #160  #85 script to check g_other_family_relationship field if any of the non-g_family_relationship fields are true. Relationship validation uses showifdef so checking no_domestic_violence_relationship (disable others) does not error on undefined g_family_relationship.
   2026-12-18 GH #186 GH #172 #131 #156 GH  #166 #192 #169 #170 #189 #190 temporary possession of petitioners residence #120 #183 #206 #145 respondents current location #210 other protections for non dv petitioners#204  #143 respondent aliases not required # 141 show address if law enforcement to accompany respondent to collect things, #140 and #164 continue to live at, 138 reformat screen and put first other details on this screen, 151, #159 bulleted other places to stay away from in subquestion, 168 required false in other places to stay away from, #141 [NEWLINE] bug and tweak to temp possession of petitioners residence screen so not just address shows up but description if it exists.
@@ -1094,7 +1096,7 @@ subquestion: |
 fields:
   - note: |
       Check the things you want the judge to order.
-  - "${ petitioners_as_subject } can continue to live at:": temporary_possession_of_petitioners_residence
+  - "${ petitioners_as_object } can continue to live at:": temporary_possession_of_petitioners_residence
     datatype: yesnowide
     label above field: True
     required: False
@@ -1111,14 +1113,14 @@ fields:
     label above field: True
     required: False
   - note: |
-      If you do not ask for help now, and ${ petitioners_as_subject } ${ 'needs' if petitioner_group == 'one person' else 'need' } it later, you will have to file new paperwork to ask the judge and may have to come back to court.
+      If you do not ask for help now, and ${ petitioners_as_object } ${ 'needs' if petitioner_group == 'one person' else 'need' } it later, you will have to file new paperwork to ask the judge and may have to come back to court.
     show if: temporary_possession_of_petitioners_residence
 ---
 id: Temporary possession of a vehicle
 question: |
   Temporary possession of a vehicle
 fields:
-  - "Do you want the judge to order that ${ petitioners_as_subject } ${ 'has' if petitioner_group == 'one person' else 'have' } temporary possession of a vehicle and ${ 'has' if petitioner_group == 'one person' else 'have' } all keys to it:": order_vehicle_possession
+  - "Do you want the judge to order that ${ petitioners_as_object } ${ 'has' if petitioner_group == 'one person' else 'have' } temporary possession of a vehicle and ${ 'has' if petitioner_group == 'one person' else 'have' } all keys to it:": order_vehicle_possession
     required: False
     datatype: yesnoradio
     label above field: True
@@ -1134,22 +1136,22 @@ fields:
     default: ${ AL_DEFAULT_STATE }
     required: False
     show if: order_vehicle_possession
-  - "I want the judge to order law enforcement to help me take possession of this **vehicle**.": police_help_with_vehicle_possession
+  - "I ask the judge to order that law enforcement help ${ petitioners_as_first_person_object } take possession this **vehicle**.": police_help_with_vehicle_possession
     datatype: yesnoradio
     label above field: True
     required: False
-    show if: order_vehicle_possession
+  #  show if: order_vehicle_possession
   - note: |
-      If you do not ask for help now, and ${ petitioners_as_subject } ${ 'needs' if petitioner_group == 'one person' else 'need' } it later, you will have to file new paperwork to ask the judge and may have to come back to court.
+      If you do not ask for help now, and ${ petitioners_as_object } ${ 'needs' if petitioner_group == 'one person' else 'need' } it later, you will have to file new paperwork to ask the judge and may have to come back to court.
     show if: order_vehicle_possession
 ---
 id: Temporary possession of personal items
 question: |
   Temporary possession of personal items
 subquestion: |
-  The judge can order that ${ petitioners_as_subject } ${ 'has' if petitioner_group == 'one person' else 'have' } temporary possession and use of certain items. Check all that apply.
+  The judge can order that ${ petitioners_as_object } ${ 'has' if petitioner_group == 'one person' else 'have' } temporary possession and use of certain items. Check all that apply.
 fields:
-  - "I want the judge to order that I have temporary possession of:": temporary_possession_of_personal_items
+  - "I want the judge to order that ${ petitioners_as_subject } have temporary possession of:": temporary_possession_of_personal_items
     datatype: checkboxes
     choices:
       - "house keys": house keys
@@ -1162,29 +1164,54 @@ fields:
       - "toiletries": toiletries
     none of the above: False
     required: False
-  - I ask the judge to order law enforcement to help ${ petitioners_as_first_person_object } take possession of certain items: help_get_items
+  - I ask the judge to order that law enforcement help ${ petitioners_as_first_person_object } take possession of certain items: help_get_items
     datatype: yesno
     label above field: True
-    js show if: |
-      val("temporary_possession_of_personal_items['house keys']") ||
-      val("temporary_possession_of_personal_items['mailbox keys']") ||
-      val("temporary_possession_of_personal_items['garage door opener']") ||
-      val("temporary_possession_of_personal_items['childrens belongings']") ||
-      val("temporary_possession_of_personal_items['clothes']") ||
-      val("temporary_possession_of_personal_items['medicine']") ||
-      val("temporary_possession_of_personal_items['childrens medicine']") ||
-      val("temporary_possession_of_personal_items['toiletries']") 
+    # js show if: |
+    #   val("temporary_possession_of_personal_items['house keys']") ||
+    #   val("temporary_possession_of_personal_items['mailbox keys']") ||
+    #   val("temporary_possession_of_personal_items['garage door opener']") ||
+    #   val("temporary_possession_of_personal_items['childrens belongings']") ||
+    #   val("temporary_possession_of_personal_items['clothes']") ||
+    #   val("temporary_possession_of_personal_items['medicine']") ||
+    #   val("temporary_possession_of_personal_items['childrens medicine']") ||
+    #   val("temporary_possession_of_personal_items['toiletries']") 
   - note: |
-      If you do not ask for help now, and ${ petitioners_as_subject } ${ 'needs' if petitioner_group == 'one person' else 'need' } it later, you will have to file new paperwork to ask the judge and may have to come back to court.
-    js show if: |
-      val("temporary_possession_of_personal_items['house keys']") ||
-      val("temporary_possession_of_personal_items['mailbox keys']") ||
-      val("temporary_possession_of_personal_items['garage door opener']") ||
-      val("temporary_possession_of_personal_items['childrens belongings']") ||
-      val("temporary_possession_of_personal_items['clothes']") ||
-      val("temporary_possession_of_personal_items['medicine']") ||
-      val("temporary_possession_of_personal_items['childrens medicine']") ||
-      val("temporary_possession_of_personal_items['toiletries']")
+      If you do not ask for help now, and ${ petitioners_as_object } ${ 'needs' if petitioner_group == 'one person' else 'need' } it later, you will have to file new paperwork to ask the judge and may have to come back to court.
+    # js show if: |
+    #   val("temporary_possession_of_personal_items['house keys']") ||
+    #   val("temporary_possession_of_personal_items['mailbox keys']") ||
+    #   val("temporary_possession_of_personal_items['garage door opener']") ||
+    #   val("temporary_possession_of_personal_items['childrens belongings']") ||
+    #   val("temporary_possession_of_personal_items['clothes']") ||
+    #   val("temporary_possession_of_personal_items['medicine']") ||
+    #   val("temporary_possession_of_personal_items['childrens medicine']") ||
+    #   val("temporary_possession_of_personal_items['toiletries']")
+---
+
+id: Temporary possession of pets
+question: |
+  Temporary possession of pets
+fields:
+  - "I want the judge to order that ${ petitioners_as_subject } ${ 'has' if petitioner_group == 'one person' else 'have' }  temporary possession of these pets:": order_possess_pet
+    datatype: yesno
+    required: False
+    label above field: True
+  - "Names and types of animal:": possess_pet_name_and_type
+    required: False
+    # show if: order_possess_pet
+  - I ask the judge to order that law enforcement help ${ petitioners_as_first_person_object } take possession of the pets: order_help_possess_pet
+    datatype: yesno
+    required: False
+    label above field: True
+  #  show if: order_possess_pet
+  - note: |
+      If you do not ask for help now, and ${ petitioners_as_object } ${ 'needs' if petitioner_group == 'one person' else 'need' } it later, you will have to file new paperwork to ask the judge and may have to come back to court.
+  #  show if: order_possess_pet
+validation code: |
+  # Field stays on screen. Require it only when the user asks for temporary possession of pets.
+  if order_possess_pet and not str(possess_pet_name_and_type or '').strip():
+    validation_error("You need to fill this in.", field='possess_pet_name_and_type')
 ---
 id: Temporary possession of personal records
 question: |
@@ -1227,33 +1254,17 @@ fields:
   - Describe other personal items or papers you  want the judge to order ${ petitioners_as_object } ${ 'gets' if petitioner_group == 'one person' else 'get' }: possess_other_description
     label above field: True
     show if: possess_other
-  - I ask the court to order law enforcement to help ${ petitioners_as_first_person_object } take possession of personal documents: help_get_documents
+  - I ask the judge to order that law enforcement help ${ petitioners_as_first_person_object } take possession of personal documents: help_get_documents
     datatype: yesno
     required: False
     label above field: True
-    js show if: |
-      val('possess_birth_certificates') || val('possess_passports') || val('possess_immigration_docs') || val('possess_ancsa') || val('possess_tribal_card') || val('possess_indian_blood_cert') || val('posess_medicare_medicaid_coupons') || val('possess_food_stamps') || val('possess_other')
+    # js show if: |
+    #   val('possess_birth_certificates') || val('possess_passports') || val('possess_immigration_docs') || val('possess_ancsa') || val('possess_tribal_card') || val('possess_indian_blood_cert') || val('posess_medicare_medicaid_coupons') || val('possess_food_stamps') || val('possess_other')
   - note: |
-      If you do not ask for help now, and ${ petitioners_as_subject } ${ 'needs' if petitioner_group == 'one person' else 'need' } it later, you will have to file new paperwork to ask the judge and may have to come back to court.
-    js show if: |
-      val('possess_birth_certificates') || val('possess_passports') || val('possess_immigration_docs') || val('possess_ancsa') || val('possess_tribal_card') || val('possess_indian_blood_cert') || val('posess_medicare_medicaid_coupons') || val('possess_food_stamps') || val('possess_other')
+      If you do not ask for help now, and ${ petitioners_as_object } ${ 'needs' if petitioner_group == 'one person' else 'need' } it later, you will have to file new paperwork to ask the judge and may have to come back to court.
+    # js show if: |
+    #   val('possess_birth_certificates') || val('possess_passports') || val('possess_immigration_docs') || val('possess_ancsa') || val('possess_tribal_card') || val('possess_indian_blood_cert') || val('posess_medicare_medicaid_coupons') || val('possess_food_stamps') || val('possess_other')
 ---
-id: Temporary possession of pets
-question: |
-  Temporary possession of pets
-fields:
-  - "I want the judge to order that ${ petitioners_as_subject } ${ 'has' if petitioner_group == 'one person' else 'have' }  temporary possession of these pets:": order_possess_pet
-    datatype: yesno
-    label above field: True
-  - "Names and types of animal:": possess_pet_name_and_type
-    show if: order_possess_pet
-  - I ask the court to order law enforcement to help ${ petitioners_as_first_person_object } take possession of these pets: order_help_possess_pet
-    datatype: yesno
-    label above field: True
-    show if: order_possess_pet
-  - note: |
-      If you do not ask for help now, and ${ petitioners_as_subject } ${ 'needs' if petitioner_group == 'one person' else 'need' } it later, you will have to file new paperwork to ask the judge and may have to come back to court.
-    show if: order_possess_pet
 ---
 # github issue delete get law enforcement assistance for temporary possession of items and pets
 ---
