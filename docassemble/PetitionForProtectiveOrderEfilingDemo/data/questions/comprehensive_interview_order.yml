@@ -1,5 +1,5 @@
 comment: |
-  2026-12-20  GH #180 dv criminal cases
+  2026-12-20  GH #207 other cases label #180 dv criminal cases
   2026-12-19 GH #196 #155 #182 #181 #177 #175 #160  #85 script to check g_other_family_relationship field if any of the non-g_family_relationship fields are true. Relationship validation uses showifdef so checking no_domestic_violence_relationship (disable others) does not error on undefined g_family_relationship.
   2026-12-18 GH #186 GH #172 #131 #156 GH  #166 #192 #169 #170 #189 #190 temporary possession of petitioners residence #120 #183 #206 #145 respondents current location #210 other protections for non dv petitioners#204  #143 respondent aliases not required # 141 show address if law enforcement to accompany respondent to collect things, #140 and #164 continue to live at, 138 reformat screen and put first other details on this screen, 151, #159 bulleted other places to stay away from in subquestion, 168 required false in other places to stay away from, #141 [NEWLINE] bug and tweak to temp possession of petitioners residence screen so not just address shows up but description if it exists.
   2026-12-17 GH #133 conditional label for firearm and weapon #132 what happened?, #113 move notify when served, space questions and change label, #174 temporary schedule for children, #178 Stalking Learn more paragraphs
@@ -1934,7 +1934,7 @@ fields:
   - Is there another custody order?: custody_orders.there_is_another
     input type: radio
     choices:
-      - "Yes. There is another custody order.": True
+      - "There is another custody order.": True
       - "I do not know of another custody order.": False
     default: False
 ---
@@ -1942,15 +1942,13 @@ id: Other cases there are any
 question: |
   Other cases
 subquestion: |
-  % if no_domestic_violence_relationship:
-  List any other cases that involve ${ respondent_name } and you think are important for the judge to know about:
-  % else:
+  % if not no_domestic_violence_relationship:
   You can tell the judge about other cases you think are important for them to know about.
 
   For example: criminal convictions for domestic violence offenses, prior protective orders, minor guardianship or Child in Need of Aid cases that involve the children, and closed custody cases can help the judge make a decision.
   % endif
 fields:
-  - "Do you want to list any other cases?": other_cases.there_are_any
+  - "Do you think the judge should know about any other cases?": other_cases.there_are_any
     datatype: yesnoradio
   - note: |
       Both you and ${ respondent_name } must tell the court of any court cases involving either of you that arise while a petition for protective order is pending.  [AS 18.65.865(d)](https://www.akleg.gov/basis/statutes.asp#18.65.865).
