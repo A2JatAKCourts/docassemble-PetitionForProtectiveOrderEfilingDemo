@@ -503,84 +503,63 @@ fields:
       variable: users[i].relationship_to_advocate
       is: other
 ---
+---
+id: petitioner language helper variables
+comment: |
+  Defines language helper variables for referring to petitioners
+  in questions, answer choices, and summaries.
+
+  Singular petitioner variables refer to the adult petitioner
+  when filing for self and children.
+
+  Plural petitioners variables refer to the entire petitioner group.
+
+  First-person forms are used when speaking from the petitioner's
+  perspective (I, me, my, we, our).
+
+  Second-person forms are used when addressing the petitioner
+  (you, your).
 code: |
-  if petitioner_group in ('you', 'you and children'):
+  if petitioner_group == 'you':
     petitioner_personal_pronoun = 'you'
     petitioner_possessive_pronoun = 'your'
+    petitioner_first_person_possessive = 'my'
+    petitioners_as_object = 'you'
+    petitioners_as_subject = 'I'
+    petitioners_as_first_person_object = 'me'
+    petitioners_as_first_person_possessive = 'my'
+
   elif petitioner_group == 'one person':
-    petitioner_personal_pronoun = users[0].familiar()
-    petitioner_possessive_pronoun = f"{users[0].familiar()}'s"
-  else:
+    petitioner_personal_pronoun = users[0].name.familiar()
+    petitioner_possessive_pronoun = f"{petitioner_personal_pronoun}'s"
+    petitioner_first_person_possessive = petitioner_possessive_pronoun
+    petitioners_as_object = petitioner_personal_pronoun
+    petitioners_as_subject = petitioner_personal_pronoun
+    petitioners_as_first_person_object = petitioner_personal_pronoun
+    petitioners_as_first_person_possessive = petitioner_possessive_pronoun
+
+  elif petitioner_group == 'children':
     petitioner_personal_pronoun = 'the children'
     petitioner_possessive_pronoun = "the children's"
----
-id: who the petitioner group is, as the object of a sentence
-comment: |
-  Moved here from comprehensive_interview_order.yml because the shared screen "Respondent's residence for sexual
-  assault and stalking petitioners" uses it, and the demo does not include the comprehensive file.
-  Also used in the comprehensive "Sexual assault" and "Stalking" questions: "Did ${ respondent_name } sexually assault ${ petitioners_as_object }?"
-  Same rule as the relationship questions' headings (petitioner_group is defined above).
-code: |
-  if petitioner_group == 'you':
-    petitioners_as_object = 'you'
-  elif petitioner_group == 'one person':
-    petitioners_as_object = users[0].name.familiar()
-  elif petitioner_group == 'children':
+    petitioner_first_person_possessive = "the children's"
     petitioners_as_object = 'the children'
-  elif petitioner_group == 'you and children' and users.target_number == 2:
-    petitioners_as_object = 'you and ' + users[1].name.familiar()
-  else:
-    petitioners_as_object = 'you and the children'
----
-id: who the petitioner group is, as the subject of a sentence
-comment: |
-  First-person / name form for labels like "that I get to continue to live":
-  I; child's or adult ward's name; the children; we (self and children).
-code: |
-  if petitioner_group == 'you':
-    petitioners_as_subject = 'I'
-  elif petitioner_group == 'one person':
-    petitioners_as_subject = users[0].name.familiar()
-  elif petitioner_group == 'children':
     petitioners_as_subject = 'the children'
-  else:
-    petitioners_as_subject = 'we'
----
----
-id: who the petitioner group is, as a first-person object
-comment: |
-  First-person object form for labels like "contact me" or "help me take possession".
-  petitioners_as_object is second-person ("you"); petitioner_personal_pronoun is also "you".
-  This is the first-person object counterpart to petitioners_as_subject:
-  me; child's or adult ward's name; the children;
-  me and the child's name; me and the children.
-  The adult and child petitioners are identified explicitly rather than using "us".
-code: |
-  if petitioner_group == 'you':
-    petitioners_as_first_person_object = 'me'
-  elif petitioner_group == 'one person':
-    petitioners_as_first_person_object = users[0].name.familiar()
-  elif petitioner_group == 'children':
     petitioners_as_first_person_object = 'the children'
-  elif petitioner_group == 'you and children' and users.target_number == 2:
-    petitioners_as_first_person_object = 'me and ' + users[1].name.familiar()
-  else:
-    petitioners_as_first_person_object = 'me and the children'
----
-id: who the petitioner group is, as a first-person possessive
-comment: |
-  First-person possessive for labels like "my job" or "our household".
-  petitioner_possessive_pronoun is second-person ("your"); this is the my / our counterpart:
-  my; child's or adult ward's name + 's; the children's; our (self and children).
-code: |
-  if petitioner_group == 'you':
-    petitioners_as_first_person_possessive = 'my'
-  elif petitioner_group == 'one person':
-    petitioners_as_first_person_possessive = f"{users[0].name.familiar()}'s"
-  elif petitioner_group == 'children':
     petitioners_as_first_person_possessive = "the children's"
-  else:
+
+  elif petitioner_group == 'you and children':
+    petitioner_personal_pronoun = 'you'
+    petitioner_possessive_pronoun = 'your'
+    petitioner_first_person_possessive = 'my'
+    petitioners_as_subject = 'we'
     petitioners_as_first_person_possessive = 'our'
+
+    if users.target_number == 2:
+      petitioners_as_object = 'you and ' + users[1].name.familiar()
+      petitioners_as_first_person_object = 'me and ' + users[1].name.familiar()
+    else:
+      petitioners_as_object = 'you and the children'
+      petitioners_as_first_person_object = 'me and the children'
 ---
 id: Advocate info
 sets:
