@@ -1163,7 +1163,6 @@ subquestion: |
   
   If it is not safe for the respondent to see your contact information, it can be left off your public court documents.
 
-  ##### The court needs
 fields:
   # FIELD 1: main phone. court_main_phone is only a placeholder; the validation code at the bottom
   # copies it into users[0].phone_number or users[0].confidential_phone_number.
