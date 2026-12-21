@@ -1,4 +1,5 @@
 comment: |
+  2026-12-21 filer's alias not required
   2026-12-20 GH , #116 download screen wording, #180 dv criminal cases
   2026-12-19 confidential contact yes/no labels stay beside the field; label above field commented out
   2026-12-19 mailing-address confidential yes/no label now says mailing address
@@ -1842,6 +1843,7 @@ question: |
 fields:
   - "Do you have any other names or nicknames?": filers_aliases
     datatype: yesnoradio
+    required: False
   - code: |
       [{
         'label': 'What other names do people know you as?',
