@@ -1,5 +1,5 @@
 comment: |
-  2026-12-20 #220 #179 Other places to stay away from: first other place stays on the first screen. If Other is not checked, clear the list before gather so it does not ask for other_places_to_stay_away_from[0].name.
+  2026-12-20 #222 #220 #179 Other places to stay away from: first other place stays on the first screen. If Other is not checked, clear the list before gather so it does not ask for other_places_to_stay_away_from[0].name.
   2026-12-20 GH #93 #193, #194 Temporary possession of pets: names and types of animal stay on screen and are required only if order_possess_pet
   2026-12-20 GH 194 pronouns commented out js show ifs on law enforcement help for temporary possession of personal items and papers
   2026-12-20  GH #197 #198 #207 other cases label #180 dv criminal cases
@@ -1407,14 +1407,14 @@ code: |
       child_checkbox_fields_building.append({
         'label': users[k].name.full(),
         'field': 'users[' + str(k) + '].needs_temp_schedule',
-        'datatype': 'yesno',
+        'datatype': 'yesnowide',
         'default': True
       })
       # Relationship to the respondent, shown (and required) only while this child's box is checked.
       child_checkbox_fields_building.append({
-        'label': users[k].name.full() + "'s relationship to " + respondent_name,
+        'label': users[k].familiar() + "'s relationship to " + respondent_name,
         'field': 'users[' + str(k) + '].relationship_to_respondent',
-        'label above field': True,
+      #  'label above field': True,
         'show if': 'users[' + str(k) + '].needs_temp_schedule'
       })
   child_checkbox_fields = child_checkbox_fields_building
