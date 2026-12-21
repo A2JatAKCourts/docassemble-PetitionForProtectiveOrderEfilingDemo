@@ -1,6 +1,6 @@
 comment: |
   
-  2026-12-20 GH #180 dv criminal cases
+  2026-12-20 GH , #116 download screen wording, #180 dv criminal cases
   2026-12-19 confidential contact yes/no labels stay beside the field; label above field commented out
   2026-12-19 mailing-address confidential yes/no label now says mailing address
   2026-12-19 removed extra "Mailing address" note; section heading already covers the no-stay-away path
@@ -1872,7 +1872,7 @@ id: upload exhibits
 question: |
   Upload documents
 subquestion: |
-  You can upload more than one file. 
+  You can upload more than one file.
   You can also add more pages.
 fields:
   - Give the first file a name: x[0].title
@@ -1968,24 +1968,24 @@ question: |
   % elif efile_attempted:
   Something went wrong delivering your form
   % else:
-  Your form is ready
+  Your documents are complete
   % endif
 subquestion: |
   % if efile_attempted and efile_resp.response_code == 200:
-  Thank you ${users}. Your form has been sent to the court.
+  Thank you ${users}. Your petition has been sent to the court.
 
-  Your envelope number is ${ efile_resp.data['envelopeId'] }.
+  Your Bundle ID is ${ efile_resp.data['envelopeId'] }.
   Write this number down and use it when asking the court about this filing.
   % else:
   % if efile_attempted and efile_resp.response_code != 200:
-  Something went wrong delivering your form to the court. You will have to send
-  them to the court manually.
-  % else:
-  Thank you ${users}. Your form is ready to download and deliver.
+  Something went wrong delivering your petition to the court. You will have to send
+  it to the court manually.
   % endif
   % endif
 
-  Use the options on this page to view, download and send your form.
+  You can view, download, or email your documents.
+
+  You cannot get them from the Form-Builder later.
 
   ${ al_user_bundle.download_list_html() }
 
