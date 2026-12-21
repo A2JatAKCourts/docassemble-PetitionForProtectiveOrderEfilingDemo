@@ -1,4 +1,5 @@
 comment: |
+  2026-12-21 respondent_residence_same_as_mailing js show if bug fixed
   2026-12-20 #222 #220 #179 Other places to stay away from: first other place stays on the first screen. If Other is not checked, clear the list before gather so it does not ask for other_places_to_stay_away_from[0].name.
   2026-12-20 GH #93 #193, #194 Temporary possession of pets: names and types of animal stay on screen and are required only if order_possess_pet
   2026-12-20 GH 194 pronouns commented out js show ifs on law enforcement help for temporary possession of personal items and papers
@@ -2090,7 +2091,7 @@ fields:
       code: |
         not no_domestic_violence_relationship and other_parties[0].address_known and not (respondent_stay_away_from_petitioners_home and showifdef('other_parties[0].lives_with_petitioners', False))
     js show if: |
-      val("respondent_residence_same_as_mailing") === false
+      val("respondent_residence_same_as_mailing") !== true
   - "Give directions so law enforcement can find respondent's residence.": respondent_residence_description
     input type: area
     required: False
