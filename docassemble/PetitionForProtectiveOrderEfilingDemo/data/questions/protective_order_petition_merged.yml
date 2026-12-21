@@ -1897,6 +1897,23 @@ validation code: |
   x[0].pages.complete_attribute = 'ok'
   x[0].pages.reset_gathered()  # docassemble sets this attribute but we want to force gathering additional pages
 ---
+generic object: ALExhibitList
+id: another exhibit
+question: |
+  question: |
+  You have ${ x.number_gathered() } ${ "document" if x.number_gathered() == 1 else "documents" } so far. Do you have another document you want to upload? 
+subquestion: |
+  % if hasattr(x, 'maximum_size'):
+  The total size of all exhibits must be less than ${ humanize.naturalsize(x.maximum_size) }.
+  You can upload ${ humanize.naturalsize(x.maximum_size - x.size_in_bytes())} more.
+  % endif
+
+  ${ collapse_template(x.in_progress_exhibits) }
+field: x.there_is_another
+buttons:
+  - Finished adding documents: False
+  - Add another document: True
+---
 code: |
   if exhibit_attachment.exhibits.has_exhibits and exhibit_attachment.exhibits.number_gathered():
     exhibit_attachment.enabled = True
