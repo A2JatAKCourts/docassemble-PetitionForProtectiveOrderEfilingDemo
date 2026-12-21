@@ -68,24 +68,8 @@ code: |
   if no_domestic_violence_relationship:
     domestic_violence = False
     no_dv_relationship
-    # More than one petitioner + no DV relationship: pick one petitioner, who is moved to users[0].
-    # Do this BEFORE sexual assault / stalking so those questions are about the chosen petitioner.
-    if not only_one_petitioner:
-      who_needs_sexual_assault_or_stalking_order
-      chosen_petitioner_moved_to_users_0
-    if not sexual_assault and not stalking:
-      kickout_not_eligible_for_protective_order
-    elif sexual_assault or (not sexual_assault and stalking):
-      petitioner_respondent_relationship
-      if sexual_assault:
-        sexual_assault_domestic_violence_incident
-      else:
-        if stalking:
-          no_contact_knowledge
-          # "What happened?" screen: first contact, second contact and a text area for additional contacts.
-          nonconsensual_contact_first
-          stalking_fear_explanation
-      reason_protective_order_needed
+
+  
   else:
     domestic_violence = True
     sexual_assault_domestic_violence_incident
@@ -189,6 +173,29 @@ code: |
         set_efile_variables
     # protective_order_petition_download is called from the merged file's mandatory block
   comprehensive_interview_order = True
+---
+
+---
+code: |  
+  # More than one petitioner + no DV relationship: pick one petitioner, who is moved to users[0].
+  # Do this BEFORE sexual assault / stalking so those questions are about the chosen petitioner.
+  if not only_one_petitioner:
+    who_needs_sexual_assault_or_stalking_order
+    chosen_petitioner_moved_to_users_0
+  if not sexual_assault and not stalking:
+    kickout_not_eligible_for_protective_order
+  elif sexual_assault or (not sexual_assault and stalking):
+    petitioner_respondent_relationship
+    if sexual_assault:
+      sexual_assault_domestic_violence_incident
+    else:
+      if stalking:
+        no_contact_knowledge
+        # "What happened?" screen: first contact, second contact and a text area for additional contacts.
+        nonconsensual_contact_first
+        stalking_fear_explanation
+    reason_protective_order_needed
+  part_2 = True
 ---
 ---
 comment: |
@@ -412,6 +419,9 @@ script: |
   </script>
 continue button field: petitioner_respondent_domestic_violence_relationship
 ---
+comment: |
+  GH issue #154
+  yellow (restart) - red(exit and delete) - blue(next)
 id: petitioner without a domestic violence relationship
 question: |
   Do you want to continue?
@@ -425,12 +435,27 @@ subquestion: |
   % endif
 
   The Exit and delete my answers button takes you to the court's web page [Domestic Violence, Stalking or Sexual Assault](https://ak-courts.info/dv).
-buttons:
-  - Start over: restart
-  - Exit and delete my answers: exit
+
+action buttons:
+  - label: Start over
+    color: warning
+    action: ${ html.escape("javascript:(function(){if(window.confirm(" + json.dumps(str(al_start_over_confirmation_question) + "\n\n" + str(al_start_over_confirmation_subquestion)) + ")){window.location.assign(" + json.dumps(url_of('new_session')) + ");}})();void(0)", quote=True) }
+  - label: Exit and delete my answers
+    action: exit
     url: https://ak-courts.info/dv
-  - Next: continue
-continue button field: no_dv_relationship
+    color: danger
+  - label: Next
+    action: part_2
+# buttons:
+  # - Start over: restart
+
+  #- url: |
+  #    html.escape("javascript:(function(){if(window.confirm(" + json.dumps(str(al_start_over_confirmation_question) + "\n\n" + str(al_start_over_confirmation_subquestion)) + ")){window.location.assign(" + json.dumps(url_of('new_session')) + ");}})();void(0)", quote=True)
+  
+#  - Exit and delete my answers: exit
+#    url: https://ak-courts.info/dv
+#  - Next: continue
+event: no_dv_relationship
 ---
 id: Which petitioner needs a sexual assault or stalking protective order?
 comment: |
