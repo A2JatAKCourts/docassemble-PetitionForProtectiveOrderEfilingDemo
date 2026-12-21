@@ -1156,7 +1156,7 @@ fields:
     default: ${ AL_DEFAULT_STATE }
     required: False
     show if: order_vehicle_possession
-  - "I ask the judge to order that law enforcement help ${ petitioners_as_first_person_object } take possession this **vehicle**.": police_help_with_vehicle_possession
+  - "I ask the judge to order that law enforcement help ${ petitioners_as_first_person_object } take possession of this **vehicle**.": police_help_with_vehicle_possession
     datatype: yesnoradio
     label above field: True
     required: False
