@@ -121,8 +121,8 @@ code: |
       temporary_possession_of_personal_items
       order_possess_pet
       possess_birth_certificates
-      if (temporary_possession_of_personal_items.any_true() or possess_birth_certificates or possess_passports or possess_immigration_docs or possess_ancsa or possess_tribal_card or possess_indian_blood_cert or possess_other or order_possess_pet):
-        help_get_temporary_possession_items
+      # if (temporary_possession_of_personal_items.any_true() or possess_birth_certificates or possess_passports or possess_immigration_docs or possess_ancsa or possess_tribal_card or possess_indian_blood_cert or possess_other or order_possess_pet):
+      #   help_get_temporary_possession_items
       if a_married:
         order_spousal_support
       order_other_short_term_protections
