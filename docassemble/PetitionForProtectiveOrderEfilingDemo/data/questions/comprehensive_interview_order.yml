@@ -68,7 +68,7 @@ code: |
   if no_domestic_violence_relationship:
     domestic_violence = False
     no_dv_relationship
-
+  ### If user has no dv relationship screen gives them options to restart, exit and delete or continue to sexual assault or stalking screen. The Next/continue button == continue_to_sa_and_st which is the code lower down in this interview order.  
   
   else:
     domestic_violence = True
@@ -176,6 +176,7 @@ code: |
 ---
 
 ---
+
 code: |  
   # More than one petitioner + no DV relationship: pick one petitioner, who is moved to users[0].
   # Do this BEFORE sexual assault / stalking so those questions are about the chosen petitioner.
@@ -195,7 +196,7 @@ code: |
         nonconsensual_contact_first
         stalking_fear_explanation
     reason_protective_order_needed
-  part_2 = True
+  continue_to_sa_and_st = True
 ---
 ---
 comment: |
@@ -445,16 +446,7 @@ action buttons:
     url: https://ak-courts.info/dv
     color: danger
   - label: Next
-    action: part_2
-# buttons:
-  # - Start over: restart
-
-  #- url: |
-  #    html.escape("javascript:(function(){if(window.confirm(" + json.dumps(str(al_start_over_confirmation_question) + "\n\n" + str(al_start_over_confirmation_subquestion)) + ")){window.location.assign(" + json.dumps(url_of('new_session')) + ");}})();void(0)", quote=True)
-  
-#  - Exit and delete my answers: exit
-#    url: https://ak-courts.info/dv
-#  - Next: continue
+    action: continue_to_sa_and_st
 event: no_dv_relationship
 ---
 id: Which petitioner needs a sexual assault or stalking protective order?
