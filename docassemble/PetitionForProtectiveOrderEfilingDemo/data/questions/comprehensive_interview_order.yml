@@ -178,16 +178,6 @@ code: |
   if who_needs_the_order == 'lawyer':
     lawyers_eoa["final"]
 
-
-    if efiling_this_run:
-      # Ask "Do you want to e-file?" first. Only people who say Yes get the email confirmation screen
-      # (asked inside set_efile_variables). People who say No go straight to the download screen.
-      if user_wants_efile:
-        # The court case management system needs the cause of action code, but we do not show it to the user.
-        # It is only needed (and only computed) when the user e-files.
-        cause_of_action_code
-        set_efile_variables
-    # protective_order_petition_download is called from the merged file's mandatory block
   comprehensive_interview_order = True
 ---
 ---

@@ -207,19 +207,17 @@ code: |
   use_comprehensive_order = False
 ---
 code: |
-  # TESTING SWITCH. True = run the interview only: no e-filing screens (no "Do you want to e-file?", no efile
-  # email screen) and nothing is sent to the court. Change to False to test e-filing.
-  test_without_efiling = True
+  # TESTING SWITCH. True = e-filing is on: the user is asked "Do you want to e-file?" and a Yes really sends the
+  # documents to the court. False = run the interview only: no e-filing screens and nothing is sent.
+  test_with_efiling = True
 ---
-code: |
-  # Use this instead of can_check_efile everywhere in this interview.
-  efiling_this_run = can_check_efile and not test_without_efiling
+
 ---
 code: |
   # True only if e-filing was on AND the user answered "Yes" to "Do you want to e-file?" (user_wants_efile, asked
   # in efiling_merged.yml). Used by the download screen so it does not say "Something went wrong delivering
   # your form" when the user chose not to e-file.
-  efile_attempted = efiling_this_run and showifdef('user_wants_efile', True)
+  efile_attempted = test_with_efiling and can_check_efile and user_wants_efile
 ---
 # ------------------------------------------------------------------------------------
 # TO RUN THE COMPREHENSIVE INTERVIEW: un-comment the next 2 lines (the include block).
@@ -234,6 +232,7 @@ code: |
     comprehensive_interview_order
   else:
     demo_interview_order
+  efiling_step_done
   protective_order_petition_download
 ---
 id: demo interview order
@@ -269,16 +268,6 @@ code: |
   if who_needs_the_order == 'lawyer':
     lawyers_eoa["final"]
 
-  # TODO (left out for now): address_test_results (TEMPORARY), penultimate_screen
-  if efiling_this_run:
-    # Ask "Do you want to e-file?" first. Only people who say Yes get the email confirmation screen
-    # (asked inside set_efile_variables) and the filing. People who say No go straight to the download screen.
-    if user_wants_efile:
-      # The court case management system needs the cause of action code, but we do not show it to the user.
-      # It is only needed (and only computed) when the user e-files.
-      cause_of_action_code
-      set_efile_variables
-      efile_and_email
   demo_interview_order = True
 ---
 ########################################################################
@@ -1942,7 +1931,7 @@ question: |
 subquestion: |
   Thank you ${users}. Your form has been sent to the court.
 
-  Your envelope number is ${ efile_resp.data['envelopeId'] }.
+  Your Bundle ID is ${ efile_resp.data['envelopeId'] }.
   Write this number down and use it when asking the court about this filing.
 
   Use the options on this page to view, download and send your form.
@@ -2001,7 +1990,7 @@ subject: |
 content: |
   Hello ${ advocate.name if advocate_is_contact_person else users[0].name },
 
-  The Alaska Court has received your submission. Your forms were given an Envelope Number, {{ envelope_id }}. The court might ask
+  The Alaska Court has received your submission. Your forms were given a Bundle ID, {{ envelope_id }}. The court might ask
   for this number if you ask them about it.
 ---
 template: acceptance_email
@@ -2010,7 +1999,7 @@ subject: |
 content: |
   Hello ${ advocate.name if advocate_is_contact_person else users[0].name },
 
-  The Alaska Court accepted your filing in {{ case_title }}, envelope {{ envelope_id }}.
+  The Alaska Court accepted your filing in {{ case_title }}, Bundle ID {{ envelope_id }}.
 
   Status: {{ status }}
 
@@ -2024,7 +2013,7 @@ subject: |
 content: |
   Hello ${ advocate.name if advocate_is_contact_person else users[0].name },
 
-  The Alaska Court has rejected your filing in {{ case_title }}, envelope {{ envelope_id }}.
+  The Alaska Court has rejected your filing in {{ case_title }}, Bundle ID {{ envelope_id }}.
 
   Status: {{ status }}
 
@@ -2038,7 +2027,7 @@ subject: |
 content: |
   Hello ${ advocate.name if advocate_is_contact_person else users[0].name },
 
-  The Alaska Court has sent a response to your filing in {{ case_title }}, bundle {{ envelope_id }}.
+  The Alaska Court has sent a response to your filing in {{ case_title }}, Bundle ID {{ envelope_id }}.
 
   Status: {{ status }}
 
