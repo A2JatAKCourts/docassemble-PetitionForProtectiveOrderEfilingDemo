@@ -1818,9 +1818,9 @@ fields:
   - Case number, if you know it: open_cases[i].custody_case_number
     required: False
   - Who does the order grant custody to?: open_cases[i].custody_granted_to
-validation code: |
-  if children.target_number == 1:
-    open_cases[i].custody_applies_to = [children[0]]
+# validation code: |
+#   if children.target_number == 1:
+#     open_cases[i].custody_applies_to = [children[0]]
 ---
 id: open case is complete
 sets: open_cases[i].complete
@@ -1830,7 +1830,10 @@ code: |
   open_cases[i].person_involved
   if not no_domestic_violence_relationship and order_temporary_custody:
     if open_cases[i].includes_custody_order:
-      open_cases[i].custody_applies_to
+      if children.target_number == 1:
+        open_cases[i].custody_applies_to = [children[0]]
+      else:
+        open_cases[i].custody_applies_to
       open_cases[i].custody_state
       open_cases[i].custody_case_number
       open_cases[i].custody_granted_to
@@ -1929,18 +1932,21 @@ fields:
   - Case number, if you know it: custody_orders[i].case_number
     required: False
   - Who does the order grant custody to?: custody_orders[i].granted_to
-validation code: |
-  if children.target_number == 1:
-    custody_orders[i].applies_to = [children[0]]
+# validation code: |
+#   if children.target_number == 1:
+#     custody_orders[i].applies_to = [children[0]]
 ---
 id: custody order is complete
 sets: custody_orders[i].complete
 code: |
-  custody_orders[i].applies_to
+  if children.target_number == 1:
+    custody_orders[i].applies_to = [children[0]]
+  else:
+    custody_orders[i].applies_to
   custody_orders[i].state
   custody_orders[i].case_number
   custody_orders[i].granted_to
-  custody_orders[i].complete = True
+  custody_orders[i].complete = Truee
 ---
 id: Another custody order
 question: |
