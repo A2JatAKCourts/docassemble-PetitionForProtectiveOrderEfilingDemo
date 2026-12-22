@@ -40,6 +40,7 @@ var/
 wheels/
 share/python-wheels/
 
+# Kiln stuff
 alkiln-*
-runtime_config.json
 cucumber-report.txt
+runtime_config.json
