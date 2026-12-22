@@ -198,32 +198,31 @@ features:
     .alert, .alert p {
       font-size: 1rem !important;
     }
-
----
-code: |
-  # Default: run the pared-down demo order.
-  # comprehensive_interview_order.yml (included below, when un-commented) sets this to True.
-  # It MUST stay above the include so the included file's value wins.
-  use_comprehensive_order = False
----
-code: |
-  # TESTING SWITCH. True = e-filing is on: the user is asked "Do you want to e-file?" and a Yes really sends the
-  # documents to the court. False = run the interview only: no e-filing screens and nothing is sent.
-  test_with_efiling = True
----
-
----
-code: |
-  # True only if e-filing was on AND the user answered "Yes" to "Do you want to e-file?" (user_wants_efile, asked
-  # in efiling_merged.yml). Used by the download screen so it does not say "Something went wrong delivering
-  # your form" when the user chose not to e-file.
-  efile_attempted = test_with_efiling and can_check_efile and user_wants_efile
 ---
 # ------------------------------------------------------------------------------------
 # TO RUN THE COMPREHENSIVE INTERVIEW: un-comment the next 2 lines (the include block).
 # ------------------------------------------------------------------------------------
 include:
   - comprehensive_interview_order.yml
+---
+code: |
+  # Default: run the pared-down demo order.
+  # comprehensive_interview_order.yml (included below, when un-commented) sets this to True.
+  # It MUST stay above the include so the included file's value wins.
+  use_comprehensive_order = True
+---
+code: |
+  # TESTING SWITCH. True = e-filing is on: the user is asked "Do you want to e-file?" and a Yes really sends the
+  # documents to the court. False = run the interview only: no e-filing screens and nothing is sent.
+  test_with_efiling = False
+---
+code: |
+  # asks:
+  # 1. test_with_efiling: did I turn e-filing on?
+  # 2. can_check_efile: is the e-filing system available?
+  # 3. user_wants_efile: did the user say Yes?
+  #If either of the first two is False, it stops there and never asks the user if they want to e-file. It is True only if e-filing was on AND the user answered "Yes" to "Do you want to e-file?" The download screen uses efile_attempted so it does not say "Something went wrong delivering your form" if the user chooses not to e-file.
+  efile_attempted = test_with_efiling and can_check_efile and user_wants_efile
 ---
 mandatory: True
 id: main interview order
@@ -727,6 +726,16 @@ fields:
       - Petition for Domestic Violence Protective Order: DV-100
       - Petition for Sexual Assault Protective Order: CIV-750
       - Petition for Stalking Protective Order: CIV-752
+---
+# # This block is only used when comprehensive_interview_order.yml is NOT included. It stands in for no_domestic_violence_relationship and need_interpreter answers that only the comprehensive interview asks for.
+id: not using comprehensive order 
+if: not use_comprehensive_order
+code: |
+  # Used by the respondent contact screen.
+  no_domestic_violence_relationship = protective_order_petition_type in ('CIV-750', 'CIV-752')
+  # answers, so TF-985 is included.
+  need_interpreter = True
+  interpreter_language = 'pig latin'
 ---
 ########################################################################
 # Term (short or long)
@@ -2534,7 +2543,7 @@ attachment:
           ${ adult_for_respondent.email } (petitioner/guardian)
           % endif
       - "respondents_employer": |
-          % if other_parties[0].age_in_years < 18:
+          % if other_parties[0].age_in_years() < 18:
           adult_for_respondent.employer
           % else:
           other_parties[0].employer
@@ -2644,7 +2653,7 @@ attachment:
           % endif
       - "respondents_employer": |
           ${ other_parties[0].employer }
-          % if other_parties[0].age_in_years < 18:
+          % if other_parties[0].age_in_years() < 18:
           ${ adult_for_respondent.employer } (parent/guardian)
           % endif
       - "petitioners_using_dv128": ${ petitioners_using_dv128 }
