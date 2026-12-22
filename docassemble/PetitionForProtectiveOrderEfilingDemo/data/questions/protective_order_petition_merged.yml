@@ -1,4 +1,15 @@
 comment: |
+  2026-12-21 filer's alias not required
+  2026-12-20 GH , #116 download screen wording, #180 dv criminal cases
+  2026-12-19 confidential contact yes/no labels stay beside the field; label above field commented out
+  2026-12-19 mailing-address confidential yes/no label now says mailing address
+  2026-12-19 removed extra "Mailing address" note; section heading already covers the no-stay-away path
+  2026-12-19 mailing address fields use js show if so they follow the stay-away mailing-address answer
+  2026-12-19 mailing-address heading is two regular notes, not a code block
+  2026-12-19 stay-away mailing-address note is a regular note, not a code block
+  2026-12-19 GH #208 GH #150 wording
+  2026-12-17 GH #221, 131 GH #127 fixed forgotten language update, and #125 lawyer followup, #126 move validation for child's age to birthdate field
+  2026-12-16 working on problematic respondent residence address github issue #110
   2026-12-14 added upload exhibits step, github issue #84, #92 validation for stay away from home address or stay away from home description, #87 respondent birthdate, #91, #112 deleted period after physical address block, add notice of need for interpreter
   2026-12-10 updating with team edits from Dec 8-9 team meetings
   2026-12-02 updated with edits from dev team Final Language docx Dec 2 2026
@@ -187,34 +198,31 @@ features:
     .alert, .alert p {
       font-size: 1rem !important;
     }
-
----
-code: |
-  # Default: run the pared-down demo order.
-  # comprehensive_interview_order.yml (included below, when un-commented) sets this to True.
-  # It MUST stay above the include so the included file's value wins.
-  use_comprehensive_order = False
----
-code: |
-  # TESTING SWITCH. True = run the interview only: no e-filing screens (no "Do you want to e-file?", no efile
-  # email screen) and nothing is sent to the court. Change to False to test e-filing.
-  test_without_efiling = True
----
-code: |
-  # Use this instead of can_check_efile everywhere in this interview.
-  efiling_this_run = can_check_efile and not test_without_efiling
----
-code: |
-  # True only if e-filing was on AND the user answered "Yes" to "Do you want to e-file?" (user_wants_efile, asked
-  # in efiling_merged.yml). Used by the download screen so it does not say "Something went wrong delivering
-  # your form" when the user chose not to e-file.
-  efile_attempted = efiling_this_run and showifdef('user_wants_efile', True)
 ---
 # ------------------------------------------------------------------------------------
 # TO RUN THE COMPREHENSIVE INTERVIEW: un-comment the next 2 lines (the include block).
 # ------------------------------------------------------------------------------------
 include:
   - comprehensive_interview_order.yml
+---
+code: |
+  # Default: run the pared-down demo order.
+  # comprehensive_interview_order.yml (included below, when un-commented) sets this to True.
+  # It MUST stay above the include so the included file's value wins.
+  use_comprehensive_order = True
+---
+code: |
+  # TESTING SWITCH. True = e-filing is on: the user is asked "Do you want to e-file?" and a Yes really sends the
+  # documents to the court. False = run the interview only: no e-filing screens and nothing is sent.
+  test_with_efiling = False
+---
+code: |
+  # asks:
+  # 1. test_with_efiling: did I turn e-filing on?
+  # 2. can_check_efile: is the e-filing system available?
+  # 3. user_wants_efile: did the user say Yes?
+  #If either of the first two is False, it stops there and never asks the user if they want to e-file. It is True only if e-filing was on AND the user answered "Yes" to "Do you want to e-file?" The download screen uses efile_attempted so it does not say "Something went wrong delivering your form" if the user chooses not to e-file.
+  efile_attempted = test_with_efiling and can_check_efile and user_wants_efile
 ---
 mandatory: True
 id: main interview order
@@ -223,6 +231,7 @@ code: |
     comprehensive_interview_order
   else:
     demo_interview_order
+  efiling_step_done
   protective_order_petition_download
 ---
 id: demo interview order
@@ -258,16 +267,6 @@ code: |
   if who_needs_the_order == 'lawyer':
     lawyers_eoa["final"]
 
-  # TODO (left out for now): address_test_results (TEMPORARY), penultimate_screen
-  if efiling_this_run:
-    # Ask "Do you want to e-file?" first. Only people who say Yes get the email confirmation screen
-    # (asked inside set_efile_variables) and the filing. People who say No go straight to the download screen.
-    if user_wants_efile:
-      # The court case management system needs the cause of action code, but we do not show it to the user.
-      # It is only needed (and only computed) when the user e-files.
-      cause_of_action_code
-      set_efile_variables
-      efile_and_email
   demo_interview_order = True
 ---
 ########################################################################
@@ -368,7 +367,7 @@ fields:
     - "A client. I am their lawyer": lawyer
 
   - note: |
-      Only choose this button if you are going to enter an appearance in this case.  To file with the Form-Builder, you will need to upload an Entry of Appearance at the end of this interview.
+      Only choose this optionif you are going to enter an appearance in this case.  To file with the Form-Builder, you will need to upload an Entry of Appearance at the end of this interview.
     show if:
       variable: who_needs_the_order
       is: lawyer
@@ -411,8 +410,7 @@ fields:
     max: 10
     js show if: |
       val('lawyer_filing_for') == 'adult and child' || val('lawyer_filing_for') == 'child'
-  - note: |
-      Answer the remaining questions as if you were the petitioner.  For example, include the petitioner’s contact information rather than your own.
+
 ---
 id: parent or guardian education
 question: |
@@ -420,7 +418,7 @@ question: |
 subquestion: |
       You asked for a protective order for you and your ${ "child" if number_of_children == 1 else "children" }. For the judge to grant a protective order for your ${ "child" if number_of_children == 1 else "children" }, you will have to show that the other person committed a crime of domestic violence against your ${ "child" if number_of_children == 1 else "children" }.
 
-      If the other person committed a crime of domestic violence against you but not your ${ "child" if number_of_children == 1 else "children" }, the judge can still include these protections in your order:
+      If the other person committed a crime of domestic violence against you but did not commit a crime of domestic violence against your ${ "child" if number_of_children == 1 else "children" }, the judge can still include these protections in your order:
 
         * temporary orders about where your ${ "child" if number_of_children == 1 else "children" } will live,
         * child support, and
@@ -475,7 +473,7 @@ fields:
     datatype: BirthDate
 validation code: |
   if (who_needs_the_order == 'children' or (who_needs_the_order == 'lawyer' and lawyer_filing_for == 'child')) and users[i].age_in_years() > 18:
-    validation_error("The child must be under 18 years old.")
+    validation_error("The child must be under 18 years old.", field="users[i].birthdate")
 ---
 id: relationship to advocate
 question: |
@@ -493,79 +491,63 @@ fields:
       variable: users[i].relationship_to_advocate
       is: other
 ---
+---
+id: petitioner language helper variables
+comment: |
+  Defines language helper variables for referring to petitioners
+  in questions, answer choices, and summaries.
+
+  Singular petitioner variables refer to the adult petitioner
+  when filing for self and children.
+
+  Plural petitioners variables refer to the entire petitioner group.
+
+  First-person forms are used when speaking from the petitioner's
+  perspective (I, me, my, we, our).
+
+  Second-person forms are used when addressing the petitioner
+  (you, your).
 code: |
-  if petitioner_group in ('you', 'you and children'):
+  if petitioner_group == 'you':
     petitioner_personal_pronoun = 'you'
     petitioner_possessive_pronoun = 'your'
+    petitioner_first_person_possessive = 'my'
+    petitioners_as_object = 'you'
+    petitioners_as_subject = 'I'
+    petitioners_as_first_person_object = 'me'
+    petitioners_as_first_person_possessive = 'my'
+
   elif petitioner_group == 'one person':
-    petitioner_personal_pronoun = users[0].familiar()
-    petitioner_possessive_pronoun = f"{users[0].familiar()}'s"
-  else:
+    petitioner_personal_pronoun = users[0].name.familiar()
+    petitioner_possessive_pronoun = f"{petitioner_personal_pronoun}'s"
+    petitioner_first_person_possessive = petitioner_possessive_pronoun
+    petitioners_as_object = petitioner_personal_pronoun
+    petitioners_as_subject = petitioner_personal_pronoun
+    petitioners_as_first_person_object = petitioner_personal_pronoun
+    petitioners_as_first_person_possessive = petitioner_possessive_pronoun
+
+  elif petitioner_group == 'children':
     petitioner_personal_pronoun = 'the children'
     petitioner_possessive_pronoun = "the children's"
----
-id: who the petitioner group is, as the object of a sentence
-comment: |
-  Moved here from comprehensive_interview_order.yml because the shared screen "Respondent's residence for sexual
-  assault and stalking petitioners" uses it, and the demo does not include the comprehensive file.
-  Also used in the comprehensive "Sexual assault" and "Stalking" questions: "Did ${ respondent_name } sexually assault ${ petitioners_as_object }?"
-  Same rule as the relationship questions' headings (petitioner_group is defined above).
-code: |
-  if petitioner_group == 'you':
-    petitioners_as_object = 'you'
-  elif petitioner_group == 'one person':
-    petitioners_as_object = users[0].name.familiar()
-  elif petitioner_group == 'children':
+    petitioner_first_person_possessive = "the children's"
     petitioners_as_object = 'the children'
-  elif petitioner_group == 'you and children' and users.target_number == 2:
-    petitioners_as_object = 'you and ' + users[1].name.familiar()
-  else:
-    petitioners_as_object = 'you and the children'
----
-id: who the petitioner group is, as the subject of a sentence
-comment: |
-  First-person / name form for labels like "that I get to continue to live":
-  I; child's or adult ward's name; the children; we (self and children).
-code: |
-  if petitioner_group == 'you':
-    petitioners_as_subject = 'I'
-  elif petitioner_group == 'one person':
-    petitioners_as_subject = users[0].name.familiar()
-  elif petitioner_group == 'children':
     petitioners_as_subject = 'the children'
-  else:
-    petitioners_as_subject = 'we'
----
-id: who the petitioner group is, as a first-person object
-comment: |
-  First-person object form for labels like "contact me" or "help me take possession".
-  petitioners_as_object is second-person ("you"); petitioner_personal_pronoun is also "you".
-  This is the me / us counterpart to petitioners_as_subject (I / we):
-  me; child's or adult ward's name; the children; us (self and children).
-code: |
-  if petitioner_group == 'you':
-    petitioners_as_first_person_object = 'me'
-  elif petitioner_group == 'one person':
-    petitioners_as_first_person_object = users[0].name.familiar()
-  elif petitioner_group == 'children':
     petitioners_as_first_person_object = 'the children'
-  else:
-    petitioners_as_first_person_object = 'us'
----
-id: who the petitioner group is, as a first-person possessive
-comment: |
-  First-person possessive for labels like "my job" or "our household".
-  petitioner_possessive_pronoun is second-person ("your"); this is the my / our counterpart:
-  my; child's or adult ward's name + 's; the children's; our (self and children).
-code: |
-  if petitioner_group == 'you':
-    petitioners_as_first_person_possessive = 'my'
-  elif petitioner_group == 'one person':
-    petitioners_as_first_person_possessive = f"{users[0].name.familiar()}'s"
-  elif petitioner_group == 'children':
     petitioners_as_first_person_possessive = "the children's"
-  else:
+
+  elif petitioner_group == 'you and children':
+    petitioner_personal_pronoun = 'you'
+    petitioner_possessive_pronoun = 'your'
+    petitioner_first_person_possessive = 'my'
+    petitioners_as_subject = 'we'
     petitioners_as_first_person_possessive = 'our'
+
+    if users.target_number == 2:
+      petitioners_as_object = 'you and ' + users[1].name.familiar()
+      petitioners_as_first_person_object = 'me and ' + users[1].name.familiar()
+    else:
+      petitioners_as_object = 'you and the children'
+      petitioners_as_first_person_object = 'me and the children'
 ---
 id: Advocate info
 sets:
@@ -745,6 +727,16 @@ fields:
       - Petition for Sexual Assault Protective Order: CIV-750
       - Petition for Stalking Protective Order: CIV-752
 ---
+# # This block is only used when comprehensive_interview_order.yml is NOT included. It stands in for no_domestic_violence_relationship and need_interpreter answers that only the comprehensive interview asks for.
+id: not using comprehensive order 
+if: not use_comprehensive_order
+code: |
+  # Used by the respondent contact screen.
+  no_domestic_violence_relationship = protective_order_petition_type in ('CIV-750', 'CIV-752')
+  # answers, so TF-985 is included.
+  need_interpreter = True
+  interpreter_language = 'pig latin'
+---
 ########################################################################
 # Term (short or long)
 ########################################################################
@@ -762,7 +754,7 @@ under: |
   #### <i class="fa-regular fa-lightbulb"></i> Learn More ####
   A 20-day order lasts for 20-days. The judge can grant a 20-day order before ${ respondent_name } even knows you asked for it. The judge does not need to hear from ${ respondent_name } before deciding. The judge will decide the 20-day order quickly.
 
-  A long-term order lasts for one year. A judge can only grant a long-term order after a hearing. At this hearing, you and ${ respondent_name } both have a chance to tell the judge your side.
+  A long-term order lasts for one year. A judge can only grant a long-term order after a hearing. ${ respondent_name } will get notice of this hearing. At this hearing, you and ${ respondent_name } both have a chance to tell the judge your side.
 
   If the judge grants the 20-day order, law enforcement will give ${ respondent_name } a copy of:
 
@@ -802,7 +794,7 @@ subquestion: |
 fields:
   - "Do you want the judge to order that ${ respondent_name } stay away from the place ${ petitioner_personal_pronoun } ${ 'lives' if petitioner_group == 'one person' else 'live' }?": respondent_stay_away_from_petitioners_home
     datatype: yesnoradio
-  - Is this also ${ respondent_name }'s current residence?: other_parties[0].lives_with_petitioners
+  - Does ${ respondent_name } live with ${ petitioners_as_object }?: other_parties[0].lives_with_petitioners
     datatype: yesnoradio
     js show if: |
       val("respondent_stay_away_from_petitioners_home") === true &&
@@ -862,9 +854,21 @@ fields:
     choices:
       - "Yes. I know the address": yes address known
       - "Yes. I can describe it but I do not know the address": yes address unknown
-      - No.: no
-    datatype: yesnoradio
+      - "No.": no
     label above field: True
+  - code: |
+      [
+        dict(f, **{'show if': {'variable': 'other_parties[0].residence_address_known', 'is': 'yes address known'}})
+        for f in other_parties[0].residence_address.address_fields(
+          required={'city': False, 'state': False, 'zip': False, 'address': False},
+          country_code=AL_DEFAULT_COUNTRY, default_state=AL_DEFAULT_STATE, show_country=False)
+      ]
+  - "Or describe where ${ respondent_name }'s residence is": other_parties[0].residence_description
+    input type: area
+    required: False
+    show if:
+      variable: other_parties[0].residence_address_known
+      is: "yes address unknown"
   - Does ${ respondent_name } live in the same building as ${ petitioners_as_object }?: same_building_if_known
     datatype: yesnoradio
     label above field: True
@@ -873,34 +877,29 @@ fields:
   - How far away from ${ petitioner_possessive_pronoun } residence does ${ respondent_name } live?: other_parties[0].residence_distance
     required: False
     label above field: True
-  #  show if: other_parties[0].residence_address_known
-  - code: |
-      [
-        dict(f, **{'show if': {'variable': 'other_parties[0].residence_address_known', 'is': True}})
-        for f in other_parties[0].residence_address.address_fields(
-          required={'city': False, 'state': False, 'zip': False, 'address': False},
-          country_code=AL_DEFAULT_COUNTRY, default_state=AL_DEFAULT_STATE, show_country=False)
-      ]
-  - "Or describe where ${ respondent_name }'s residence is": other_parties[0].residence_description
-    input type: area
-    required: False
-    show if: other_parties[0].residence_address_known
+    js show if: |
+      val("other_parties[0].residence_address_known") === "yes address known" || val("other_parties[0].residence_address_known") === "yes address unknown"
 validation code: |
-  if other_parties[0].residence_address_known:
+  # "no" is a non-empty string, so do not test this variable for truth.
+  # Only the choice that shows a field should require that field.
+  if other_parties[0].residence_address_known == 'yes address known':
     residence_address_given = any(
       len(str(showifdef('other_parties[0].residence_address.' + part, '') or '').strip())
       for part in ('address', 'city', 'zip'))
+    if not residence_address_given:
+      validation_error("Please enter an address where " + str(respondent_name) + " lives.")
+  elif other_parties[0].residence_address_known == 'yes address unknown':
     residence_described = len(str(showifdef('other_parties[0].residence_description', '') or '').strip()) > 0
-    if not (residence_address_given or residence_described):
-      validation_error("Please enter an address or describe where " + str(respondent_name) + " lives.")
+    if not residence_described:
+      validation_error("Please describe where " + str(respondent_name) + " lives.")
 ---
 id: respondent residence
 comment: |
   Used for "Residence Address" on the DV-127. Here (not in the comprehensive file) so the demo has it too.
   Sexual assault / stalking: the residence address if one was typed on "Respondent's residence for sexual assault and
   stalking petitioners", otherwise the description. Blank if the petitioner does not know where the respondent lives.
-  Domestic violence (comprehensive interview only): the mailing address if the petitioner said the respondent lives
-  there, otherwise what they typed on "Respondent's residence for domestic violence petitioners".
+  Domestic violence: the stay-away address when the respondent lives there. Otherwise the mailing address
+  if the petitioner said the respondent lives there, otherwise the description from "Respondent's home".
 code: |
   if protective_order_petition_type in ('CIV-750', 'CIV-752'):
     if other_parties[0].residence_address_known:
@@ -910,6 +909,8 @@ code: |
         respondent_residence = showifdef('other_parties[0].residence_description', '')
     else:
       respondent_residence = ''
+  elif no_domestic_violence_relationship is False and respondent_stay_away_from_petitioners_home and showifdef('other_parties[0].lives_with_petitioners', False):
+    respondent_residence = users[0].stay_away_home_address.on_one_line()
   elif showifdef('other_parties[0].address_known', False) and respondent_residence_same_as_mailing:
     respondent_residence = other_parties[0].address.on_one_line()
   else:
@@ -934,27 +935,53 @@ comment: |
   it gates the mailing address boxes other_parties[0].address.*, which is what the proxy sends to the court case management system).
   other_parties[0].residence_address_known = the petitioner knows where the respondent physically lives (asked only on the sexual assault / stalking
   screen "Respondent's residence for sexual assault and stalking petitioners"; that address is in other_parties[0].residence_address.*).
-  On the sexual assault / stalking path, answering Yes to respondent_residence_is_mailing_address copies the residence address into the mailing address and sets other_parties[0].address_known to True. Answering "I don't know" does exactly the same as Yes (some address is better than none). Only No does not copy.
+  respondent_residence_is_mailing_address is on the contact screen when either note on that screen is showing.
+  Answering Yes or "I don't know" copies that address into the mailing address and sets other_parties[0].address_known to True.
+  Only No does not copy. The sexual assault / stalking note copies other_parties[0].residence_address.
+  The stay-away note copies users[0].stay_away_home_address.
   (In the demo the old respondent_address_unknown box also switched off the phones and email, so someone with only a phone number could not enter it.)
+---
+initial: True
+code: |
+  # Recalculated each time the contact screen is built, so a changed answer is picked up.
+  # and / or stop early, so a later answer is read only after the question that asks it has been reached.
+  def residence_is_mailing_address_on_screen():
+    return bool(
+      (no_domestic_violence_relationship
+       and other_parties[0].residence_address_known == 'yes address known')
+      or (no_domestic_violence_relationship is False
+          and respondent_stay_away_from_petitioners_home
+          and other_parties[0].lives_with_petitioners)
+    )
 ---
 id: respondent contact info collected
 code: |
+  # email is on the contact screen and this block does not set it, so reading it brings up that screen
+  # before address_known is set here.
+  other_parties[0].email
   if showifdef('protective_order_petition_type', '') in ('CIV-750', 'CIV-752'):
     other_parties[0].phone_number
-  other_parties[0].address_known
-  # Sexual assault / stalking only: when the petitioner answered Yes or "I don't know" (anything except No) to "is the
-  # residence address also the address the court and law enforcement should use", copy it into the mailing address (other_parties[0].address)
-  # and mark the mailing address as known. This runs right after the "Respondents address" screen and BEFORE anything
-  # reads other_parties[0].address_known or other_parties[0].address (the minor / adult check below and the attachments).
-  # It does not copy a blank address. Copy the attributes one by one (assigning the whole object would make the two
-  # names the same object).
-  if showifdef('protective_order_petition_type', '') in ('CIV-750', 'CIV-752') and defined('respondent_residence_is_mailing_address') and respondent_residence_is_mailing_address is not False and other_parties[0].residence_address_known and len(str(showifdef('other_parties[0].residence_address.address', '') or '').strip()):
-    other_parties[0].address.address = other_parties[0].residence_address.address
-    other_parties[0].address.unit = showifdef('other_parties[0].residence_address.unit', '')
-    other_parties[0].address.city = showifdef('other_parties[0].residence_address.city', '')
-    other_parties[0].address.state = showifdef('other_parties[0].residence_address.state', '')
-    other_parties[0].address.zip = showifdef('other_parties[0].residence_address.zip', '')
+  # Yes or "I don't know" (anything except No): copy the address from the note into the mailing address.
+  # Copy the attributes one by one (assigning the whole object would make the two names the same object).
+  # Otherwise the mailing address is whatever was typed in the address boxes. Known when any part was entered.
+  if defined('respondent_residence_is_mailing_address') and respondent_residence_is_mailing_address is not False and residence_is_mailing_address_on_screen():
+    if showifdef('no_domestic_violence_relationship', False) and showifdef('other_parties[0].residence_address_known', '') == 'yes address known':
+      other_parties[0].address.address = showifdef('other_parties[0].residence_address.address', '')
+      other_parties[0].address.unit = showifdef('other_parties[0].residence_address.unit', '')
+      other_parties[0].address.city = showifdef('other_parties[0].residence_address.city', '')
+      other_parties[0].address.state = showifdef('other_parties[0].residence_address.state', '')
+      other_parties[0].address.zip = showifdef('other_parties[0].residence_address.zip', '')
+    else:
+      other_parties[0].address.address = showifdef('users[0].stay_away_home_address.address', '')
+      other_parties[0].address.unit = showifdef('users[0].stay_away_home_address.unit', '')
+      other_parties[0].address.city = showifdef('users[0].stay_away_home_address.city', '')
+      other_parties[0].address.state = showifdef('users[0].stay_away_home_address.state', '')
+      other_parties[0].address.zip = showifdef('users[0].stay_away_home_address.zip', '')
     other_parties[0].address_known = True
+  else:
+    other_parties[0].address_known = any(
+      len(str(showifdef('other_parties[0].address.' + part, '') or '').strip())
+      for part in ('address', 'unit', 'city', 'state', 'zip'))
   if not other_parties[0].address_known:
     if other_parties[0].age_in_years() < 18:
       if knows_adult_for_respondent:
@@ -970,42 +997,57 @@ sets:
   - "other_parties[0].address.state"
 question: |
   ${ respondent_name }'s contact information
+
 fields:
+  - note: |
+      You told us ${ respondent_name }'s address is:<br>
+      ${ other_parties[0].residence_address.block() }
+    show if:
+      code: |
+        no_domestic_violence_relationship and defined('other_parties[0].residence_address_known') and other_parties[0].residence_address_known == 'yes address known'
+  - note: |
+      You told us ${ respondent_name }'s current residence is also the address you want the judge to order ${ respondent_name } to stay away from:<br>
+      ${ users[0].stay_away_home_address.block() }
+    show if:
+      code: |
+        not no_domestic_violence_relationship and respondent_stay_away_from_petitioners_home and other_parties[0].lives_with_petitioners
+  - "Is this the address the court and law enforcement should use to contact ${ respondent_name }?": respondent_residence_is_mailing_address
+    datatype: yesnomaybe
+    label above field: True
+    required: False
+    show if:
+      code: |
+        residence_is_mailing_address_on_screen()
+  # This note only appears after "I don't know" on this same screen, so that part is js show if.
+  # The show if above it keeps the note off the page when the radio is off the page. A js show if
+  # that names respondent_residence_is_mailing_address while that radio is missing makes docassemble
+  # wait on a field that does not exist.
+  - note: |
+      If you do not know if this is ${ respondent_name }'s mailing address, the court can try this address until it gets a better mailing address.
+    show if:
+      code: |
+        residence_is_mailing_address_on_screen()
+    js show if: |
+      val("respondent_residence_is_mailing_address") === "None"
+  # val() is browser code, so it cannot go in show if. The first note is the "question is not on
+  # this screen" case. The second note is the same words, shown when the answer on this screen is No.
+  - note: |
+      What address should the court and law enforcement use to contact ${ respondent_name }?
+    show if:
+      code: |
+        not residence_is_mailing_address_on_screen()
+  - note: |
+      What address should the court and law enforcement use to contact ${ respondent_name }?
+    show if:
+      code: |
+        residence_is_mailing_address_on_screen()
+    js show if: |
+      val("respondent_residence_is_mailing_address") === false
   - code: |
-      ([dict(
-        {'label': "Is this the address the court and law enforcement should use to contact " + str(respondent_name) + "?",
-         'field': 'respondent_residence_is_mailing_address',
-         'datatype': 'yesnomaybe',
-         'label above field': True}),
-        dict(
-        {'note': "If you do not know if this is " + str(respondent_name) + "'s address, the court can try this address until it gets a better mailing address.",
-         'js show if': 'val("respondent_residence_is_mailing_address") === "None"'})]
-       if (showifdef('protective_order_petition_type', '') in ('CIV-750', 'CIV-752') and showifdef('other_parties[0].residence_address_known', False) and len(str(showifdef('other_parties[0].residence_address.address', '') or '').strip())) else [])
-  # "Do you know ...'s address?" is built in Python (not a Mako js show if) on purpose. When the petitioner does not know
-  # where the respondent lives, respondent_residence_is_mailing_address is not on this screen at all, and a js show if
-  # that even mentions it makes docassemble wait on a field that does not exist, which hid this question (and so the
-  # mailing address boxes too). Only name that field when it is really on the screen.
-  - code: |
-      [dict(
-        label="Do you know " + str(respondent_name) + "'s address?",
-        field='other_parties[0].address_known',
-        datatype='yesnoradio',
-        **({'js show if': 'val("respondent_residence_is_mailing_address") === false'} if (showifdef('protective_order_petition_type', '') in ('CIV-750', 'CIV-752') and showifdef('other_parties[0].residence_address_known', False) and len(str(showifdef('other_parties[0].residence_address.address', '') or '').strip())) else {}))]
-  - code: |
-      # Address fields only show when the answer above is Yes.
-      # If the respondent lives with the petitioner and the petitioner asked for a stay-away order,
-      # the address is filled in from the stay-away home address.
       [
-        dict(f,
-             **{'js show if': 'val("other_parties[0].address_known") === true' + (' && val("respondent_residence_is_mailing_address") === false' if (showifdef('protective_order_petition_type', '') in ('CIV-750', 'CIV-752') and showifdef('other_parties[0].residence_address_known', False) and len(str(showifdef('other_parties[0].residence_address.address', '') or '').strip())) else '')},
-             **({'default': getattr(users[0].stay_away_home_address, str(f['field']).split('.')[-1])}
-                if (defined('respondent_stay_away_from_petitioners_home') and respondent_stay_away_from_petitioners_home
-                    and defined('other_parties[0].lives_with_petitioners') and other_parties[0].lives_with_petitioners
-                    and str(f.get('field', '')).split('.')[-1] in ('address', 'unit', 'city', 'state', 'zip')
-                    and defined('users[0].stay_away_home_address.' + str(f['field']).split('.')[-1]))
-                else {}))
+        dict(f, required=False, **({'js show if': 'val("respondent_residence_is_mailing_address") === false'} if residence_is_mailing_address_on_screen() else {}))
         for f in other_parties[0].address_fields(
-          required={'city': False, 'state': False, 'zip': False, 'address': False},
+          required={'address': False, 'unit': False, 'city': False, 'state': False, 'zip': False},
           country_code=AL_DEFAULT_COUNTRY, default_state=AL_DEFAULT_STATE, show_country=False)
       ]
   - note: |
@@ -1018,14 +1060,6 @@ fields:
   - Other phone: other_parties[0].other_number
     required: False
 validation code: |
-  # Sexual assault / stalking with a residence address entered: the "Do you know ... address?" question and the mailing
-  # boxes are hidden after Yes and after "I don't know", so set other_parties[0].address_known here.
-  #   Yes (True) or I don't know (None): mailing address known (the address itself is copied in the code block
-  #   "respondent contact info collected"). "I don't know" is stored as None, so test defined() first, then "is not False".
-  #   No (False): the petitioner answers the "Do you know ... address?" question on this screen.
-  if showifdef('protective_order_petition_type', '') in ('CIV-750', 'CIV-752') and showifdef('other_parties[0].residence_address_known', False) and len(str(showifdef('other_parties[0].residence_address.address', '') or '').strip()):
-    if defined('respondent_residence_is_mailing_address') and respondent_residence_is_mailing_address is not False:
-      other_parties[0].address_known = True
   if defined("other_parties[0].phone_number") and len(other_parties[0].phone_number):
     if not phone_number_is_valid(other_parties[0].phone_number):
       validation_error("Please enter a phone number in the format (xxx) xxx-xxxx (US numbers only)", field="other_parties[0].phone_number")
@@ -1128,16 +1162,16 @@ subquestion: |
   
   If it is not safe for the respondent to see your contact information, it can be left off your public court documents.
 
-  The court needs:
 fields:
   # FIELD 1: main phone. court_main_phone is only a placeholder; the validation code at the bottom
   # copies it into users[0].phone_number or users[0].confidential_phone_number.
   - note: |
-      A phone number to call you.  The court may call if they have questions or if there is a telephonic court hearing.
+      **A phone number to call you**<br>
+      The court may call if they have questions or if there is a telephonic court hearing.
   - Main phone number: court_main_phone
   - "Do you need to keep your main phone number confidential from ${ respondent_name }?": court_main_phone_confidential
     datatype: yesnoradio
-    label above field: True
+    # label above field: True
   # FIELD 2: other phone (optional). The yes/no is always visible so the user knows right away
   # that the number can be kept confidential. It is only required once a number is typed
   # (checked in the validation code at the bottom), which copies the number into
@@ -1146,7 +1180,7 @@ fields:
     required: False
   - "Do you need to keep your other phone number confidential from ${ respondent_name }?": court_other_phone_confidential
     datatype: yesnoradio
-    label above field: True
+    # label above field: True
     required: False
   # FIELD 3: email. Three pieces, in this order:
   #   a) "Use the email you gave earlier?" (only if resume_email_address exists; it is a variable from
@@ -1158,29 +1192,33 @@ fields:
   # The email is optional here. It only becomes required later in the interview if they e-file.
   # The validation code at the bottom copies the email that is used into users[0].email or
   # users[0].confidential_email.
+  - note: |
+      **An email address to send you court documents**
   - "You told us your email address is: ${ showifdef('resume_email_address', '') }.  Is this where you want the court to send your court documents?": send_email_to_resume_email_address
     datatype: yesnoradio
-    label above field: True
+    # label above field: True
     show if:
       code: |
         bool(showifdef('resume_email_address', ''))
   - code: |
       [dict(
-        label=("My email address is" if showifdef('resume_email_address', '') else "An email address to send you court documents"),
+        label=("My email address is" if showifdef('resume_email_address', '') else "Email address"),
         field='court_email',
         datatype='email',
         required=False,
         **({'js show if': 'val("send_email_to_resume_email_address") === false'} if showifdef('resume_email_address', '') else {}))]
   - "Do you need to keep your email address confidential from ${ respondent_name }?": court_email_confidential
     datatype: yesnoradio
-    label above field: True
+    # label above field: True
     required: False
   # FIELD 4: mailing address. Order: (stay-away note and "is this also your mailing address?" if they
   # gave a stay-away address), a heading, the address, then the confidential yes/no.
   # court_petitioner_contact_address is only a placeholder. The validation code at the bottom copies it
   # into users[0].mailing_address or users[0].confidential_address.
   - note: |
-      You told us ${ petitioner_possessive_pronoun } physical address is: <br>
+      **A mailing address for your court contact information**
+  - note: |
+      You told us the place ${ petitioner_personal_pronoun } ${ 'lives' if petitioner_group == 'one person' else 'live' } is: <br>
       ${ users[0].stay_away_home_address.block() }
     show if:
       code: |
@@ -1191,27 +1229,39 @@ fields:
       code: |
         defined('respondent_stay_away_from_petitioners_home') and respondent_stay_away_from_petitioners_home
     label above field: True
-  # If they said the stay-away address is also their mailing address, show this note. It is built
-  # in Python (not Mako), so respondent_name is added with + str(...).
+  # If they said the stay-away address is also their mailing address, show this note.
+  # show if keeps it off the page when the stay-away radio is missing. js show if
+  # shows it after they answer Yes on this screen.
+  - note: |
+      This address will not be confidential from ${ respondent_name } because you asked the judge to order ${ respondent_name } to stay away from this address.  If you have changed your mind, you can edit on the review screen at the end of the questions.
+    show if:
+      code: |
+        defined('respondent_stay_away_from_petitioners_home') and respondent_stay_away_from_petitioners_home
+    js show if: |
+      val("stay_away_is_same_as_mailing_address") === true
+  # With a stay-away address, this heading sits above the boxes and only shows after they
+  # answer No to "is this also your mailing address?" With no stay-away address, the section
+  # heading "A mailing address for your court contact information" is already above the boxes.
+  - note: |
+      **My mailing address is**
+    show if:
+      code: |
+        defined('respondent_stay_away_from_petitioners_home') and respondent_stay_away_from_petitioners_home
+    js show if: |
+      val("stay_away_is_same_as_mailing_address") === false
+  # ONE set of address fields (the placeholder). If they gave a stay-away address, hide these
+  # until they answer No to "is this also your mailing address?" If they did not ask for a
+  # stay-away order, show the fields. js show if is only attached when that radio is on the screen.
   - code: |
-      [dict(
-        note="This address will not be confidential from " + str(respondent_name) + " because you asked the judge to order " + str(respondent_name) + " to stay away from this address.  If you have changed your mind, you can edit on the review screen at the end of the questions.",
-        **{'js show if': 'val("stay_away_is_same_as_mailing_address") === true'})] if showifdef('respondent_stay_away_from_petitioners_home', False) else []
-  # Heading above the address. With a stay-away address it only shows after they answer No to
-  # "is this also your mailing address?", and reads "My mailing address is".
-  - code: |
-      [dict(
-        note=("**My mailing address is**" if showifdef('respondent_stay_away_from_petitioners_home', False) else "**A mailing address for your court contact information**"),
-        **({'js show if': 'val("stay_away_is_same_as_mailing_address") === false'} if showifdef('respondent_stay_away_from_petitioners_home', False) else {}))]
-  # ONE set of address fields (the placeholder). Hidden when the stay-away address is used.
-  - code: |
-      court_petitioner_contact_address.address_fields(
-        country_code=AL_DEFAULT_COUNTRY, default_state=AL_DEFAULT_STATE, show_country=False, required={"zip": True},
-        **({"show_if": {"variable": "stay_away_is_same_as_mailing_address", "is": False}} if showifdef('respondent_stay_away_from_petitioners_home', False) else {}))
+      [
+        dict(f, **({'js show if': 'val("stay_away_is_same_as_mailing_address") === false'} if showifdef('respondent_stay_away_from_petitioners_home', False) else {}))
+        for f in court_petitioner_contact_address.address_fields(
+          country_code=AL_DEFAULT_COUNTRY, default_state=AL_DEFAULT_STATE, show_country=False, required={"zip": True})
+      ]
   # The confidential yes/no comes AFTER the address. petitioners_using_dv128 is still the one switch.
   - code: |
       [dict(
-        label="Do you need to keep confidential from " + str(respondent_name) + "?",
+        label="Do you need to keep your mailing address confidential from " + str(respondent_name) + "?",
         field='petitioners_using_dv128',
         datatype='yesnoradio',
         **({'js show if': 'val("stay_away_is_same_as_mailing_address") === false'} if showifdef('respondent_stay_away_from_petitioners_home', False) else {}))] 
@@ -1314,16 +1364,17 @@ question: |
 subquestion: |
   The court needs some contact information from you.   If it is not safe for the respondent to see your contact information, it can be left off your public court documents.
 
-   The Court needs:
+  ##### The court needs
 fields:
   # FIELD 1: main phone. court_main_phone is only a placeholder; the validation code at the bottom
   # copies it into advocate.phone_number or advocate.confidential_phone_number.
   - note: |
-      A phone number to call you.  The court may call if they have questions or if there is a telephonic court hearing.
+      **A phone number to call you**<br>
+      The court may call if they have questions or if there is a telephonic court hearing.
   - Main phone number: court_main_phone
   - "Do you need to keep your main phone number confidential from ${ respondent_name }?": court_main_phone_confidential
     datatype: yesnoradio
-    label above field: True
+  #  label above field: True
   # FIELD 2: other phone (optional). The yes/no is always visible so the user knows right away
   # that the number can be kept confidential. It is only required once a number is typed
   # (checked in the validation code at the bottom), which copies the number into
@@ -1332,7 +1383,7 @@ fields:
     required: False
   - "Do you need to keep your other phone number confidential from ${ respondent_name }?": court_other_phone_confidential
     datatype: yesnoradio
-    label above field: True
+  #  label above field: True
     required: False
   # FIELD 3: email. Three pieces, in this order:
   #   a) "Use the email you gave earlier?" (only if resume_email_address exists; it is a variable from
@@ -1344,22 +1395,24 @@ fields:
   # The email is optional here. It only becomes required later in the interview if they e-file.
   # The validation code at the bottom copies the email that is used into advocate.email or
   # advocate.confidential_email.
+  - note: |
+      **An email address to send you court documents**
   - "You told us your email address is ${ showifdef('resume_email_address', '') }.  Is this where you want the court to send your court documents?": send_email_to_resume_email_address
     datatype: yesnoradio
-    label above field: True
+    # label above field: True
     show if:
       code: |
         bool(showifdef('resume_email_address', ''))
   - code: |
       [dict(
-        label=("My email address is" if showifdef('resume_email_address', '') else "An email address to send you court documents"),
+        label=("My email address is" if showifdef('resume_email_address', '') else "Email address"),
         field='court_email',
         datatype='email',
         required=False,
         **({'js show if': 'val("send_email_to_resume_email_address") === false'} if showifdef('resume_email_address', '') else {}))]
   - "Do you need to keep your email address confidential from ${ respondent_name }?": court_email_confidential
     datatype: yesnoradio
-    label above field: True
+    # label above field: True
     required: False
   # FIELD 4: mailing address. Order: (stay-away note and "is this also your mailing address?" if they
   # gave a stay-away address), a heading, the address, then the confidential yes/no.
@@ -1369,7 +1422,9 @@ fields:
   # one person, "the children's" for more than one child (see the "petitioner group" code in
   # protective_order_petition_merged.yml). users[0].stay_away_home_address is still the petitioner's address.
   - note: |
-      You told us ${ petitioner_possessive_pronoun } physical address is <br>
+      **A mailing address for your court contact information**
+  - note: |
+      You told us the place ${ petitioner_personal_pronoun } ${ 'lives' if petitioner_group == 'one person' else 'live' } is: <br>
       ${ users[0].stay_away_home_address.block() }.
     show if:
       code: |
@@ -1380,27 +1435,39 @@ fields:
       code: |
         defined('respondent_stay_away_from_petitioners_home') and respondent_stay_away_from_petitioners_home
     label above field: True
-  # If they said the stay-away address is also their mailing address, show this note. It is built
-  # in Python (not Mako), so respondent_name is added with + str(...).
+  # If they said the stay-away address is also their mailing address, show this note.
+  # show if keeps it off the page when the stay-away radio is missing. js show if
+  # shows it after they answer Yes on this screen.
+  - note: |
+      This address will not be confidential from ${ respondent_name } because you asked the judge to order ${ respondent_name } to stay away from this address.  If you have changed your mind, you can edit on the review screen at the end of the questions.
+    show if:
+      code: |
+        defined('respondent_stay_away_from_petitioners_home') and respondent_stay_away_from_petitioners_home
+    js show if: |
+      val("stay_away_is_same_as_mailing_address") === true
+  # With a stay-away address, this heading sits above the boxes and only shows after they
+  # answer No to "is this also your mailing address?" With no stay-away address, the section
+  # heading "A mailing address for your court contact information" is already above the boxes.
+  - note: |
+      **My mailing address is**
+    show if:
+      code: |
+        defined('respondent_stay_away_from_petitioners_home') and respondent_stay_away_from_petitioners_home
+    js show if: |
+      val("stay_away_is_same_as_mailing_address") === false
+  # ONE set of address fields (the placeholder). If they gave a stay-away address, hide these
+  # until they answer No to "is this also your mailing address?" If they did not ask for a
+  # stay-away order, show the fields. js show if is only attached when that radio is on the screen.
   - code: |
-      [dict(
-        note="This address will not be confidential from " + str(respondent_name) + " because you asked the judge to order " + str(respondent_name) + " to stay away from this address.  If you have changed your mind, you can edit on the review screen at the end of the questions.",
-        **{'js show if': 'val("stay_away_is_same_as_mailing_address") === true'})] if showifdef('respondent_stay_away_from_petitioners_home', False) else []
-  # Heading above the address. With a stay-away address it only shows after they answer No to
-  # "is this also your mailing address?", and reads "My mailing address is".
-  - code: |
-      [dict(
-        note=("**My mailing address is**" if showifdef('respondent_stay_away_from_petitioners_home', False) else "**A mailing address for your court contact information**"),
-        **({'js show if': 'val("stay_away_is_same_as_mailing_address") === false'} if showifdef('respondent_stay_away_from_petitioners_home', False) else {}))]
-  # ONE set of address fields (the placeholder). Hidden when the stay-away address is used.
-  - code: |
-      court_advocate_contact_address.address_fields(
-        country_code=AL_DEFAULT_COUNTRY, default_state=AL_DEFAULT_STATE, show_country=False, required={"zip": True},
-        **({"show_if": {"variable": "stay_away_is_same_as_mailing_address", "is": False}} if showifdef('respondent_stay_away_from_petitioners_home', False) else {}))
+      [
+        dict(f, **({'js show if': 'val("stay_away_is_same_as_mailing_address") === false'} if showifdef('respondent_stay_away_from_petitioners_home', False) else {}))
+        for f in court_advocate_contact_address.address_fields(
+          country_code=AL_DEFAULT_COUNTRY, default_state=AL_DEFAULT_STATE, show_country=False, required={"zip": True})
+      ]
   # The confidential yes/no comes AFTER the address. petitioners_using_dv128 is still the one switch.
   - code: |
       [dict(
-        label="Do you need to keep confidential from " + str(respondent_name) + "?",
+        label="Do you need to keep your mailing address confidential from " + str(respondent_name) + "?",
         field='petitioners_using_dv128',
         datatype='yesnoradio',
         **({'js show if': 'val("stay_away_is_same_as_mailing_address") === false'} if showifdef('respondent_stay_away_from_petitioners_home', False) else {}))]
@@ -1572,9 +1639,9 @@ question: |
   Court location
 
 fields: 
-  - Do you know the court you want to file in?: know_your_court
-    datatype: yesnoradio
-  - which court?: court_location
+  #- Do you know the court you want to file in?: know_your_court
+  #  datatype: yesnoradio
+  - What court do you want to file in?: court_location
     choices:
       - Anchorage
       - Angoon
@@ -1617,7 +1684,7 @@ fields:
       - Valdez
       - Wrangell
       - Yakutat
-    show if: know_your_court
+    # show if: know_your_court
   
 ---
 code: |
@@ -1774,6 +1841,7 @@ question: |
 fields:
   - "Do you have any other names or nicknames?": filers_aliases
     datatype: yesnoradio
+    required: False
   - code: |
       [{
         'label': 'What other names do people know you as?',
@@ -1802,7 +1870,7 @@ id: upload exhibits
 question: |
   Upload documents
 subquestion: |
-  You can upload more than one file. 
+  You can upload more than one file.
   You can also add more pages.
 fields:
   - Give the first file a name: x[0].title
@@ -1826,6 +1894,23 @@ validation code: |
     validation_error("Unable to convert this file. Please upload a new one.")
   x[0].pages.complete_attribute = 'ok'
   x[0].pages.reset_gathered()  # docassemble sets this attribute but we want to force gathering additional pages
+---
+generic object: ALExhibitList
+id: another exhibit
+question: |
+  question: |
+  You have ${ x.number_gathered() } ${ "document" if x.number_gathered() == 1 else "documents" } so far. Do you have another document you want to upload? 
+subquestion: |
+  % if hasattr(x, 'maximum_size'):
+  The total size of all exhibits must be less than ${ humanize.naturalsize(x.maximum_size) }.
+  You can upload ${ humanize.naturalsize(x.maximum_size - x.size_in_bytes())} more.
+  % endif
+
+  ${ collapse_template(x.in_progress_exhibits) }
+field: x.there_is_another
+buttons:
+  - Finished adding documents: False
+  - Add another document: True
 ---
 code: |
   if exhibit_attachment.exhibits.has_exhibits and exhibit_attachment.exhibits.number_gathered():
@@ -1855,7 +1940,7 @@ question: |
 subquestion: |
   Thank you ${users}. Your form has been sent to the court.
 
-  Your envelope number is ${ efile_resp.data['envelopeId'] }.
+  Your Bundle ID is ${ efile_resp.data['envelopeId'] }.
   Write this number down and use it when asking the court about this filing.
 
   Use the options on this page to view, download and send your form.
@@ -1881,24 +1966,24 @@ question: |
   % elif efile_attempted:
   Something went wrong delivering your form
   % else:
-  Your form is ready
+  Your documents are complete
   % endif
 subquestion: |
   % if efile_attempted and efile_resp.response_code == 200:
-  Thank you ${users}. Your form has been sent to the court.
+  Thank you ${users}. Your petition has been sent to the court.
 
-  Your envelope number is ${ efile_resp.data['envelopeId'] }.
+  Your Bundle ID is ${ efile_resp.data['envelopeId'] }.
   Write this number down and use it when asking the court about this filing.
   % else:
   % if efile_attempted and efile_resp.response_code != 200:
-  Something went wrong delivering your form to the court. You will have to send
-  them to the court manually.
-  % else:
-  Thank you ${users}. Your form is ready to download and deliver.
+  Something went wrong delivering your petition to the court. You will have to send
+  it to the court manually.
   % endif
   % endif
 
-  Use the options on this page to view, download and send your form.
+  You can view, download, or email your documents.
+
+  You cannot get them from the Form-Builder later.
 
   ${ al_user_bundle.download_list_html() }
 
@@ -1914,7 +1999,7 @@ subject: |
 content: |
   Hello ${ advocate.name if advocate_is_contact_person else users[0].name },
 
-  The Alaska Court has received your submission. Your forms were given an Envelope Number, {{ envelope_id }}. The court might ask
+  The Alaska Court has received your submission. Your forms were given a Bundle ID, {{ envelope_id }}. The court might ask
   for this number if you ask them about it.
 ---
 template: acceptance_email
@@ -1923,7 +2008,7 @@ subject: |
 content: |
   Hello ${ advocate.name if advocate_is_contact_person else users[0].name },
 
-  The Alaska Court accepted your filing in {{ case_title }}, envelope {{ envelope_id }}.
+  The Alaska Court accepted your filing in {{ case_title }}, Bundle ID {{ envelope_id }}.
 
   Status: {{ status }}
 
@@ -1937,7 +2022,7 @@ subject: |
 content: |
   Hello ${ advocate.name if advocate_is_contact_person else users[0].name },
 
-  The Alaska Court has rejected your filing in {{ case_title }}, envelope {{ envelope_id }}.
+  The Alaska Court has rejected your filing in {{ case_title }}, Bundle ID {{ envelope_id }}.
 
   Status: {{ status }}
 
@@ -1951,7 +2036,7 @@ subject: |
 content: |
   Hello ${ advocate.name if advocate_is_contact_person else users[0].name },
 
-  The Alaska Court has sent a response to your filing in {{ case_title }}, bundle {{ envelope_id }}.
+  The Alaska Court has sent a response to your filing in {{ case_title }}, Bundle ID {{ envelope_id }}.
 
   Status: {{ status }}
 
@@ -2085,7 +2170,7 @@ attachment:
           % if other_parties[0].age_in_years() < 18:
           ${ adult_for_respondent.email } (petitioner/guardian)
           % endif
-      - "respondents_current_location_address": ${ showifdef('respondent_current_location', '') }
+      - "respondents_current_location_address": ${ respondent_current_location }
       - "respondents_sex": ${ other_parties[0].gender }
       - "respondents_race": ${ other_parties[0].race }
       - "respondents_birthdate": |
@@ -2458,7 +2543,7 @@ attachment:
           ${ adult_for_respondent.email } (petitioner/guardian)
           % endif
       - "respondents_employer": |
-          % if other_parties[0].age_in_years < 18:
+          % if other_parties[0].age_in_years() < 18:
           adult_for_respondent.employer
           % else:
           other_parties[0].employer
@@ -2568,7 +2653,7 @@ attachment:
           % endif
       - "respondents_employer": |
           ${ other_parties[0].employer }
-          % if other_parties[0].age_in_years < 18:
+          % if other_parties[0].age_in_years() < 18:
           ${ adult_for_respondent.employer } (parent/guardian)
           % endif
       - "petitioners_using_dv128": ${ petitioners_using_dv128 }
@@ -2642,12 +2727,12 @@ attachment:
         % else:
         ${ other_parties[0].age } years
         % endif
-    - "respondents_is_child_yes": ${ other_parties[0].age_in_years() < 18 }
-    - "short_term_yes": ${ term in ('20 days', 'both') }
+    - "respondents_is_child": ${ other_parties[0].age_in_years() < 18 }
+    - "short_term": ${ term in ('20 days', 'both') }
     - "notify_respondent_yes": ${ other_parties[0].notified_before_filing }
     - "notify_respondent_no": ${ not other_parties[0].notified_before_filing }
     - "notify_respondent_efforts": ${ other_parties[0].notify_efforts }
-    - "long_term_yes": ${ term in ('1 year', 'both') }
+    - "long_term": ${ term in ('1 year', 'both') }
     - "respondent_is_former_friend": No
     - "respondent_is_neighbor": No
     - "respondent_is_classmate": No
@@ -2674,6 +2759,7 @@ attachment:
     - "petitioners_address_confidential_yes": ${ petitioners_using_dv128 }
     - "petitioners_address_confidential_no": ${ not petitioners_using_dv128 }
     - "petitioners_address1_on_one_line": something
+    - "stay_away_home_distance": stay_away_home_distance
     - "respondents_address_is_unknown_to_me": No
     - "respondents_address_is_in_my_building": No
     - "respondents_address_is_nearby": No

@@ -1,5 +1,6 @@
 ---
 comment: |
+  2026-12-21  GH #114
   COPY of ymls/efiling.yml for protective_order_petition_merged.yml (the original is untouched).
   Changed: the tests on who_needs_the_order in ('child', 'children') now use advocate_is_contact_person
   (advocate.is_form_filler, advocate.party_type, and the advocate parts of set_efile_variables and efile_and_email).
@@ -201,17 +202,38 @@ code: |
   efile
   efile_and_email = True
 ---
+id: efiling step
+code: |
+  # The whole e-filing step. Called once, from "main interview order" in protective_order_petition_merged.yml.
+  # test_with_efiling (the testing switch) and cause_of_action_code are defined in that file.
+  if test_with_efiling and can_check_efile:
+    # Only people who say Yes get the email confirmation screen (asked inside set_efile_variables) and the filing.
+    # People who say No go straight to the download screen.
+    if user_wants_efile:
+      # The court case management system needs the cause of action code, but we do not show it to the user.
+      cause_of_action_code
+      set_efile_variables
+      efile_and_email
+  efiling_step_done = True
+---
 id: user-wants-efile
 question: |
-  Do you want to e-file this document directly with the court?
+  Do you want to send your documents to the court?
 subquestion: |
-  You are able to electronically-file (e-file) this document with ${ full_court_info['name'] }.
+  You can send your documents electronically to the court with Form-Builder. This is e-filing. After your documents are filed, the judge will review your petition and grant it or deny it.
 
-  This means you don't have to print out the document. The court
-  will communicate with you through your email or phone.
+  We will send you a confirmation email once your documents are sent to the court.
+
+  You can download the documents or email the documents to yourself on another screen.
 fields:
-  - Do you want to e-file?: user_wants_efile
-    datatype: yesnoradio
+  - What do you want to do?: user_wants_efile
+    input type: radio
+    choices:
+      - Send my documents to the court.: True
+      - Stop and download or email my documents now.: False
+under: |
+  #### <i class="fa-regular fa-lightbulb"></i> Learn More ####
+  If you e-file your documents when the court is closed, the judge may not look at them until the court opens. See the [Court Directory](https://ak-courts.info/dir) to find your court’s hours.
 ---
 id: you-will-not-be-able-to-efile
 question: |
