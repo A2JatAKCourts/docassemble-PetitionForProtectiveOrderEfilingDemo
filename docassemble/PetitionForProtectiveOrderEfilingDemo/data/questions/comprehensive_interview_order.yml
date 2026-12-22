@@ -194,7 +194,7 @@ subquestion: |
   At the end, you can use Form-Builder to send your forms to the court or you can save a copy of the completed forms to file later.
 
   <dialog id="safety-dialog" aria-labelledby="safety-title">
-  <h2 id="safety-title" class="h5"If you are in danger, call 911</h2>
+  <h2 id="safety-title" class="h5">If you are in danger, call 911</h2>
 
   <p>To leave this site quickly, at any time, use the <strong>Safe exit</strong> button. It takes you to Google News. It does <strong>not</strong> clear the history of the pages you have looked at. If you use the back button after you leave, it will return to the Form-Builder.</p>
 
