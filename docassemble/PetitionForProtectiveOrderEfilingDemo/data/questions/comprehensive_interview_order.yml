@@ -1,4 +1,5 @@
 comment: |
+  2026-12-22 GH #231 typo in possess_ancsa Corpt should be Corp, other_costs_or_expenses bug #229
   2026-12-21 GH #223 respondent alias not required, respondent_residence_same_as_mailing js show if bug fixed
   2026-12-20 #222 #220 #179 Other places to stay away from: first other place stays on the first screen. If Other is not checked, clear the list before gather so it does not ask for other_places_to_stay_away_from[0].name.
   2026-12-20 GH #93 #193, #194 Temporary possession of pets: names and types of animal stay on screen and are required only if order_possess_pet
@@ -141,8 +142,7 @@ code: |
       if term in ('1 year', 'both'):
         long_term_protections
         order_costs_and_fees
-        if other_costs_or_expenses:
-          other_expenses.gather()
+        other_expenses.gather()
         order_other_long_term_protections
         # Long-term phone/Zoom hearing is asked later on id: Court Hearings (with short-term unavailable times).
       open_domestic_violence_criminal_cases.gather()
@@ -1244,7 +1244,7 @@ fields:
     required: False
   - belonging to: immigration_docs_names
     show if: possess_immigration_docs
-  - ANCSA Corpt. ID: possess_ancsa
+  - ANCSA Corp. ID: possess_ancsa
     datatype: yesno
     required: False
   - Tribal enrollment card: possess_tribal_card
@@ -1634,7 +1634,7 @@ fields:
     show if: order_costs_and_fees
   - All attorney fees: all_attorney_fees
     datatype: yesnowide
-  - "Other. For example: medical expenses, counseling, shelter, and repair or replacement of damaged property.": other_costs_or_expenses
+  - "Other. For example: medical expenses, counseling, shelter, and repair or replacement of damaged property.": other_expenses.there_are_any
     datatype: yesno
     label above field: True
 ---
