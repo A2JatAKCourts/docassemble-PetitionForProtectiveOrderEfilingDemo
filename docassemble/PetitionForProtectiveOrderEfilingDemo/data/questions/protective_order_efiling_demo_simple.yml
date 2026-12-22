@@ -727,14 +727,14 @@ fields:
       - Petition for Sexual Assault Protective Order: CIV-750
       - Petition for Stalking Protective Order: CIV-752
 ---
-# # This block is only used when comprehensive_interview_order.yml is NOT included. It stands in for no_domestic_violence_relationship and need_interpreter answers that only the comprehensive interview asks for.
+# # This block is only used when comprehensive_interview_order.yml is NOT included. It stands in for no_domestic_violence_relationship and need_interpreter answers that only the comprehensive interview asks for. except we don't yet have document types for interpreter request, exhibits and eoa 2026-12-22
 id: not using comprehensive order 
 if: not use_comprehensive_order
 code: |
   # Used by the respondent contact screen.
   no_domestic_violence_relationship = protective_order_petition_type in ('CIV-750', 'CIV-752')
   # answers, so TF-985 is included.
-  need_interpreter = True
+  need_interpreter = False
   interpreter_language = 'pig latin'
 ---
 ########################################################################
