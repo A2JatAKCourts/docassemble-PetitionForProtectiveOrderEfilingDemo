@@ -70,6 +70,15 @@ code: |
   tf_835_self_certification_no_notary_available.filing_type_filters = ["Self-Certification (No Notary Available) - TF-835"]
 ---
 code: |
+  exhibit_attachment.filing_type_filters = ["Motion Related Attachment (Confidential)", "Other Filing"]
+---
+code: |
+  tf_985_notice_of_need_for_interpreter.filing_type_filters = ["Other Filing"]
+---
+code: |
+  lawyers_eoa.filing_type_filters = ["Entry of Appearance"]
+---
+code: |
   is_initial_filing = True
 ---
 code: |
@@ -106,6 +115,7 @@ code: |
   adult_for_respondent.party_type_filters = [CodeType('ADBM'), "Adult on Behalf of a Minor"]
   adult_for_respondent.party_type_default = None
 ---
+---
 code: |
   # advocate_is_contact_person is defined in protective_order_petition_merged.yml.
   # It covers 'children', 'adult' and a lawyer filing for a child or an adult ward.
@@ -138,20 +148,7 @@ code: |
   efile_case_category
   efile_case_type
   allow_anon_user
-  if domestic_violence_protective_order_petition.enabled:
-    domestic_violence_protective_order_petition.completed
-  if domestic_violence_protective_order_petition_multi.enabled:
-    domestic_violence_protective_order_petition_multi.completed
-  if sexual_assault_protective_order_petition.enabled:
-    sexual_assault_protective_order_petition.completed
-  if stalking_protective_order_petition.enabled:
-    stalking_protective_order_petition.completed
-  if dv_127_confidential_law_enforcement_information_sheet.enabled:
-    dv_127_confidential_law_enforcement_information_sheet.completed
-  if dv_128_confidential_contact_information_sheet.enabled:
-    dv_128_confidential_contact_information_sheet.completed
-  if tf_835_self_certification_no_notary_available.enabled:
-    tf_835_self_certification_no_notary_available.completed
+  al_court_bundle.completed
 
   # Everyone who e-files confirms the email address the court will use. This is the last screen before e-filing
   # ("efile user email address" / "efile advocate email address" in protective_order_petition_merged.yml). It is
@@ -269,3 +266,12 @@ subquestion: |
 
 continue button field: show_efile_resp
 continue button label: Back to download screen
+
+---
+generic object: ALDocumentBundle
+code: |
+  if al_court_bundle.enabled:
+    for subdoc in al_court_bundle.enabled_documents():
+        subdoc.completed
+    al_court_bundle.as_pdf('preview', refresh=False)
+  al_court_bundle.completed = True

@@ -214,7 +214,7 @@ code: |
 code: |
   # TESTING SWITCH. True = e-filing is on: the user is asked "Do you want to e-file?" and a Yes really sends the
   # documents to the court. False = run the interview only: no e-filing screens and nothing is sent.
-  test_with_efiling = False
+  test_with_efiling = get_config('protective order efile') or False
 ---
 code: |
   # asks:
@@ -1898,7 +1898,6 @@ validation code: |
 generic object: ALExhibitList
 id: another exhibit
 question: |
-  question: |
   You have ${ x.number_gathered() } ${ "document" if x.number_gathered() == 1 else "documents" } so far. Do you have another document you want to upload? 
 subquestion: |
   % if hasattr(x, 'maximum_size'):
