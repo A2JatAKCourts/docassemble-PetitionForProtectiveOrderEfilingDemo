@@ -214,7 +214,7 @@ code: |
 code: |
   # TESTING SWITCH. True = e-filing is on: the user is asked "Do you want to e-file?" and a Yes really sends the
   # documents to the court. False = run the interview only: no e-filing screens and nothing is sent.
-  test_with_efiling = get_config('protective_order_efile') or False
+  test_with_efiling = get_config('protective order efile') or False
 ---
 code: |
   # asks:
