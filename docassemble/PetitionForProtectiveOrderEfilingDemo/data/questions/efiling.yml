@@ -51,16 +51,7 @@ code: |
   x.has_courtesy_copies = False
 ---
 code: |
-  domestic_violence_protective_order_petition.filing_type_filters = ["Complaint/Petition/Application"]
----
-code: |
-  domestic_violence_protective_order_petition_multi.filing_type_filters = ["Complaint/Petition/Application"]
----
-code: |
-  sexual_assault_protective_order_petition.filing_type_filters = ["Complaint/Petition/Application"]
----
-code: |
-  stalking_protective_order_petition.filing_type_filters = ["Complaint/Petition/Application"]
+  domestic_violence_protective_order_bundle.filing_type_filters = ["Complaint/Petition/Application"]
 ---
 code: |
   dv_127_confidential_law_enforcement_information_sheet.filing_type_filters = ["Law Enforcement Information Sheet (DV-127) - CONFIDENTIAL"]
@@ -70,9 +61,6 @@ code: |
 ---
 code: |
   tf_835_self_certification_no_notary_available.filing_type_filters = ["Self-Certification (No Notary Available) - TF-835"]
----
-code: |
-  exhibit_attachment.filing_type_filters = ["Motion Related Attachment (Confidential)", "Other Filing"]
 ---
 code: |
   tf_985_notice_of_need_for_interpreter.filing_type_filters = ["Other Filing"]
