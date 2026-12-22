@@ -1,4 +1,5 @@
 comment: |
+  2026-12-22 Bryce's efiling use server config 
   2026-12-21 filer's alias not required
   2026-12-20 GH , #116 download screen wording, #180 dv criminal cases
   2026-12-19 confidential contact yes/no labels stay beside the field; label above field commented out
@@ -214,7 +215,7 @@ code: |
 code: |
   # TESTING SWITCH. True = e-filing is on: the user is asked "Do you want to e-file?" and a Yes really sends the
   # documents to the court. False = run the interview only: no e-filing screens and nothing is sent.
-  test_with_efiling = True
+  test_with_efiling = get_config('protective order efile') or False
 ---
 code: |
   # asks:
@@ -727,7 +728,7 @@ fields:
       - Petition for Sexual Assault Protective Order: CIV-750
       - Petition for Stalking Protective Order: CIV-752
 ---
-# # This block is only used when comprehensive_interview_order.yml is NOT included. It stands in for no_domestic_violence_relationship and need_interpreter answers that only the comprehensive interview asks for.
+# # This block is only used when comprehensive_interview_order.yml is NOT included. It stands in for no_domestic_violence_relationship and need_interpreter answers that only the comprehensive interview asks for. except we don't yet have document types for interpreter request, exhibits and eoa 2026-12-22
 id: not using comprehensive order 
 if: not use_comprehensive_order
 code: |
@@ -1898,7 +1899,6 @@ validation code: |
 generic object: ALExhibitList
 id: another exhibit
 question: |
-  question: |
   You have ${ x.number_gathered() } ${ "document" if x.number_gathered() == 1 else "documents" } so far. Do you have another document you want to upload? 
 subquestion: |
   % if hasattr(x, 'maximum_size'):
