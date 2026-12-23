@@ -1,4 +1,5 @@
 comment: |
+  2026-12-23 #230 
   2026-12-23 #81 define Serve
   2026-12-22 GH #231 typo in possess_ancsa Corpt should be Corp, other_costs_or_expenses bug #229
   2026-12-21 GH #223 respondent alias not required, respondent_residence_same_as_mailing js show if bug fixed
@@ -1711,10 +1712,10 @@ id: Open domestic violence criminal cases
 question: |
   Open domestic violence criminal cases
 subquestion: |
-  Do you know of any **open** domestic violence criminal cases in Alaska or elsewhere that involve ${ petitioners_as_object } or ${ respondent_name }?
+  Are there any **open** domestic violence criminal cases in Alaska or elsewhere that involve ${ petitioners_as_object } or ${ respondent_name }?
 fields:
   - Open domestic violence criminal cases: open_domestic_violence_criminal_cases.there_are_any
-    datatype: yesnoradio
+    datatype: yesnomaybe
 ---
 id: Open domestic violence criminal details
 question: |
@@ -1769,10 +1770,10 @@ question: |
   Open civil cases
   % endif
 subquestion: |
-  Do you know of any **open** ${ "cases," if no_domestic_violence_relationship else "civil court cases, like divorce or custody," } in Alaska or elsewhere, that involve ${ petitioners_as_object } or ${ respondent_name }?
+  Are there any **open** ${ "cases," if no_domestic_violence_relationship else "civil court cases, like divorce or custody," } in Alaska or elsewhere, that involve ${ petitioners_as_object } or ${ respondent_name }?
 fields:
   - Open cases: open_cases.there_are_any
-    datatype: yesnoradio
+    datatype: yesnomaybe
 ---
 id: Open case details
 question: |
