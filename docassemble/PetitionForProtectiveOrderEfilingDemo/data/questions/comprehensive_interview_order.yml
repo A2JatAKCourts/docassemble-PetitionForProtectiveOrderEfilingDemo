@@ -1,5 +1,5 @@
 comment: |
-  2026-12-2 3#248 take out statute reference, #267 #264 fixed double the children's school when filing for children only
+  2026-12-23 #279 #248 take out statute reference, #267 #264 fixed double the children's school when filing for children only
   2026-12-23 #230, #188 
   2026-12-23 #81 define Serve
   2026-12-22 GH #231 typo in possess_ancsa Corpt should be Corp, other_costs_or_expenses bug #229
@@ -305,9 +305,9 @@ fields:
     datatype: yesnowide
   - "Child together": b_child
     datatype: yesnowide
-  - "Living together now or in the past (but not also dating or sexual relationshp)": c_child
+  - "Living together now or in the past (but not also dating or sexual relationship)": c_child
     datatype: yesnowide
-  - "Dating or sexual relationship now or in the past(but not also living together)": d_dating
+  - "Dating or sexual relationship now or in the past (but not also living together)": d_dating
     datatype: yesnowide
   - "Living together *and* dating or sexual relationship now or in the past": e_cohabit_and_date
     datatype: yesnowide
@@ -324,7 +324,7 @@ fields:
   - parent: family_relationship_parent
     datatype: yesno
     # show if: g_family_relationship
-  - step-parent: family_relationship_step_parent
+  - stepparent: family_relationship_step_parent
     datatype: yesno
     # show if: g_family_relationship
   - grandchild: family_relationship_grandchild
