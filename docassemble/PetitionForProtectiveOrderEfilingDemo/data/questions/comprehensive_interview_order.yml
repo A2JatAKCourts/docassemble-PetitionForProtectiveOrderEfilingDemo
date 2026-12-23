@@ -1,5 +1,5 @@
 comment: |
-  2026-12-23 #230 
+  2026-12-23 #230, #188 
   2026-12-23 #81 define Serve
   2026-12-22 GH #231 typo in possess_ancsa Corpt should be Corp, other_costs_or_expenses bug #229
   2026-12-21 GH #223 respondent alias not required, respondent_residence_same_as_mailing js show if bug fixed
@@ -1126,7 +1126,7 @@ fields:
     required: False
   - note: |
       If you do not ask for help now, and ${ petitioners_as_object } ${ 'needs' if petitioner_group == 'one person' else 'need' } it later, you will have to file new paperwork to ask the judge and may have to come back to court.
-    show if: temporary_possession_of_petitioners_residence
+    # show if: temporary_possession_of_petitioners_residence
 ---
 id: Temporary possession of a vehicle
 question: |
@@ -1155,7 +1155,7 @@ fields:
   #  show if: order_vehicle_possession
   - note: |
       If you do not ask for help now, and ${ petitioners_as_object } ${ 'needs' if petitioner_group == 'one person' else 'need' } it later, you will have to file new paperwork to ask the judge and may have to come back to court.
-    show if: order_vehicle_possession
+    # show if: order_vehicle_possession
 ---
 id: Temporary possession of personal items
 question: |
