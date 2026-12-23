@@ -1,5 +1,5 @@
 comment: |
-  2026-12-22 #251 lawyer reminders Bryce's efiling use server conf, #245 typo
+  2026-12-22 #246 successful submission email, in progress #251 lawyer reminders, Bryce's efiling use server conf, #245 typo
   2026-12-21 filer's alias not required
   2026-12-20 GH , #116 download screen wording, #180 dv criminal cases
   2026-12-19 confidential contact yes/no labels stay beside the field; label above field commented out
@@ -2005,12 +2005,19 @@ buttons:
 ---
 template: email_confirmation
 subject: |
-  The Alaska Court has received your submission
+  Your documents were submitted.
 content: |
-  Hello ${ advocate.name if advocate_is_contact_person else users[0].name },
+  ${ advocate.name if advocate_is_contact_person else users[0].name },
 
-  The Alaska Court has received your submission. Your forms were given a Bundle ID, {{ envelope_id }}. The court might ask
-  for this number if you ask them about it.
+  Form-Builder sent your documents to the court.
+  
+  Your Bundle ID is {{ envelope_id }}. 
+
+  Once the court accepts your filing, you will get another email that tells you your official case number. If you need to talk to court staff about your case, it is important to know your case number.
+
+  If you sent your documents when the court is closed, the court may not look at them until the court is open. Find your court's hours: [Court Directory](https://ak-courts.info/dir).
+
+  Do not reply to this email.
 ---
 template: acceptance_email
 subject: |
@@ -2081,8 +2088,7 @@ objects:
   - domestic_violence_protective_order_bundle: ALDocumentBundle.using(elements=[domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, exhibit_attachment], title="Domestic Violence Protective Order Petition", filename="domestic_violence_protective_order_petition", has_addendum=False)
 ---
 # Bundles group the ALDocuments into separate downloads, such as for court and for the user
-objects:
-  #  - al_user_bundle: ALDocumentBundle.using(elements=[domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, dv_127_confidential_law_enforcement_information_sheet,dv_128_confidential_contact_information_sheet, tf_835_self_certification_no_notary_available], title="Your Petition for a Protective Order", filename="protective_order_petition_bundle", enabled=True)
+objects:  #  - al_user_bundle: ALDocumentBundle.using(elements=[domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, dv_127_confidential_law_enforcement_information_sheet,dv_128_confidential_contact_information_sheet, tf_835_self_certification_no_notary_available], title="Your Petition for a Protective Order", filename="protective_order_petition_bundle", enabled=True)
   - al_user_bundle: ALDocumentBundle.using(elements=[protective_order_petition_post_interview_instructions, domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, exhibit_attachment, dv_127_confidential_law_enforcement_information_sheet, dv_128_confidential_contact_information_sheet, tf_835_self_certification_no_notary_available, tf_985_notice_of_need_for_interpreter, lawyers_eoa], title="Your Petition for a Protective Order", filename="protective_order_petition_bundle", enabled=True)
   - al_court_bundle: ALDocumentBundle.using(elements=[domestic_violence_protective_order_bundle, dv_127_confidential_law_enforcement_information_sheet, dv_128_confidential_contact_information_sheet, tf_835_self_certification_no_notary_available, tf_985_notice_of_need_for_interpreter, lawyers_eoa], title="Petition for a Protective Order", filename="protective_order_petition_bundle", enabled=True)
 ---
