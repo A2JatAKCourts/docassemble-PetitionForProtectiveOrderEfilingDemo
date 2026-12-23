@@ -1,5 +1,5 @@
 comment: |
-  2026-12-23 #264 fixed double the children's school when filing for children only
+  2026-12-23 #267 #264 fixed double the children's school when filing for children only
   2026-12-23 #230, #188 
   2026-12-23 #81 define Serve
   2026-12-22 GH #231 typo in possess_ancsa Corpt should be Corp, other_costs_or_expenses bug #229
@@ -960,6 +960,9 @@ comment: |
   even when Other is not checked. gather() then completes existing items and asks
   for [0].name. Clear the list unless Other was checked.
 code: |
+  if who_needs_the_order == 'children' or (who_needs_the_order == 'lawyer' and lawyer_filing_for == 'child'):
+    stay_away_childrens_school = False
+  
   if other_places_to_stay_away_from.there_are_any:
     if not defined('other_places_to_stay_away_from[0].address'):
       other_places_to_stay_away_from[0].address = ''
@@ -1323,7 +1326,7 @@ fields:
     label above field: True
     required: False
     help: |
-      Law enforcement must notify ${ petitioners_as_object } of the time and date law enforcement will take ${ respondent_name } to the residence.  ${ petitioners_as_object } may be there.  Any item ${ petitioners_as_object } ${ "objects" if petitioner_group == "one person" else "object" } to ${ respondent_name } removing, law enforcement will restrain ${ respondent_name } from removing.
+      Law enforcement must notify ${ petitioners_as_object } of the time and date law enforcement will take ${ respondent_name } to the residence.  ${ capitalize(petitioners_as_object) } may be there.  Any item ${ petitioners_as_object } ${ "objects" if petitioner_group == "one person" else "object" } to ${ respondent_name } removing, law enforcement will restrain ${ respondent_name } from removing.
   - What address?: police_accompany_respondent_to_collect_things_address
     default: ${ users[0].stay_away_home_address.on_one_line() if (defined('users[0].stay_away_home_address.address') and len(str(users[0].stay_away_home_address.address).strip())) else (respondent_stay_away_from_home_description if (defined('respondent_stay_away_from_home_description') and len(str(respondent_stay_away_from_home_description).strip())) else '') }
     required: False
