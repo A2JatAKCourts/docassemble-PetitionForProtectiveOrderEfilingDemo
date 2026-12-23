@@ -1,4 +1,5 @@
 comment: |
+  2026-12-23 #262 typo in lawyer note
   2026-12-22 #246 successful submission email, in progress #251 lawyer reminders, Bryce's efiling use server conf, #245 typo
   2026-12-21 filer's alias not required
   2026-12-20 GH , #116 download screen wording, #180 dv criminal cases
@@ -368,7 +369,7 @@ fields:
     - "A client. I am their lawyer": lawyer
 
   - note: |
-      Only choose this optionif you are going to enter an appearance in this case.  To file with the Form-Builder, you will need to upload an Entry of Appearance at the end of this interview.
+      Only choose this option if you are going to enter an appearance in this case.  To file with the Form-Builder, you will need to upload an Entry of Appearance at the end of this interview.
     show if:
       variable: who_needs_the_order
       is: lawyer
