@@ -1,5 +1,5 @@
 comment: |
-  2026-12-23 #267 #264 fixed double the children's school when filing for children only
+  2026-12-2 3#248 take out statute reference, #267 #264 fixed double the children's school when filing for children only
   2026-12-23 #230, #188 
   2026-12-23 #81 define Serve
   2026-12-22 GH #231 typo in possess_ancsa Corpt should be Corp, other_costs_or_expenses bug #229
@@ -1979,6 +1979,8 @@ fields:
     default: False
 ---
 id: Other cases there are any
+comment: |
+  issue #248 take out statute reference   [AS 18.65.865(d)](https://www.akleg.gov/basis/statutes.asp#18.65.865).
 question: |
   Other cases
 subquestion: |
@@ -1991,7 +1993,7 @@ fields:
   - "Do you think the judge should know about any other cases?": other_cases.there_are_any
     datatype: yesnoradio
   - note: |
-      Both you and ${ respondent_name } must tell the court of any court cases involving either of you that arise while a petition for protective order is pending.  [AS 18.65.865(d)](https://www.akleg.gov/basis/statutes.asp#18.65.865).
+      Both you and ${ respondent_name } must tell the court of any court cases involving either of you that arise while a petition for protective order is pending.
 ---
 id: Other case details
 question: |
