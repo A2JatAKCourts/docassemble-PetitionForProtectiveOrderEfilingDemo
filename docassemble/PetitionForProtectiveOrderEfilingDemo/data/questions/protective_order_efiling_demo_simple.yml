@@ -1,4 +1,5 @@
 comment: |
+  2026-12-23 #277 capitalize respondent name in birthdate question
   2026-12-23 #262 typo in lawyer note
   2026-12-22 #246 successful submission email, in progress #251 lawyer reminders, Bryce's efiling use server conf, #245 typo
   2026-12-21 filer's alias not required
@@ -645,7 +646,7 @@ validation code: |
 ---
 id: respondent birthdate
 question: |
-  ${ respondent_name }'s birthdate
+  ${ capitalize(respondent_name) }'s birthdate
 fields:
   - Do you know ${ respondent_name }'s birthdate?: knows_respondents_birthdate
     datatype: yesnoradio
