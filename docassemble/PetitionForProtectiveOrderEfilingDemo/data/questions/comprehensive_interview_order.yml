@@ -1,4 +1,5 @@
 comment: |
+  2026-12-23 #264 fixed double the children's school when filing for children only
   2026-12-23 #230, #188 
   2026-12-23 #81 define Serve
   2026-12-22 GH #231 typo in possess_ancsa Corpt should be Corp, other_costs_or_expenses bug #229
@@ -900,7 +901,14 @@ fields:
   - "the children's school": stay_away_childrens_school
     datatype: yesno
     required: False
-    show if: order_stay_away_places
+    # Hide when every petitioner is a child (parent/guardian filing for children, or a lawyer
+    # filing for 'child'). Their school is already covered by stay_away_school.
+    # js show if keeps the same-screen Yes/No on order_stay_away_places.
+    show if:
+      code: |
+        not (who_needs_the_order == 'children' or (who_needs_the_order == 'lawyer' and lawyer_filing_for == 'child'))
+    js show if: |
+      val('order_stay_away_places') == true
   - Street address or description of where the children's school is: stay_away_childrens_school_address
     required: False
     js show if: |
