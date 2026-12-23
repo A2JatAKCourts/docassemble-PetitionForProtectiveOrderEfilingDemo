@@ -2358,10 +2358,10 @@ fields:
     input type: area
     required: False
     label above field: True
-  - Is a divorce or other legal action pending that involves ${ respondent_name }, like, child custody, eviction, bankruptcy, repossession of property?: other_parties[0].legal_action_pending
-    datatype: yesnomaybe
-    required: False
-    label above field: True
+#  - Is a divorce or other legal action pending that involves ${ respondent_name }, like, child custody, eviction, bankruptcy, repossession of property?: other_parties[0].legal_action_pending
+#    datatype: yesnomaybe
+#    required: False
+#    label above field: True
 continue button field: officer_safety_info
 ---
 id: hearing details

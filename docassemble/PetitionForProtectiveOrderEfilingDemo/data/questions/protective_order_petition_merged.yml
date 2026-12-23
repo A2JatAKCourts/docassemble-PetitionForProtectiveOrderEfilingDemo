@@ -2320,10 +2320,10 @@ attachment:
   - "respondents_mental_health_substance_history1": ${ other_parties[0].mental_health_substance_history }
   - "respondents_mental_health_substance_history2": ${""}
   - "respondents_legal_action_pending_description": |
-      % if not no_domestic_violence_relationship 
+      % if not no_domestic_violence_relationship:
       % if open_domestic_violence_criminal_cases.there_are_any or open_cases.there_are_any:
       Yes.
-      % if not (open_domestic_violence_criminal_cases.there_are_any and open_cases.there_are_any):
+      % elif not (open_domestic_violence_criminal_cases.there_are_any and open_cases.there_are_any):
       No.
       % else:
       I do not know.
@@ -2331,10 +2331,11 @@ attachment:
       % else:
       % if open_cases.there_are_any:
       Yes.
-      % if not open_cases.there_are_any:
+      % elif not open_cases.there_are_any:
       No.
       % else:
       I do not know.
+      % endif
       % endif
 ---
 attachment:
