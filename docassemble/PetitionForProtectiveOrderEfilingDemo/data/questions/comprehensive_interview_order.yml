@@ -2542,4 +2542,4 @@ fields:
     label above field: True
 terms:
   served: |
-    Serve - When the court or law enforcement officially delivers court papers to ${ respondent_name }. It is important that ${ respondent_name } is served so if there is an order ${ respondent_name } can follow it and if there are any hearings, they can go and tell their side of the story. Your case may be delayed if ${ respondent_name } is not served.
+    When the court or law enforcement officially delivers court papers to ${ respondent_name }. It is important that ${ respondent_name } is served so if there is an order ${ respondent_name } can follow it and if there are any hearings, they can go and tell their side of the story. Your case may be delayed if ${ respondent_name } is not served.
