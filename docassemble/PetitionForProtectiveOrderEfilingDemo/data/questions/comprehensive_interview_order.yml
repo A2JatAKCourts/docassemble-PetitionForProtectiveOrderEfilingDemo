@@ -1,4 +1,5 @@
 comment: |
+  2026-12-24 Change pronoun variables in temporary possession of petitioners residence fields #283
   2026-12-23 #290 resolved by putting terms into question itself. #268 capitalize W in "When temp schedule definition, #154 - yellow red and blue, start over with warning, exit and Next buttons #284 formatting #279 #248 take out statute reference, #267 #264 fixed double the children's school when filing for children only
   2026-12-23 #230, #188 
   2026-12-23 #81 define Serve
@@ -1126,18 +1127,18 @@ id: Temporary possession of petitioners residence
 question: |
   Temporary possession of your residence
 subquestion: |
-  The judge can order that ${ petitioners_as_subject } ${ 'has' if petitioner_group == 'one person' else 'have' } temporary possession of certain items even if ${ petitioners_as_subject } ${ 'does not own' if petitioner_group == 'one person' else 'do not own' } them.  For example, where ${ petitioners_as_subject } live, the vehicle ${ petitioners_as_subject } ${ 'drives' if petitioner_group == 'one person' else 'drive' }, and pets.
+  The judge can order that ${ petitioners_as_object } ${ 'has' if petitioner_group == 'one person' else 'have' } temporary possession of certain items even if ${ petitioners_as_subject } ${ 'does not own' if petitioner_group == 'one person' else 'do not own' } them.  For example, where ${ petitioners_as_object } live, the vehicle ${ petitioners_as_object } ${ 'drives' if petitioner_group == 'one person' else 'drive' }, and pets.
 fields:
   - note: |
       Check the things you want the judge to order.
-  - "${ petitioners_as_object } can continue to live at:": temporary_possession_of_petitioners_residence
+  - "${ capitalize(petitioners_as_subject) } can continue to live at:": temporary_possession_of_petitioners_residence
     datatype: yesnowide
     label above field: True
     required: False
   - Address or description of place: residence_for_temporary_possession
     required: False
     default:  ${ users[0].stay_away_home_address.on_one_line() if (defined('users[0].stay_away_home_address.address') and len(str(users[0].stay_away_home_address.address).strip())) else (respondent_stay_away_from_home_description if (defined('respondent_stay_away_from_home_description') and len(str(respondent_stay_away_from_home_description).strip())) else '') }
-  - ${ petitioners_as_subject } ${"gets" if petitioner_group == "one person" else "get"} temporary possession of everything in this residence.: temporary_possession_of_everything_in_residence
+  - ${ capitalize(petitioners_as_subject) } ${"gets" if petitioner_group == "one person" else "get"} temporary possession of everything in this residence.: temporary_possession_of_everything_in_residence
     datatype: yesnowide
     label above field: True
     required: False
