@@ -558,10 +558,16 @@ subquestion: |
   
   **Exit and delete my answers** takes you to the court's web page [Domestic Violence, Stalking or Sexual Assault](https://ak-courts.info/dv).
 
+action buttons:
+  - label: Start over
+    color: warning
+    placement: before
+    action: |
+      ${ html.escape("javascript:(function(){if(window.confirm(" + json.dumps(str(al_start_over_confirmation_question) + "\n\n" + str(al_start_over_confirmation_subquestion)) + ")){window.location.assign(" + json.dumps(url_of('restart')) + ");}})();void(0)", quote=True) }
 buttons:
   - Exit and delete my answers: exit
     url: https://ak-courts.info/dv
-  - Start over: restart
+ # - Start over: restart
 ---
 id: Petitioner's relationship to sexual assault or stalking respondent
 question: |
