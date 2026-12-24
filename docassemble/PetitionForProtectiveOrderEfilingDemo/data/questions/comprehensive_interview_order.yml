@@ -1,5 +1,5 @@
 comment: |
-  2026-12-23 #154 - yellow red and blue, start over with warning, exit and Next buttons #284 formatting #279 #248 take out statute reference, #267 #264 fixed double the children's school when filing for children only
+  2026-12-23 #290 resolved by putting terms into question itself. #268 capitalize W in "When temp schedule definition, #154 - yellow red and blue, start over with warning, exit and Next buttons #284 formatting #279 #248 take out statute reference, #267 #264 fixed double the children's school when filing for children only
   2026-12-23 #230, #188 
   2026-12-23 #81 define Serve
   2026-12-22 GH #231 typo in possess_ancsa Corpt should be Corp, other_costs_or_expenses bug #229
@@ -49,7 +49,7 @@ objects:
 ---
 terms:
   served: |
-    Serve - when the court or law enforcement officially delivers court papers to ${ respondent_name }. It is important that ${ respondent_name } is served so if there is an order ${ respondent_name } can follow it and if there are any hearings, they can go and tell their side of the story. Your case may be delayed if ${ respondent_name } is not served.
+    Serve - When the court or law enforcement officially delivers court papers to ${respondent_name}. It is important that ${ respondent_name } is served so if there is an order ${ respondent_name } can follow it and if there are any hearings, they can go and tell their side of the story. Your case may be delayed if ${ respondent_name } is not served.
   temporary schedule: |
     where the children will live and the schedule for when they will see each parent
   petition: |
@@ -2512,6 +2512,7 @@ validation code: |
 continue button field: petitioner_police_contact_info
 
 ---
+comment: #290 resolved by putting terms into question itself
 id: Notice to respondent before filing
 question: |
   Notice to ${ respondent_name }
@@ -2528,3 +2529,6 @@ fields:
   - Do you want to be notified when ${ respondent_name } is {served}?: users[0].notify_when_served
     datatype: yesnoradio
     label above field: True
+terms:
+  served: |
+    Serve - When the court or law enforcement officially delivers court papers to ${ respondent_name }. It is important that ${ respondent_name } is served so if there is an order ${ respondent_name } can follow it and if there are any hearings, they can go and tell their side of the story. Your case may be delayed if ${ respondent_name } is not served.
