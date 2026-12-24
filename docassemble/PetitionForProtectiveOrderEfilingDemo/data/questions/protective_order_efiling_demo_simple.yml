@@ -1,5 +1,5 @@
 comment: |
-  2026-12-24 #250 "freezing" because nowhere to go after lawyer upload or lawyer doesn't want to upload now - fixed but waiting for language for place holder question lawyer upload later
+  2026-12-24 #250 "freezing" because nowhere to do after lawyer upload or lawyer doesn't want to upload now - fixed but waiting for language for place holder question lawyer upload later
   #291 #252 uploading exhibits, only documents not pages of documents 
   2026-12-23 #298 & #215 Start over bug  #289 phone numbers missing validation - thank you claude #277 capitalize respondent name in birthdate question
   2026-12-23 #262 typo in lawyer note
@@ -164,14 +164,14 @@ code: |
   # are editable in Weaver's AssemblyLine settings panel.
   user_role = "plaintiff"
   user_ask_role = "plaintiff"
-  al_next_steps_enabled = False
-  al_next_steps_intro_prompt = 'File your Protective Order petition today'
+  al_next_steps_enabled = True
+  al_next_steps_intro_prompt = 'Protective Order petition'
   al_next_steps_title = 'Protective Order petition'
   al_next_steps_document_title = 'petition'
   al_next_steps_document_purpose = 'application'
   al_next_steps_help_organization = 'Alaska Legal Services Corporation'
   al_next_steps_help_url = 'https://www.alsc-law.org'
-  al_next_steps_generate_qr_code = False
+  al_next_steps_generate_qr_code = True
   al_next_steps_what_happens_next = 'After you submit your petition, the court will review your request. If granted, the protective order will help keep you and your children safe from ${ respondent_name }. You may need to attend a hearing for long-term orders.'
   al_next_steps_what_can_decision_maker_do = 'The judge can issue temporary protective orders or schedule a hearing for long-term orders. They can also deny the request if there is insufficient evidence.'
   al_next_steps_what_happens_if_i_win = 'If you win the protective order, you will receive legal protection against ${ respondent_name } for the duration specified. This may include restrictions on contact and requirements for ${ respondent_name } to stay away from you and your children.'
@@ -237,6 +237,7 @@ code: |
   else:
     demo_interview_order
   efiling_step_done
+  # next_steps_screen
   protective_order_petition_download
 ---
 id: demo interview order
@@ -2024,6 +2025,27 @@ subquestion: |
   You can upload your Entry of Appearance later.
 continue button field: lawyers_upload_eoa_later
 ---
+id: next steps
+question: |
+  Next steps
+subquestion: |
+  Your petition has been filed with the court.
+
+  Here is what you need to know right now: 
+
+  * You may be called for a hearing.  Make sure that you keep your phone charged and with you so that you do not miss the judge’s call. If you miss the call, your petition could be denied.
+  * You may be called for a hearing.  Make sure that you keep your phone charged and with you so that you do not miss the judge’s call. If you miss the call, your petition could be denied. 
+  * If you filed when the court is closed, usually nothing will happen until after the court opens.
+
+  Some courts hold hearings on ex parte (20-day) petitions, but others do not.
+  
+  * If there is no hearing, the judge will decide whether or not to grant the order based only on what you wrote in the petition. The court will tell you the judge’s decision. <span class = "color: red;">Abbey get details so we can be more specific.</span>
+  * If there is a hearing for the 20-day petition, the court will call you and the judge will tell you the decision at the hearing.
+
+  See the court’s [Domestic Violence, Stalking or Sexual Assault](https://ak-courts.info/DV) web page for more information.  
+
+continue button field: next_steps_screen
+---
 id: submitted_form
 comment: |
   The download screen after a successful e-filing (the court answered with response code 200).
@@ -2188,7 +2210,7 @@ objects:
 objects:
   #  - al_user_bundle: ALDocumentBundle.using(elements=[domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, dv_127_confidential_law_enforcement_information_sheet,dv_128_confidential_contact_information_sheet, tf_835_self_certification_no_notary_available], title="Your Petition for a Protective Order", filename="protective_order_petition_bundle", enabled=True)
   - al_user_bundle: ALDocumentBundle.using(elements=[protective_order_petition_post_interview_instructions, domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, exhibit_attachment, dv_127_confidential_law_enforcement_information_sheet, dv_128_confidential_contact_information_sheet, tf_835_self_certification_no_notary_available, tf_985_notice_of_need_for_interpreter, lawyers_eoa], title="Your Petition for a Protective Order", filename="protective_order_petition_bundle", enabled=True)
-  - al_court_bundle: ALDocumentBundle.using(elements=[domestic_violence_protective_order_bundle, dv_127_confidential_law_enforcement_information_sheet, dv_128_confidential_contact_information_sheet, tf_835_self_certification_no_notary_available, tf_985_notice_of_need_for_interpreter, lawyers_eoa], title="Petition for a Protective Order", filename="protective_order_petition_bundle", enabled=True)
+  - al_court_bundle: ALDocumentBundle.using(elements=[domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, exhibit_attachment, dv_127_confidential_law_enforcement_information_sheet, dv_128_confidential_contact_information_sheet, tf_835_self_certification_no_notary_available, tf_985_notice_of_need_for_interpreter, lawyers_eoa], title="Petition for a Protective Order", filename="protective_order_petition_bundle", enabled=True)
 ---
 code: |
   dv_127_confidential_law_enforcement_information_sheet.enabled = True
