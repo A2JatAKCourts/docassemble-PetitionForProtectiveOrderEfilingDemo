@@ -268,7 +268,7 @@ continue button field: show_efile_resp
 continue button label: Back to download screen
 
 ---
-generic object: ALDocumentBundle
+# generic object: ALDocumentBundle
 code: |
   if al_court_bundle.enabled:
     for subdoc in al_court_bundle.enabled_documents():

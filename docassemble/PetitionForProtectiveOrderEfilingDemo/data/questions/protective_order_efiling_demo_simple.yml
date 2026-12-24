@@ -2204,7 +2204,7 @@ objects:
   - lawyers_eoa: ALDocumentUpload.using(title="Entry of Appearance", filename="entry_of_appearance", has_addendum=False)
 ---
 objects:
-  - domestic_violence_protective_order_bundle: ALDocumentBundle.using(elements=[domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, exhibit_attachment], title="Domestic Violence Protective Order Petition", filename="domestic_violence_protective_order_petition", has_addendum=False)
+  - domestic_violence_protective_order_bundle: ALDocumentBundle.using(elements=[domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, exhibit_attachment], title="Domestic Violence Protective Order Petition", filename="domestic_violence_protective_order_petition", has_addendum=False, enabled=True)
 ---
 # Bundles group the ALDocuments into separate downloads, such as for court and for the user
 objects:
