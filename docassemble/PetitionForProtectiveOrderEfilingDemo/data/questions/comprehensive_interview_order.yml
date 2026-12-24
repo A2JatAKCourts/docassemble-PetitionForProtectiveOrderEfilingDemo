@@ -1,5 +1,5 @@
 comment: |
-  2026-12-24 Change pronoun variables in temporary possession of petitioners residence fields #283
+  2026-12-24 #271, Change pronoun variables in temporary possession of petitioners residence fields #283
   2026-12-23 #290 resolved by putting terms into question itself. #268 capitalize W in "When temp schedule definition, #154 - yellow red and blue, start over with warning, exit and Next buttons #284 formatting #279 #248 take out statute reference, #267 #264 fixed double the children's school when filing for children only
   2026-12-23 #230, #188 
   2026-12-23 #81 define Serve
@@ -239,7 +239,7 @@ question: |
 subquestion: |
   ####Changing your answers
 
-  1.	Use “Back” at the bottom of any screen to go back and change an answer.  If you go back more than one screen, the Form-Builder does not save your answers.
+  1.	Use the “Back” link at the bottom of any screen to go back and change an answer.  If you go back more than one screen, the Form-Builder does not save your answers.
 
   2.	When you finish answering all the questions, you can review them and make changes without losing other answers.
 
