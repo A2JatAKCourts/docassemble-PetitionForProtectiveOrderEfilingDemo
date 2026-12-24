@@ -1,5 +1,5 @@
 comment: |
-  2026-12-24  #266 Temporary possession of pets: script sets order_possess_pet Yes if possess_pet_name_and_type has text.#271, Change pronoun variables in temporary possession of petitioners residence fields #283.
+  2026-12-24 #265 checkbox I want instead of yesnoradio question #266 Temporary possession of pets: script sets order_possess_pet Yes if possess_pet_name_and_type has text.#271, Change pronoun variables in temporary possession of petitioners residence fields #283.
   2026-12-23 #290 resolved by putting terms into question itself. #268 capitalize W in "When temp schedule definition, #154 - yellow red and blue, start over with warning, exit and Next buttons #284 formatting #279 #248 take out statute reference, #267 #264 fixed double the children's school when filing for children only
   2026-12-23 #230, #188 
   2026-12-23 #81 define Serve
@@ -1171,8 +1171,8 @@ fields:
     default: ${ AL_DEFAULT_STATE }
     required: False
     show if: order_vehicle_possession
-  - "I ask the judge to order that law enforcement help ${ petitioners_as_first_person_object } take possession of this vehicle.": police_help_with_vehicle_possession
-    datatype: yesnoradio
+  - "I want the judge to order that law enforcement help ${ petitioners_as_first_person_object } take possession of this vehicle.": police_help_with_vehicle_possession
+    datatype: yesno
     label above field: True
     required: False
   #  show if: order_vehicle_possession
