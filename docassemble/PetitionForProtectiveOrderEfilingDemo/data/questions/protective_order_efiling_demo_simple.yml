@@ -1,5 +1,5 @@
 comment: |
-  2026-12-23 #277 capitalize respondent name in birthdate question
+  2026-12-23 #289 phone numbers missing validation - thank you claude #277 capitalize respondent name in birthdate question
   2026-12-23 #262 typo in lawyer note
   2026-12-22 #246 successful submission email, in progress #251 lawyer reminders, Bryce's efiling use server conf, #245 typo
   2026-12-21 filer's alias not required
@@ -1301,6 +1301,14 @@ sets:
   - "users[0].confidential_address.state"
   - "users[0].confidential_address.zip"
 validation code: |
+  # Check both phone numbers before they are copied anywhere.
+  if not phone_number_is_valid(court_main_phone):
+    validation_error(word("Please enter a phone number in the format (xxx) xxx-xxxx (US numbers only)"), field="court_main_phone")
+  court_main_phone = phone_number_formatted(court_main_phone)
+  if showifdef('court_other_phone', ''):
+    if not phone_number_is_valid(court_other_phone):
+      validation_error(word("Please enter a phone number in the format (xxx) xxx-xxxx (US numbers only)"), field="court_other_phone")
+    court_other_phone = phone_number_formatted(court_other_phone)
   # FIELD 1: main phone. Set both variables every time so going Back and changing the
   # yes/no answer clears the old value instead of leaving it in the wrong place.
   if court_main_phone_confidential:
@@ -1507,6 +1515,14 @@ sets:
   - "advocate.confidential_address.state"
   - "advocate.confidential_address.zip"
 validation code: |
+  # Check both phone numbers before they are copied anywhere.
+  if not phone_number_is_valid(court_main_phone):
+    validation_error(word("Please enter a phone number in the format (xxx) xxx-xxxx (US numbers only)"), field="court_main_phone")
+  court_main_phone = phone_number_formatted(court_main_phone)
+  if showifdef('court_other_phone', ''):
+    if not phone_number_is_valid(court_other_phone):
+      validation_error(word("Please enter a phone number in the format (xxx) xxx-xxxx (US numbers only)"), field="court_other_phone")
+    court_other_phone = phone_number_formatted(court_other_phone)
   # FIELD 1: main phone. Set both variables every time so going Back and changing the
   # yes/no answer clears the old value instead of leaving it in the wrong place.
   if court_main_phone_confidential:
@@ -2005,7 +2021,6 @@ progress: 100
 buttons:
   - Start over: restart
 ---
----
 template: email_confirmation
 subject: |
   Your documents were submitted.
@@ -2145,190 +2160,200 @@ attachment:
   # (and the same for advocate.* when advocate_is_contact_person). Do not mix undefined variables in one field:
   # with `skip undefined: True` one undefined variable blanks the whole field.
   fields:
-      - "petitioners_name": ${ users[0] }
-      - "petitioners_birthdate": ${ users[0].birthdate }
-      - "petitioners_is_child": ${ users[0].age_in_years() < 18 }
-      # Physical address: LE screen can edit it when there is a stay-away address; otherwise blank.
-      - "petitioners_address": ${ showifdef('users[0].police_physical_address', users[0].stay_away_home_address.on_one_line() if respondent_stay_away_from_petitioners_home else '') }
-      - "petitioners_stay_away_address_yes": ${ respondent_stay_away_from_petitioners_home }
-      - "petitioners1_stay_away_address_no": ${ not respondent_stay_away_from_petitioners_home }
-      - "notify_petitioner_when_defendant_is_served_yes": ${ users[0].notify_when_served }
-      - "notify_petitioner_when_defendant_is_served_no": ${ not users[0].notify_when_served }
-      # Prefers values from id: Law Enforcement Information (police_*), then falls back to court contact.
-      - "petitioners_mobile_number": ${ showifdef('police_main_phone', '') }
-      - "petitioners_other_number": ${ showifdef('police_other_phone', '') }
-      - "petitioners_email": ${ showifdef('police_email', '') }
-      - "petitioners_cell_messages_safe_yes": ${ users[0].cell_messages_safe }
-      - "petitioners_cell_messages_safe_no": ${ not users[0].cell_messages_safe }
-      - "petitioners_other_phone_messages_safe_yes": ${ users[0].other_phone_messages_safe }
-      - "petitioners_other_phone_messages_safe_no": ${ not users[0].other_phone_messages_safe }
-      - "petitioners_email_safe_yes": ${ users[0].email_safe }
-      - "petitioners_email_safe_no": ${ not users[0].email_safe }
-      - "petitioners_unavailable_times": ${ users[0].unavailable_times }
-      - "respondents_name": ${ other_parties[0] }
-      - "respondents_aliases": ${ other_parties[0].alias_text_list }
-      - "respondents_is_child": ${ other_parties[0].age_in_years() < 18 }
-      # "Residence Address" on the form.
-      - "respondents_address": ${ showifdef('respondent_residence', '') }
-      - "respondents_ssn_last_four": ${ other_parties[0].ssn_last_four }
-      # "Mailing or Other Address" on the form.
-      - "respondents_other_addresses": |
-          % if other_parties[0].age_in_years() < 18 and not other_parties[0].address_known and knows_adult_for_respondent and not adult_for_respondent_address_unknown:
-          ${ adult_for_respondent.address.on_one_line() } (parent or guardian)
-          % elif other_parties[0].address_known:
-          ${ other_parties[0].address.on_one_line() }
-          % endif
-      - "respondents_mobile_number": |
-          ${ other_parties[0].phone_number }
-          % if other_parties[0].age_in_years() < 18:
-          ${ adult_for_respondent.phone_number } (parent/guardian)
-          % endif
-      - "respondents_other_number": |
-          ${ other_parties[0].other_number }
-          % if other_parties[0].age_in_years() < 18:
-          ${ adult_for_respondent.other_number } (parent/guardian)
-          % endif
-      - "respondents_email": |
-          ${ other_parties[0].email }
-          % if other_parties[0].age_in_years() < 18:
-          ${ adult_for_respondent.email } (petitioner/guardian)
-          % endif
-      - "respondents_current_location_address": ${ respondent_current_location }
-      - "respondents_sex": ${ other_parties[0].gender }
-      - "respondents_race": ${ other_parties[0].race }
-      - "respondents_birthdate": |
-          % if knows_respondents_birthdate:
-          ${ other_parties[0].birthdate }
-          % else:
-          ${ other_parties[0].age } years
-          % endif
-      - "respondents_height": ${ other_parties[0].height }
-      - "respondents_weight": ${ other_parties[0].weight }
-      - "respondents_hair_color": ${ other_parties[0].hair_color }
-      - "respondents_eye_color": ${ other_parties[0].eye_color }
-      - "respondents_state_id_drivers_license": ${ other_parties[0].drivers_license }
-      - "respondents_id_state": ${ other_parties[0].drivers_license_state }
-      - "respondents_friends_contacts": ${ other_parties[0].other_places_might_be }
-      - "respondents_home_hazards": ${ other_parties[0].home_hazards }
-      - "respondents_other_physical_identifiers": ${ other_parties[0].other_physical_identifiers }
-      # Building type: checkboxes on id: Information about respondent's home (comprehensive only).
-      # Weaver DV-127 fields: log, frame, apartment, duplex, garage separate/attached, floors (text), colors, 4x4.
-      # Removed from this mapping (not on Weaver / not in the docx): single_family, 1/2/3 story checkboxes,
-      # main_color_checked / trim_color_checked, garage_none.
-      - "respondents_house_log": ${ defined('other_parties[0].building_type') and other_parties[0].building_type['log'] }
-      - "respondents_house_frame": ${ defined('other_parties[0].building_type') and other_parties[0].building_type['frame'] }
-      - "respondents_house_apartment": ${ defined('other_parties[0].building_type') and other_parties[0].building_type['apartment'] }
-      - "respondents_house_duplex": ${ defined('other_parties[0].building_type') and other_parties[0].building_type['duplex'] }
-      - "respondents_garage_separate": ${ defined('other_parties[0].building_type') and other_parties[0].building_type['separate_garage'] }
-      - "respondents_garage_attached": ${ defined('other_parties[0].building_type') and other_parties[0].building_type['attached_garage'] }
-      - "respondents_house_floors": ${ other_parties[0].house_floors }
-      - "respondents_house_main_color": ${ other_parties[0].house_main_color }
-      - "respondents_house_trim_color": ${ other_parties[0].house_trim_color }
-      # Current PDF uses _yes / _no; Weaver maps one field named respondents_access_need_4x4.
-      - "respondents_access_need_4x4": ${ other_parties[0].access_need_4x4 }
-      - "respondents_access_need_4x4_yes": ${ other_parties[0].access_need_4x4 }
-      - "respondents_access_need_4x4_no": ${ defined('other_parties[0].access_need_4x4') and not other_parties[0].access_need_4x4 }
-      - "respondents_employer_name": |
-          ${ other_parties[0].employer }
-          % if other_parties[0].age_in_years() < 18:
-          ${ adult_for_respondent.employer }
-          % endif
-      - "respondents_employer_address": |
-          % if other_parties[0].age_in_years() < 18:
-          ${ adult_for_respondent.employer_address }
-          % else:
-          ${ other_parties[0].employer_address }
-          % endif
-      - "respondents_work_phone": |
-          ${ other_parties[0].work_phone }
-          % if other_parties[0].age_in_years() < 18:
-          ${ adult_for_respondent.work_phone } (parent/guardian)
-          % endif
-      - "respondents_work_hours": ${ other_parties[0].work_hours }
-      - "respondents_work_supervisor": ${ other_parties[0].work_supervisor }
-      # Vehicle (screen: id: Respondent's vehicle information, comprehensive only). Checked against the docx, the Weaver
-      # DV-127 block and the field names inside both PDFs (the older one in pdfs\ and the 10-26 one).
-      # `skip undefined: True` blanks any field whose variable is not defined, so no showifdef is needed here.
-      # Only in the 10-26 PDF: respondents_vehicle_color, respondents_vehicle_other_details.
-      # Only in the older PDF: respondents_vehicle_other (kept for now), respondent_has_other_vehicles, respondents_vehicle_car.
-      # There is no single "car" choice in the docx (2-door car and 4-door car instead), so respondents_vehicle_car was removed.
-      # The van box is respondents_vehicle_van (the 'n' is being added to the PDF field; the PDFs have had respondents_vehicle_va).
-      - "respondents_vehicle_make": ${ other_parties[0].vehicle_make }
-      - "respondents_vehicle_model": ${ other_parties[0].vehicle_model }
-      - "respondents_vehicle_color": ${ other_parties[0].vehicle_color }
-      - "respondents_vehicle_year": ${ other_parties[0].vehicle_year }
-      - "respondents_vehicle_plate": ${ other_parties[0].vehicle_plate }
-      # The state box has a default state in the interview, so only print it when a plate number was given.
-      - "respondents_vehicle_plate_state": ${ other_parties[0].vehicle_plate_state if len(str(other_parties[0].vehicle_plate or '').strip()) else '' }
-      # Checkboxes (DADict): test the value ['key'], not 'key' in the dictionary (the key is there even when unchecked).
-      - "respondents_vehicle_2_door": ${ other_parties[0].vehicle_types['2_door'] }
-      - "respondents_vehicle_4_door": ${ other_parties[0].vehicle_types['4_door'] }
-      - "respondents_vehicle_suv": ${ other_parties[0].vehicle_types['suv'] }
-      - "respondents_vehicle_van": ${ other_parties[0].vehicle_types['van'] }
-      - "respondents_vehicle_pickup": ${ other_parties[0].vehicle_types['pickup'] }
-      - "respondents_vehicle_canopy": ${ other_parties[0].vehicle_types['canopy'] }
-      - "respondents_vehicle_toolbox": ${ other_parties[0].vehicle_types['toolbox'] }
-      - "respondents_vehicle_camper": ${ other_parties[0].vehicle_types['camper'] }
-      - "respondents_vehicle_other_details": ${ other_parties[0].vehicle_other }
-      - "respondents_vehicle_other": ${ other_parties[0].vehicle_other }
-      - "respondents_other_vehicles": ${ other_parties[0].other_vehicles }
-      - "respondents_work": ${ other_parties[0].occupation }
-      # Officer safety (screen: id: Officer safety information, comprehensive only).
-      # Docx: optional Yes / No / I don't know. Form text: Yes → explanation; No → "No"; I don't know → "I don't know."
-      # Use `is True` / `is False` so "I don't know" (None) does not tick the No box.
-      - "respondents_previous_police_contact_yes": ${ other_parties[0].previous_police_contact is True }
-      - "respondents_previous_police_contact_no": ${ other_parties[0].previous_police_contact is False }
-      - "respondents_previous_police_contact_explanation1": |
-          % if other_parties[0].previous_police_contact is True:
-          ${ other_parties[0].previous_police_contact_explanation }
-          % elif other_parties[0].previous_police_contact is None:
-          I don't know.
-          % else:
-          No
-          % endif
-      - "respondents_previous_police_contact_explanation2": ${""}
-      # Weaver uses explanation__1 / __2 (double underscore); confirm against the newest PDF later.
-      - "respondents_previous_police_contact_explanation__1": |
-          % if other_parties[0].previous_police_contact is True:
-          ${ other_parties[0].previous_police_contact_explanation }
-          % elif other_parties[0].previous_police_contact is None:
-          I don't know.
-          % else:
-          No
-          % endif
-      - "respondents_previous_police_contact_explanation__2": ${""}
-      # Threats: Yes → description; No → "No threats"; I don't know → "I don't know about any threats."
-      - "respondents_threats_description1": |
-          % if other_parties[0].made_threats is True:
-          ${ other_parties[0].threats_description }
-          % elif other_parties[0].made_threats is None:
-          I don't know about any threats.
-          % else:
-          No threats
-          % endif
-      - "respondents_threats_description2": ${""}
-      # Checkbox answers from id: Officer safety information, joined for the free-text DV-127 lines.
-      - "respondents_weapons_accessible1": |
-          % if defined('other_parties[0].possible_weapons'):
-          ${ ', '.join(
-              (['None that I know about'] if other_parties[0].possible_weapons.get('none') else [])
-              + (['pistol'] if other_parties[0].possible_weapons.get('pistol') else [])
-              + (['rifle'] if other_parties[0].possible_weapons.get('rifle') else [])
-              + (['knife'] if other_parties[0].possible_weapons.get('knife') else [])
-              + ([(str(showifdef('other_parties[0].other_weapons', '') or '').strip() or 'some other weapon')] if other_parties[0].possible_weapons.get('other') else [])
-            ) }
-          % endif
-      - "respondents_weapons_accessible2": ${""}
-      - "respondents_mental_health_substance_history1": ${ other_parties[0].mental_health_substance_history }
-      - "respondents_mental_health_substance_history2": ${""}
-      - "respondents_legal_action_pending_description": |
-              % if other_parties[0].legal_action_pending:
-              Yes
-              % elif not other_parties[0].legal_action_pending:
-              No
-              % else:
-              I do not know of any.
-              % endif
+  - "petitioners_name": ${ users[0] }
+  - "petitioners_birthdate": ${ users[0].birthdate }
+  - "petitioners_is_child": ${ users[0].age_in_years() < 18 }
+  # Physical address: LE screen can edit it when there is a stay-away address; otherwise blank.
+  - "petitioners_address": ${ showifdef('users[0].police_physical_address', users[0].stay_away_home_address.on_one_line() if respondent_stay_away_from_petitioners_home else '') }
+  - "petitioners_stay_away_address_yes": ${ respondent_stay_away_from_petitioners_home }
+  - "petitioners1_stay_away_address_no": ${ not respondent_stay_away_from_petitioners_home }
+  - "notify_petitioner_when_defendant_is_served_yes": ${ users[0].notify_when_served }
+  - "notify_petitioner_when_defendant_is_served_no": ${ not users[0].notify_when_served }
+  # Prefers values from id: Law Enforcement Information (police_*), then falls back to court contact.
+  - "petitioners_mobile_number": ${ showifdef('police_main_phone', '') }
+  - "petitioners_other_number": ${ showifdef('police_other_phone', '') }
+  - "petitioners_email": ${ showifdef('police_email', '') }
+  - "petitioners_cell_messages_safe_yes": ${ users[0].cell_messages_safe }
+  - "petitioners_cell_messages_safe_no": ${ not users[0].cell_messages_safe }
+  - "petitioners_other_phone_messages_safe_yes": ${ users[0].other_phone_messages_safe }
+  - "petitioners_other_phone_messages_safe_no": ${ not users[0].other_phone_messages_safe }
+  - "petitioners_email_safe_yes": ${ users[0].email_safe }
+  - "petitioners_email_safe_no": ${ not users[0].email_safe }
+  - "petitioners_unavailable_times": ${ users[0].unavailable_times }
+  - "respondents_name": ${ other_parties[0] }
+  - "respondents_aliases": ${ other_parties[0].alias_text_list }
+  - "respondents_is_child": ${ other_parties[0].age_in_years() < 18 }
+  # "Residence Address" on the form.
+  - "respondents_address": ${ showifdef('respondent_residence', '') }
+  - "respondents_ssn_last_four": ${ other_parties[0].ssn_last_four }
+  # "Mailing or Other Address" on the form.
+  - "respondents_other_addresses": |
+      % if other_parties[0].age_in_years() < 18 and not other_parties[0].address_known and knows_adult_for_respondent and not adult_for_respondent_address_unknown:
+      ${ adult_for_respondent.address.on_one_line() } (parent or guardian)
+      % elif other_parties[0].address_known:
+      ${ other_parties[0].address.on_one_line() }
+      % endif
+  - "respondents_mobile_number": |
+      ${ other_parties[0].phone_number }
+      % if other_parties[0].age_in_years() < 18:
+      ${ adult_for_respondent.phone_number } (parent/guardian)
+      % endif
+  - "respondents_other_number": |
+      ${ other_parties[0].other_number }
+      % if other_parties[0].age_in_years() < 18:
+      ${ adult_for_respondent.other_number } (parent/guardian)
+      % endif
+  - "respondents_email": |
+      ${ other_parties[0].email }
+      % if other_parties[0].age_in_years() < 18:
+      ${ adult_for_respondent.email } (petitioner/guardian)
+      % endif
+  - "respondents_current_location_address": ${ respondent_current_location }
+  - "respondents_sex": ${ other_parties[0].gender }
+  - "respondents_race": ${ other_parties[0].race }
+  - "respondents_birthdate": |
+      % if knows_respondents_birthdate:
+      ${ other_parties[0].birthdate }
+      % else:
+      ${ other_parties[0].age } years
+      % endif
+  - "respondents_height": ${ other_parties[0].height }
+  - "respondents_weight": ${ other_parties[0].weight }
+  - "respondents_hair_color": ${ other_parties[0].hair_color }
+  - "respondents_eye_color": ${ other_parties[0].eye_color }
+  - "respondents_state_id_drivers_license": ${ other_parties[0].drivers_license }
+  - "respondents_id_state": ${ other_parties[0].drivers_license_state }
+  - "respondents_friends_contacts": ${ other_parties[0].other_places_might_be }
+  - "respondents_home_hazards": ${ other_parties[0].home_hazards }
+  - "respondents_other_physical_identifiers": ${ other_parties[0].other_physical_identifiers }
+  # Building type: checkboxes on id: Information about respondent's home (comprehensive only).
+  # Weaver DV-127 fields: log, frame, apartment, duplex, garage separate/attached, floors (text), colors, 4x4.
+  # Removed from this mapping (not on Weaver / not in the docx): single_family, 1/2/3 story checkboxes,
+  # main_color_checked / trim_color_checked, garage_none.
+  - "respondents_house_log": ${ defined('other_parties[0].building_type') and other_parties[0].building_type['log'] }
+  - "respondents_house_frame": ${ defined('other_parties[0].building_type') and other_parties[0].building_type['frame'] }
+  - "respondents_house_apartment": ${ defined('other_parties[0].building_type') and other_parties[0].building_type['apartment'] }
+  - "respondents_house_duplex": ${ defined('other_parties[0].building_type') and other_parties[0].building_type['duplex'] }
+  - "respondents_garage_separate": ${ defined('other_parties[0].building_type') and other_parties[0].building_type['separate_garage'] }
+  - "respondents_garage_attached": ${ defined('other_parties[0].building_type') and other_parties[0].building_type['attached_garage'] }
+  - "respondents_house_floors": ${ other_parties[0].house_floors }
+  - "respondents_house_main_color": ${ other_parties[0].house_main_color }
+  - "respondents_house_trim_color": ${ other_parties[0].house_trim_color }
+  # Current PDF uses _yes / _no; Weaver maps one field named respondents_access_need_4x4.
+  - "respondents_access_need_4x4": ${ other_parties[0].access_need_4x4 }
+  - "respondents_access_need_4x4_yes": ${ other_parties[0].access_need_4x4 }
+  - "respondents_access_need_4x4_no": ${ defined('other_parties[0].access_need_4x4') and not other_parties[0].access_need_4x4 }
+  - "respondents_employer_name": |
+      ${ other_parties[0].employer }
+      % if other_parties[0].age_in_years() < 18:
+      ${ adult_for_respondent.employer }
+      % endif
+  - "respondents_employer_address": |
+      % if other_parties[0].age_in_years() < 18:
+      ${ adult_for_respondent.employer_address }
+      % else:
+      ${ other_parties[0].employer_address }
+      % endif
+  - "respondents_work_phone": |
+      ${ other_parties[0].work_phone }
+      % if other_parties[0].age_in_years() < 18:
+      ${ adult_for_respondent.work_phone } (parent/guardian)
+      % endif
+  - "respondents_work_hours": ${ other_parties[0].work_hours }
+  - "respondents_work_supervisor": ${ other_parties[0].work_supervisor }
+  # Vehicle (screen: id: Respondent's vehicle information, comprehensive only). Checked against the docx, the Weaver
+  # DV-127 block and the field names inside both PDFs (the older one in pdfs\ and the 10-26 one).
+  # `skip undefined: True` blanks any field whose variable is not defined, so no showifdef is needed here.
+  # Only in the 10-26 PDF: respondents_vehicle_color, respondents_vehicle_other_details.
+  # Only in the older PDF: respondents_vehicle_other (kept for now), respondent_has_other_vehicles, respondents_vehicle_car.
+  # There is no single "car" choice in the docx (2-door car and 4-door car instead), so respondents_vehicle_car was removed.
+  # The van box is respondents_vehicle_van (the 'n' is being added to the PDF field; the PDFs have had respondents_vehicle_va).
+  - "respondents_vehicle_make": ${ other_parties[0].vehicle_make }
+  - "respondents_vehicle_model": ${ other_parties[0].vehicle_model }
+  - "respondents_vehicle_color": ${ other_parties[0].vehicle_color }
+  - "respondents_vehicle_year": ${ other_parties[0].vehicle_year }
+  - "respondents_vehicle_plate": ${ other_parties[0].vehicle_plate }
+  # The state box has a default state in the interview, so only print it when a plate number was given.
+  - "respondents_vehicle_plate_state": ${ other_parties[0].vehicle_plate_state if len(str(other_parties[0].vehicle_plate or '').strip()) else '' }
+  # Checkboxes (DADict): test the value ['key'], not 'key' in the dictionary (the key is there even when unchecked).
+  - "respondents_vehicle_2_door": ${ other_parties[0].vehicle_types['2_door'] }
+  - "respondents_vehicle_4_door": ${ other_parties[0].vehicle_types['4_door'] }
+  - "respondents_vehicle_suv": ${ other_parties[0].vehicle_types['suv'] }
+  - "respondents_vehicle_van": ${ other_parties[0].vehicle_types['van'] }
+  - "respondents_vehicle_pickup": ${ other_parties[0].vehicle_types['pickup'] }
+  - "respondents_vehicle_canopy": ${ other_parties[0].vehicle_types['canopy'] }
+  - "respondents_vehicle_toolbox": ${ other_parties[0].vehicle_types['toolbox'] }
+  - "respondents_vehicle_camper": ${ other_parties[0].vehicle_types['camper'] }
+  - "respondents_vehicle_other_details": ${ other_parties[0].vehicle_other }
+  - "respondents_vehicle_other": ${ other_parties[0].vehicle_other }
+  - "respondents_other_vehicles": ${ other_parties[0].other_vehicles }
+  - "respondents_work": ${ other_parties[0].occupation }
+  # Officer safety (screen: id: Officer safety information, comprehensive only).
+  # Docx: optional Yes / No / I don't know. Form text: Yes → explanation; No → "No"; I don't know → "I don't know."
+  # Use `is True` / `is False` so "I don't know" (None) does not tick the No box.
+  - "respondents_previous_police_contact_yes": ${ other_parties[0].previous_police_contact is True }
+  - "respondents_previous_police_contact_no": ${ other_parties[0].previous_police_contact is False }
+  - "respondents_previous_police_contact_explanation1": |
+      % if other_parties[0].previous_police_contact is True:
+      ${ other_parties[0].previous_police_contact_explanation }
+      % elif other_parties[0].previous_police_contact is None:
+      I don't know.
+      % else:
+      No
+      % endif
+  - "respondents_previous_police_contact_explanation2": ${""}
+  # Weaver uses explanation__1 / __2 (double underscore); confirm against the newest PDF later.
+  - "respondents_previous_police_contact_explanation__1": |
+      % if other_parties[0].previous_police_contact is True:
+      ${ other_parties[0].previous_police_contact_explanation }
+      % elif other_parties[0].previous_police_contact is None:
+      I don't know.
+      % else:
+      No
+      % endif
+  - "respondents_previous_police_contact_explanation__2": ${""}
+  # Threats: Yes → description; No → "No threats"; I don't know → "I don't know about any threats."
+  - "respondents_threats_description1": |
+      % if other_parties[0].made_threats is True:
+      ${ other_parties[0].threats_description }
+      % elif other_parties[0].made_threats is None:
+      I don't know about any threats.
+      % else:
+      No threats
+      % endif
+  - "respondents_threats_description2": ${""}
+  # Checkbox answers from id: Officer safety information, joined for the free-text DV-127 lines.
+  - "respondents_weapons_accessible1": |
+      % if defined('other_parties[0].possible_weapons'):
+      ${ ', '.join(
+          (['None that I know about'] if other_parties[0].possible_weapons.get('none') else [])
+          + (['pistol'] if other_parties[0].possible_weapons.get('pistol') else [])
+          + (['rifle'] if other_parties[0].possible_weapons.get('rifle') else [])
+          + (['knife'] if other_parties[0].possible_weapons.get('knife') else [])
+          + ([(str(showifdef('other_parties[0].other_weapons', '') or '').strip() or 'some other weapon')] if other_parties[0].possible_weapons.get('other') else [])
+        ) }
+      % endif
+  - "respondents_weapons_accessible2": ${""}
+  - "respondents_mental_health_substance_history1": ${ other_parties[0].mental_health_substance_history }
+  - "respondents_mental_health_substance_history2": ${""}
+  - "respondents_legal_action_pending_description": |
+      % if not no_domestic_violence_relationship:
+      % if open_domestic_violence_criminal_cases.there_are_any or open_cases.there_are_any:
+      Yes.
+      % elif not (open_domestic_violence_criminal_cases.there_are_any and open_cases.there_are_any):
+      No.
+      % else:
+      I do not know.
+      % endif
+      % else:
+      % if open_cases.there_are_any:
+      Yes.
+      % elif not open_cases.there_are_any:
+      No.
+      % else:
+      I do not know.
+      % endif
+      % endif
 ---
 attachment:
   name: TF 835 Self Certification No Notary Available
