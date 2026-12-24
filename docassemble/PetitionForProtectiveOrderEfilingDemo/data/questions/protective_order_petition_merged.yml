@@ -1,4 +1,5 @@
 comment: |
+  2026-12-24 #291 #252 uploading exhibits, only documents not pages of documents
   2026-12-23 #298 & #215 Start over bug #289 phone numbers missing validation - thank you claude #277 capitalize respondent name in birthdate question
   2026-12-23 #262 typo in lawyer note
   2026-12-23 #230 
@@ -1879,8 +1880,8 @@ fields:
         'show if': 'filers_aliases',
       }]
 ---
-generic object: ALExhibitList
-id: upload exhibits
+
+id: petition complete - upload attachments?
 question: |
   Your petition is complete
 subquestion: |
@@ -1888,20 +1889,23 @@ subquestion: |
 
   The judge can make a decision based only on your answers.  But if you have important documents or images you think the judge needs to see in addition to your answers, upload them here. You do not have to upload anything.
 
-  The total size of everything you upload cannot be larger than 9 MB.  When the judge sees your files, they will be in black and white and will not be as clear as what you see on your phone or computer.
+  The total size of everything you upload cannot be larger than 9 MB.  When the judge sees your files, they will be in black and white and may not be as clear as what you see on your phone or computer.
 
   Anything you upload here is only to help the judge decide about granting a 20-day order.  If you have a long-term hearing, the judge does not consider any files you upload here.  Bring everything you want the judge to consider to the long-term hearing. 
 fields:
   - "Do you want to upload any files?": x.has_exhibits
     datatype: yesnoradio
 ---
+comment: |
+  Removing ability to add extra pages to each file
+  from subquestion: You can also add more pages.
 generic object: ALExhibitList
 id: upload exhibits
 question: |
   Upload documents
 subquestion: |
   You can upload more than one file.
-  You can also add more pages.
+  
 fields:
   - Give the first file a name: x[0].title
     maxlength: 60 # longer might break TOC
@@ -1922,8 +1926,8 @@ validation code: |
     pdf_concatenate(x[0].pages)
   except:
     validation_error("Unable to convert this file. Please upload a new one.")
-  x[0].pages.complete_attribute = 'ok'
-  x[0].pages.reset_gathered()  # docassemble sets this attribute but we want to force gathering additional pages
+  # x[0].pages.complete_attribute = 'ok'
+  # x[0].pages.reset_gathered()  # docassemble sets this attribute but we want to force gathering additional pages
 ---
 generic object: ALExhibitList
 id: another exhibit
@@ -1940,6 +1944,59 @@ field: x.there_is_another
 buttons:
   - Finished adding documents: False
   - Add another document: True
+---
+generic object: ALExhibitList
+id: upload subsequent exhibit
+question: |
+  Upload next document
+subquestion: |
+  You can upload more than one file for this document.
+fields:
+  - Give this document a name: x[i].title
+    maxlength: 60
+  - Upload the file: x[i].pages
+    datatype: files
+    maximum image size: 1024
+    image upload type: jpeg
+    accept: |
+      "image/png, image/jpeg, .doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,.pdf"
+validation code: |
+  full_size = sum(a_page.size_in_bytes() for a_page in x[i].pages)
+  if full_size > (15 * 1024 * 1024):
+    validation_error("Upload a file smaller than 15 MB.")
+  if hasattr(x, 'maximum_size'):
+    if full_size + x.size_in_bytes() > x.maximum_size:
+      validation_error(f"The total size of all files must be smaller than {humanize.naturalsize(x.maximum_size)}.")
+  try:
+    pdf_concatenate(x[i].pages)
+  except:
+    validation_error("Unable to convert this file. Please upload a new one.")
+
+
+#  generic object: ALExhibit
+#  id: upload subsequent exhibit
+#  question: |
+#    Upload next document
+#  subquestion: |
+#    You can upload more than one file for this document.
+#  fields:
+#    - Give this document a name: x.title
+#      maxlength: 60
+#    - Upload the file: x.pages
+#      datatype: files
+#      maximum image size: 1024
+#      image upload type: jpeg
+#      accept: |
+#        "image/png, image/jpeg, .doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,.pdf"
+#  validation code: |
+#    full_size = sum(a_page.size_in_bytes() for a_page in x.pages)
+#    if full_size > (15 * 1024 * 1024):
+#      validation_error("Upload a file smaller than 15 MB.")
+#    try:
+#      pdf_concatenate(x.pages)
+#    except:
+#      validation_error("Unable to convert this file. Please upload a new one.")
+
 ---
 code: |
   if exhibit_attachment.exhibits.has_exhibits and exhibit_attachment.exhibits.number_gathered():
@@ -2091,7 +2148,7 @@ content: |
 objects:
   - protective_order_petition_post_interview_instructions: ALDocument.using(title="Instructions Next Steps - Do not file", filename="protective_order_petition_next_steps", enabled=True)
 
-  - exhibit_attachment: ALExhibitDocument.using(title="Exhibits to Petition for Protective Order", filename="Exhibits to Petition for Protective Order", include_exhibit_cover_pages=True, add_page_numbers=True)
+  - exhibit_attachment: ALExhibitDocument.using(title="Attachments to Petition for Protective Order", filename="Attachments to Petition for Protective Order", include_exhibit_cover_pages=True, add_page_numbers=True)
 
  ###### add addenda to these petitions then change has_addendum=False to True
   - domestic_violence_protective_order_petition: ALDocument.using(title="Domestic Violence Protective Order Petition", filename="domestic_violence_protective_order_petition", has_addendum=False)
