@@ -1,5 +1,5 @@
 comment: |
-  2026-12-23 #284 formatting #279 #248 take out statute reference, #267 #264 fixed double the children's school when filing for children only
+  2026-12-23 #154 - yellow red and blue, start over with warning, exit and Next buttons #284 formatting #279 #248 take out statute reference, #267 #264 fixed double the children's school when filing for children only
   2026-12-23 #230, #188 
   2026-12-23 #81 define Serve
   2026-12-22 GH #231 typo in possess_ancsa Corpt should be Corp, other_costs_or_expenses bug #229
@@ -418,8 +418,13 @@ subquestion: |
   % endif
 
   The Exit and delete my answers button takes you to the court's web page [Domestic Violence, Stalking or Sexual Assault](https://ak-courts.info/dv).
+action buttons:
+  - label: Start over
+    color: warning
+    placement: before
+    action: |
+      ${ html.escape("javascript:(function(){if(window.confirm(" + json.dumps(str(al_start_over_confirmation_question) + "\n\n" + str(al_start_over_confirmation_subquestion)) + ")){window.location.assign(" + json.dumps(url_of('restart')) + ");}})();void(0)", quote=True) }
 buttons:
-  - Start over: restart
   - Exit and delete my answers: exit
     url: https://ak-courts.info/dv
   - Next: continue
