@@ -1,5 +1,5 @@
 comment: |
-  2026-12-23 #289 phone numbers missing validation - thank you claude #277 capitalize respondent name in birthdate question
+  2026-12-23 #298 & #215 Start over bug  #289 phone numbers missing validation - thank you claude #277 capitalize respondent name in birthdate question
   2026-12-23 #262 typo in lawyer note
   2026-12-22 #246 successful submission email, in progress #251 lawyer reminders, Bryce's efiling use server conf, #245 typo
   2026-12-21 filer's alias not required
@@ -1973,14 +1973,18 @@ subquestion: |
 
   Use the options on this page to view, download and send your form.
 
-
   ${ al_user_bundle.download_list_html() }
 
   ${ al_user_bundle.send_button_html(show_editable_checkbox=False) }
 
 progress: 100
-buttons:
-  - Start over: restart
+action buttons:
+  - label: Start over
+    color: warning
+    action: |
+      ${ html.escape("javascript:(function(){if(window.confirm(" + json.dumps(str(al_start_over_confirmation_question) + "\n\n" + str(al_start_over_confirmation_subquestion)) + ")){window.location.assign(" + json.dumps(url_of('new_session')) + ");}})();void(0)", quote=True) }
+# buttons:
+#   - Start over: restart
 ---
 comment: |
   Delete until we have review screens set up:
@@ -2018,8 +2022,14 @@ subquestion: |
   ${ al_user_bundle.send_button_html(show_editable_checkbox=False) }
 
 progress: 100
-buttons:
-  - Start over: restart
+action buttons:
+  - label: Start over
+    color: warning
+    action: |
+      ${ html.escape("javascript:(function(){if(window.confirm(" + json.dumps(str(al_start_over_confirmation_question) + "\n\n" + str(al_start_over_confirmation_subquestion)) + ")){window.location.assign(" + json.dumps(url_of('new_session')) + ");}})();void(0)", quote=True) }
+
+# buttons:
+#   - Start over: restart
 ---
 template: email_confirmation
 subject: |

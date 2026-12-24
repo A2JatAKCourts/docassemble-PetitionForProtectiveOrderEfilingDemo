@@ -1,5 +1,5 @@
 comment: |
-  2026-12-23 #289 phone numbers missing validation - thank you claude #277 capitalize respondent name in birthdate question
+  2026-12-23 #298 & #215 Start over bug #289 phone numbers missing validation - thank you claude #277 capitalize respondent name in birthdate question
   2026-12-23 #262 typo in lawyer note
   2026-12-23 #230 
   2026-12-22 #246 successful submission email, in progress #251 lawyer reminders, Bryce's efiling use server conf, #245 typo
@@ -1958,7 +1958,7 @@ fields:
 id: submitted_form
 comment: |
   The download screen after a successful e-filing (the court answered with response code 200).
-  prevent going back: there is no Back link, so the user cannot return to the email confirmation screen
+  prevent going back: there is no Back link, so the user cannot return to the email confirmation  screen
   and submit the forms again. Everyone else (they chose not to e-file, or the filing failed) gets the
   next block, which keeps the Back link.
 event: protective_order_petition_download
@@ -1979,14 +1979,17 @@ subquestion: |
 
   ${ al_user_bundle.send_button_html(show_editable_checkbox=False) }
 
-progress: 100
-buttons:
-  - Start over: restart
+action buttons:
+  - label: Start over
+    color: warning
+    action: |
+      ${ html.escape("javascript:(function(){if(window.confirm(" + json.dumps(str(al_start_over_confirmation_question) + "\n\n" + str(al_start_over_confirmation_subquestion)) + ")){window.location.assign(" + json.dumps(url_of('new_session')) + ");}})();void(0)", quote=True) }
+# buttons:
+#   - Start over: restart
 ---
 comment: |
   Delete until we have review screens set up:
     ${ action_button_html(url_action('review_protective_order_petition'), label=word('Edit answers'), color='info') }
-id: download protective_order_petition
 event: protective_order_petition_download
 if: not (efile_attempted and defined('efile_resp') and efile_resp.response_code == 200)
 question: |
@@ -2018,9 +2021,13 @@ subquestion: |
 
   ${ al_user_bundle.send_button_html(show_editable_checkbox=False) }
 
-progress: 100
-buttons:
-  - Start over: restart
+action buttons:
+  - label: Start over
+    color: warning
+    action: |
+      ${ html.escape("javascript:(function(){if(window.confirm(" + json.dumps(str(al_start_over_confirmation_question) + "\n\n" + str(al_start_over_confirmation_subquestion)) + ")){window.location.assign(" + json.dumps(url_of('new_session')) + ");}})();void(0)", quote=True) }
+# buttons:
+#   - Start over: restart
 ---
 template: email_confirmation
 subject: |
