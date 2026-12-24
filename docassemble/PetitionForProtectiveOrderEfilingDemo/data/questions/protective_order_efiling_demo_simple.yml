@@ -1,5 +1,6 @@
 comment: |
-  2026-12-24 #291 #252 uploading exhibits, only documents not pages of documents 
+  2026-12-24 #250 "freezing" because nowhere to go after lawyer upload or lawyer doesn't want to upload now - fixed but waiting for language for place holder question lawyer upload later
+  #291 #252 uploading exhibits, only documents not pages of documents 
   2026-12-23 #298 & #215 Start over bug  #289 phone numbers missing validation - thank you claude #277 capitalize respondent name in birthdate question
   2026-12-23 #262 typo in lawyer note
   2026-12-22 #246 successful submission email, in progress #251 lawyer reminders, Bryce's efiling use server conf, #245 typo
@@ -269,7 +270,8 @@ code: |
   if exhibit_attachment.exhibits.has_exhibits:
     exhibit_attachment.exhibits.gather()
   if who_needs_the_order == 'lawyer':
-    lawyers_eoa["final"]
+    if not lawyers_eoa.has_file:
+      lawyers_upload_eoa_later
 
   demo_interview_order = True
 ---
@@ -2005,11 +2007,22 @@ code: |
   
   set_gather_exhibits = True
 ---
+id: lawyers upload eoa
 question: |
   Upload your Entry of Appearance
 fields:
-  - Entry of Appearance: lawyers_eoa["final"]
-    datatype: files
+  - "Do you want to upload your Entry of Appearance now?": lawyers_eoa.has_file
+    datatype: yesnoradio
+  - Entry of Appearance: lawyers_eoa.file
+    datatype: file
+    show if: lawyers_eoa.has_file
+---
+id: lawyers upload eoa later
+question: |
+  Placeholder question for lawyers to upload their Entry of Appearance later
+subquestion: |
+  You can upload your Entry of Appearance later.
+continue button field: lawyers_upload_eoa_later
 ---
 id: submitted_form
 comment: |
@@ -2181,7 +2194,7 @@ code: |
   dv_127_confidential_law_enforcement_information_sheet.enabled = True
   protective_order_petition_post_interview_instructions.enabled = True
   tf_985_notice_of_need_for_interpreter.enabled = (need_interpreter == True)
-  lawyers_eoa.enabled = (who_needs_the_order == 'lawyer')
+  lawyers_eoa.enabled = (who_needs_the_order == 'lawyer' and lawyers_eoa.has_file)
 ---
 # template: protective_order_petition_post_interview_instructions.title
 # content: |
