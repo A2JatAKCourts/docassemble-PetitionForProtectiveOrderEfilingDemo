@@ -237,7 +237,7 @@ code: |
   else:
     demo_interview_order
   efiling_step_done
-  # next_steps_screen
+  next_steps_screen
   protective_order_petition_download
 ---
 id: demo interview order
@@ -1136,7 +1136,7 @@ code: |
     copy_stay_away_home_address_to_mailing_address
   # filers_aliases triggers id: Filer's aliases (contact person's alias_text_list when Yes).
   # Name and aliases stay on separate PDF fields — never concatenated.
-  filers_aliases
+  # filers_aliases
   petitioner_contact_info_collected = True
 ---
 code: |
