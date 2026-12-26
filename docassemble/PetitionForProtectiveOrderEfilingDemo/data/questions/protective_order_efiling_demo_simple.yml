@@ -1,4 +1,5 @@
 comment: |
+  2026-12-25 next_steps only if efiling successfully submitted. 
   2026-12-24 #250 "freezing" because nowhere to do after lawyer upload or lawyer doesn't want to upload now - fixed but waiting for language for place holder question lawyer upload later
   #291 #252 uploading exhibits, only documents not pages of documents 
   2026-12-23 #298 & #215 Start over bug  #289 phone numbers missing validation - thank you claude #277 capitalize respondent name in birthdate question
@@ -237,7 +238,8 @@ code: |
   else:
     demo_interview_order
   efiling_step_done
-  next_steps_screen
+  if efile_attempted and efile_resp.response_code == 200:
+    next_steps_screen
   protective_order_petition_download
 ---
 id: demo interview order
