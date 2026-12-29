@@ -1,6 +1,8 @@
 comment: |
-  2026-12-24 #250 "freezing" because nowhere to go after lawyer upload or lawyer doesn't want to upload now - fixed but waiting for language for place holder question lawyer upload later
-  #291 #252 uploading exhibits, only documents not pages of documents 
+  2026-12-27-28 dv-100 attachment block, added petitioner_first_person_subject to temporary possession of petitioners residence fields 
+  2026-12-25 next_steps only if efiling successfully submitted.
+  2026-12-24 #250 "freezing" because nowhere to do after lawyer upload or lawyer doesn't want to upload now - fixed but waiting for language for place holder question lawyer upload later
+  #291 #252 uploading exhibits, only documents not pages of documents
   2026-12-23 #298 & #215 Start over bug  #289 phone numbers missing validation - thank you claude #277 capitalize respondent name in birthdate question
   2026-12-23 #262 typo in lawyer note
   2026-12-22 #246 successful submission email, in progress #251 lawyer reminders, Bryce's efiling use server conf, #245 typo
@@ -164,14 +166,14 @@ code: |
   # are editable in Weaver's AssemblyLine settings panel.
   user_role = "plaintiff"
   user_ask_role = "plaintiff"
-  al_next_steps_enabled = False
-  al_next_steps_intro_prompt = 'File your Protective Order petition today'
+  al_next_steps_enabled = True
+  al_next_steps_intro_prompt = 'Protective Order petition'
   al_next_steps_title = 'Protective Order petition'
   al_next_steps_document_title = 'petition'
   al_next_steps_document_purpose = 'application'
   al_next_steps_help_organization = 'Alaska Legal Services Corporation'
   al_next_steps_help_url = 'https://www.alsc-law.org'
-  al_next_steps_generate_qr_code = False
+  al_next_steps_generate_qr_code = True
   al_next_steps_what_happens_next = 'After you submit your petition, the court will review your request. If granted, the protective order will help keep you and your children safe from ${ respondent_name }. You may need to attend a hearing for long-term orders.'
   al_next_steps_what_can_decision_maker_do = 'The judge can issue temporary protective orders or schedule a hearing for long-term orders. They can also deny the request if there is insufficient evidence.'
   al_next_steps_what_happens_if_i_win = 'If you win the protective order, you will receive legal protection against ${ respondent_name } for the duration specified. This may include restrictions on contact and requirements for ${ respondent_name } to stay away from you and your children.'
@@ -237,6 +239,8 @@ code: |
   else:
     demo_interview_order
   efiling_step_done
+  if efile_attempted and efile_resp.response_code == 200:
+    next_steps_screen
   protective_order_petition_download
 ---
 id: demo interview order
@@ -524,6 +528,7 @@ code: |
     petitioner_personal_pronoun = 'you'
     petitioner_possessive_pronoun = 'your'
     petitioner_first_person_possessive = 'my'
+    petitioner_first_person_subject = 'I'
     petitioners_as_object = 'you'
     petitioners_as_subject = 'I'
     petitioners_as_first_person_object = 'me'
@@ -533,6 +538,7 @@ code: |
     petitioner_personal_pronoun = users[0].name.familiar()
     petitioner_possessive_pronoun = f"{petitioner_personal_pronoun}'s"
     petitioner_first_person_possessive = petitioner_possessive_pronoun
+    petitioner_first_person_subject = petitioner_personal_pronoun
     petitioners_as_object = petitioner_personal_pronoun
     petitioners_as_subject = petitioner_personal_pronoun
     petitioners_as_first_person_object = petitioner_personal_pronoun
@@ -542,6 +548,7 @@ code: |
     petitioner_personal_pronoun = 'the children'
     petitioner_possessive_pronoun = "the children's"
     petitioner_first_person_possessive = "the children's"
+    petitioner_first_person_subject = 'the children'
     petitioners_as_object = 'the children'
     petitioners_as_subject = 'the children'
     petitioners_as_first_person_object = 'the children'
@@ -551,6 +558,7 @@ code: |
     petitioner_personal_pronoun = 'you'
     petitioner_possessive_pronoun = 'your'
     petitioner_first_person_possessive = 'my'
+    petitioner_first_person_subject = 'I'
     petitioners_as_subject = 'we'
     petitioners_as_first_person_possessive = 'our'
 
@@ -1135,7 +1143,7 @@ code: |
     copy_stay_away_home_address_to_mailing_address
   # filers_aliases triggers id: Filer's aliases (contact person's alias_text_list when Yes).
   # Name and aliases stay on separate PDF fields — never concatenated.
-  filers_aliases
+  # filers_aliases
   petitioner_contact_info_collected = True
 ---
 code: |
@@ -1215,7 +1223,7 @@ fields:
     # label above field: True
     show if:
       code: |
-        bool(showifdef('resume_email_address', ''))
+        showifdef('resume_email_address', '')
   - code: |
       [dict(
         label=("My email address is" if showifdef('resume_email_address', '') else "Email address"),
@@ -2024,6 +2032,27 @@ subquestion: |
   You can upload your Entry of Appearance later.
 continue button field: lawyers_upload_eoa_later
 ---
+id: next steps
+question: |
+  Next steps
+subquestion: |
+  Your petition has been filed with the court.
+
+  Here is what you need to know right now: 
+
+  * You may be called for a hearing.  Make sure that you keep your phone charged and with you so that you do not miss the judge’s call. If you miss the call, your petition could be denied.
+  * You may be called for a hearing.  Make sure that you keep your phone charged and with you so that you do not miss the judge’s call. If you miss the call, your petition could be denied. 
+  * If you filed when the court is closed, usually nothing will happen until after the court opens.
+
+  Some courts hold hearings on ex parte (20-day) petitions, but others do not.
+  
+  * If there is no hearing, the judge will decide whether or not to grant the order based only on what you wrote in the petition. The court will tell you the judge’s decision. <span class = "color: red;">Abbey get details so we can be more specific.</span>
+  * If there is a hearing for the 20-day petition, the court will call you and the judge will tell you the decision at the hearing.
+
+  See the court’s [Domestic Violence, Stalking or Sexual Assault](https://ak-courts.info/DV) web page for more information.  
+
+continue button field: next_steps_screen
+---
 id: submitted_form
 comment: |
   The download screen after a successful e-filing (the court answered with response code 200).
@@ -2182,7 +2211,7 @@ objects:
   - lawyers_eoa: ALDocumentUpload.using(title="Entry of Appearance", filename="entry_of_appearance", has_addendum=False)
 ---
 objects:
-  - domestic_violence_protective_order_bundle: ALDocumentBundle.using(elements=[domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, exhibit_attachment], title="Domestic Violence Protective Order Petition", filename="domestic_violence_protective_order_petition", has_addendum=False)
+  - domestic_violence_protective_order_bundle: ALDocumentBundle.using(elements=[domestic_violence_protective_order_petition, domestic_violence_protective_order_petition_multi, sexual_assault_protective_order_petition, stalking_protective_order_petition, exhibit_attachment], title="Domestic Violence Protective Order Petition", filename="domestic_violence_protective_order_petition", has_addendum=False, enabled=True)
 ---
 # Bundles group the ALDocuments into separate downloads, such as for court and for the user
 objects:
@@ -2569,11 +2598,11 @@ attachment:
   fields:
       - "court_location": ${ court_location }
       - "petitioners_name": ${ users[0] }
-      - "docket_number__1": ""
+      - "docket_number": ""
       - "petitioners_birthdate": ${ users[0].birthdate }
       - "petitioners_is_child_yes": ${ users[0].age_in_years() < 18 }
-      - "advocate_name__1": ${ advocate.name }
-      - "advocate_birthdate__1":  ${ advocate.birthdate }
+      - "advocate_name": ${ advocate.name }
+      - "advocate_birthdate":  ${ advocate.birthdate }
       - "petitioners_advocate_relationship": |
           % if showifdef('users[0].relationship_to_advocate', '') == 'other':
           ${ showifdef('users[0].relationship_to_advocate_other', '') }
@@ -2581,11 +2610,11 @@ attachment:
           ${ showifdef('users[0].relationship_to_advocate', '') }
           % endif
       - "petitioners2_name": ${ users[1] }
-      - "docket_number__2": ""
+      - "docket_number__1": ""
       - "petitioners2_birthdate": ${ users[1].birthdate }
       - "petitioners2_is_child_yes": ${ users[0].age_in_years() < 18 }
-      - "advocate_name__2": ${ advocate.name }
-      - "advocate_birthdate__2": ${ advocate.birthdate }
+      - "advocate_name__1": ${ advocate.name }
+      - "advocate_birthdate__1": ${ advocate.birthdate }
       - "petitioners2_advocate_relationship": |
           % if showifdef('users[1].relationship_to_advocate', '') == 'other':
           ${ showifdef('users[1].relationship_to_advocate_other', '') }
@@ -2593,11 +2622,11 @@ attachment:
           ${ showifdef('users[1].relationship_to_advocate', '') }
           % endif
       - "petitioners3_name": ${ users[2] }
-      - "docket_number__3": ""
+      - "docket_number__2": ""
       - "petitioners3_birthdate": ${ users[2].birthdate }
       - "petitioners3_is_child_yes": ${ users[0].age_in_years() < 18 }
-      - "advocate_name__3": ${ advocate.name }
-      - "advocate_birthdate__3": ${ advocate.birthdate }
+      - "advocate_name__2": ${ advocate.name }
+      - "advocate_birthdate__2": ${ advocate.birthdate }
       - "petitioners3_advocate_relationship": |
           % if showifdef('users[2].relationship_to_advocate', '') == 'other':
           ${ showifdef('users[2].relationship_to_advocate_other', '') }
@@ -2605,10 +2634,10 @@ attachment:
           ${ showifdef('users[2].relationship_to_advocate', '') }
           % endif
       - "petitioners4_name": ${ users[3] }
-      - "docket_number__4": ""
+      - "docket_number__3": ""
       - "petitioners4_birthdate": ${ users[3].birthdate }
       - "petitioners4_is_child_yes": ${ users[3].age_in_years() < 18 }
-      - "advocate_name__4": ${ advocate.name }
+      - "advocate_name__3": ${ advocate.name }
       - "advocate_birthdate__4": ${ advocate.birthdate }
       - "petitioners4_advocate_relationship": |
           % if showifdef('users[3].relationship_to_advocate', '') == 'other':
@@ -2617,11 +2646,11 @@ attachment:
           ${ showifdef('users[3].relationship_to_advocate', '') }
           % endif
       - "petitioners5_name": ${ users[4] }
-      - "docket_number__5": ""
+      - "docket_number__4": ""
       - "petitioners5_birthdate": ${ users[4].birthdate }
       - "petitioners5_is_child_yes": ${ users[4].age_in_years() < 18 }
-      - "advocate_name__5": ${ advocate.name }
-      - "advocate_birthdate__5": ${ advocate.birthdate }
+      - "advocate_name__4": ${ advocate.name }
+      - "advocate_birthdate__4": ${ advocate.birthdate }
       - "petitioners5_advocate_relationship": |
           % if showifdef('users[4].relationship_to_advocate', '') == 'other':
           ${ showifdef('users[4].relationship_to_advocate_other', '') }
@@ -2641,8 +2670,8 @@ attachment:
           ${ other_parties[0].age } years
           % endif
       - "respondents_is_child_yes": ${ other_parties[0].age_in_years() < 18 }
-      - "respondents_parent_or_guardian_name__1": ""
-      - "respondents_parent_or_guardian_name__2": ${ adult_for_respondent }
+      - "respondents_parent_or_guardian_name": ""
+      - "respondents_parent_or_guardian_name__1": ${ adult_for_respondent }
       - "short_term_yes": ${ term in  ('20 days', 'both') }
       - "notify_respondent_yes": ${ other_parties[0].notified_before_filing }
       - "notify_respondent_no": ${ not other_parties[0].notified_before_filing }
@@ -2727,106 +2756,363 @@ attachment:
   skip undefined: True
   pdf template file: dv_100_petition_for_domestic_violence_protective_order.pdf
   fields:
-      - "court_location": ${ court_location }
-      - "petitioners_name": ${ users[0] }
-      - "docket_number__1": ""
-      - "petitioners_birthdate": ${ users[0].birthdate }
-      - "petitioners_is_child_yes": ${ users[0].age_in_years() < 18 }
-      - "advocate_name__1": ${ advocate.name }
-      - "advocate_birthdate__1":  ${ advocate.birthdate }
-      - "petitioners_advocate_relationship": |
-          % if showifdef('users[0].relationship_to_advocate', '') == 'other':
-          ${ showifdef('users[0].relationship_to_advocate_other', '') }
-          % else:
-          ${ showifdef('users[0].relationship_to_advocate', '') }
-          % endif
-      - "order_no_abuse_yes": Yes
-      - "respondents_name": ${ other_parties[0] }
-      - "respondents_birthdate": |
-          % if knows_respondents_birthdate:
-          ${ other_parties[0].birthdate }
-          % else:
-          ${ other_parties[0].age } years
-          % endif
-      - "respondents_is_child_yes": ${ other_parties[0].age_in_years() < 18 }
-      - "respondents_parent_or_guardian_name__1": ""
-      - "respondents_parent_or_guardian_name__2": ${ adult_for_respondent }
-      - "short_term_yes": ${ term in  ('20 days', 'both') }
-      - "notify_respondent_yes": ${ other_parties[0].notified_before_filing }
-      - "notify_respondent_no": ${ not other_parties[0].notified_before_filing }
-      - "notify_respondent_efforts": ${ other_parties[0].notify_efforts }
-      - "long_term_yes": ${ term in  ( '1 year', 'both') }
-      - "petitioners_address1_on_one_line": ${ users[0].stay_away_home_address.on_one_line() if respondent_stay_away_from_petitioners_home else "" }
-      - "respondents_name_and_aliases": ${ other_parties[0] }
-      - "respondents_address_block": |
-          % if other_parties[0].age_in_years() < 18 and not other_parties[0].address_known and knows_adult_for_respondent and not adult_for_respondent_address_unknown:
-          ${ adult_for_respondent.address.block() } (parent or guardian)
-          % else:
-          % if other_parties[0].address_known:
-          ${ other_parties[0].address.block() }
-          % endif
-          % endif
-      - "respondents_phone_number": |
-          ${ other_parties[0].phone_number } (cell)
-          ${ other_parties[0].other_number }
-          (${ other_parties[0].other_number_other })
-          % if other_parties[0].age_in_years() < 18:
-          ${ adult_for_respondent.phone_number } (parent/guardian cell)
-          ${ adult_for_respondent.other_number } (parent/guardian other)
-          % endif
-      - "respondents_email": |
-          ${ other_parties[0].email }
-          % if other_parties[0].age_in_years() < 18:
-          ${ adult_for_respondent.email } (petitioner/guardian)
-          % endif
-      - "respondents_employer": |
-          ${ other_parties[0].employer }
-          % if other_parties[0].age_in_years() < 18:
-          ${ adult_for_respondent.employer } (parent/guardian)
-          % endif
-      - "petitioners_using_dv128": ${ petitioners_using_dv128 }
-      - "petitioners_safe_mailing_address_block": |
-          % if petitioners_using_dv128:
-          Confidential - See form DV-128
-          % else:
-          % if advocate_is_contact_person:
-          ${ advocate.address.on_one_line() }
-          % else:
-          ${ users[0].mailing_address.on_one_line() }
-          % endif
-          % endif
-      - "petitioners_cell_phone_number": |
-          % if showifdef('court_main_phone_confidential', False):
-          Confidential - See form DV-128
-          % else:
-          % if advocate_is_contact_person:
-          ${ advocate.phone_number }
-          % else:
-          ${ users[0].phone_number }
-          % endif
-          % endif
-      - "petitioners_other_phone": |
-          % if showifdef('court_other_phone_confidential', False):
-          Confidential - See form DV-128
-          % else:
-          % if advocate_is_contact_person:
-          ${ advocate.other_number }
-          % else:
-          ${ users[0].other_number }
-          % endif
-          % endif
-      - "petitioners_email": |
-          % if showifdef('court_email_confidential', False):
-          Confidential - See form DV-128
-          % else:
-          % if advocate_is_contact_person:
-          ${ advocate.email }
-          % else:
-          ${ users[0].email }
-          % endif
-          % endif
-      - "petitioners_truefiling_exempt" : False
-      - "petitioners_name__2": ${ users[0] }
+    - "court_location": ${ court_location }
+    - "petitioners_name": ${ users[0] }
+    - "petitioners_birthdate": ${ users[0].birthdate }
+    - "petitioners_is_child_yes": ${ users[0].age_in_years() < 18 }
+    - "advocate_name": ${ advocate.name }
+    - "advocate_birthdate":  ${ advocate.birthdate }
+    - "petitioners_advocate_relationship": ${ users[0].relationship_to_advocate }
+    - "docket_number": ""
+    - "respondents_name": ${ other_parties[0] }
+    - "respondents_birthdate": |
+        % if knows_respondents_birthdate:
+        ${ other_parties[0].birthdate }
+        % else:
+        ${ other_parties[0].age } years
+        % endif
+    - "respondents_is_child_yes": ${ other_parties[0].age_in_years() < 18 }
+    - "respondents_parent_or_guardian_name": ${ respondents_parent_or_guardian_name }
+    - "short_term_yes": ${ term in  ('20 days', 'both') }
+    - "long_term_yes": ${ term in  ( '1 year', 'both') }
+    - "notify_respondent_yes": ${ other_parties[0].notified_before_filing }
+    - "notify_respondent_no": ${ not other_parties[0].notified_before_filing }
+    - "notify_respondent_efforts": ${ other_parties[0].notify_efforts }
+      
+    - "relationship_married_yes": ${ a_married }
+    - "relationship_child_together": ${ b_child }
+    - "relationship_lived_together_platonic_yes": ${ c_live_platonically}
+    - "relationship_dating_yes": ${ d_dating }
+    - "relationship_lived_together_nonplatonic_yes": ${ e_cohabit_and_date }
+    - "relationship_related_by_marriage_yes": ${ f_by_marriage }
+    - "relationship_other_family": ${ g_family_relationship }
+    - "relationship_child_or_stepchild_yes": ${ family_relationship_child }
+    - "relationship_parent_yes": ${ family_relationship_parent }
+    - "relationship_stepparent_yes": ${ family_relationship_stepparent }
+    - "relationship_grandchild_yes": ${ family_relationship_grandchild }
+    - "relationship_grandparent_yes": ${ family_relationship_grandparent }
+    - "relationship_sibling_yes": ${ relationship_sibling }
+    - "relationship_pibling_yes": ${ family_relationship_pibling }
+    - "relationship_nibling_yes": ${ family_relationship_nibling }
+    - "relationship_cousin_yes": ${ family_relationship_cousin }
+    - "relationship_other_relative_yes": ${ family_relationship_other }
+    - "relationship_other_relative_description": ${ family_relationship_other_describe }
+    - "relationship_petitioners_children_of_person_yes": ${ h_child_of_dv_relationship }
+
+    - "incidents_description": ${ sexual_assault_domestic_violence_incident }
+    - "weapon_involved_no": ${ not(firearm_used or other_weapon_used) }
+    - "weapon_involved_yes": ${ firearm_used or other_weapon_used }
+    - "weapon_involved_description": ${ weapon_use_during_incident }
+
+    - "respondent_abuse_history_no": ${ other_dv_instances }
+    - "respondent_abuse_history_yes": ${ other_dv_instances }
+    - "respondent_abuse_history_description": ${ other_dv_instances_description }
+
+    - "order_no_abuse_yes": True
+
+    - "order_no_contact_yes": ${ no_contact_order in ('none', 'some') }
+    - "order_no_contact_no_exceptions": ${ no_contact_order == 'none' }
+    - "order_no_contact_except_by_email": ${ no_contact_except_by_email }
+    - "order_no_contact_except_by_email_address": ${ contact_by_email_address }
+    - "order_no_contact_except_by_attorney": ${ no_contact_except_by_attorney }
+    - "order_no_contact_except_by_phone": ${ no_contact_except_by_phone }
+    - "order_no_contact_except_by_phone_number": ${ contact_by_phone }
+    - "order_no_contact_except_by_text": ${ no_contact_except_by_text }
+    - "order_no_contact_except_by_text_number": ${ contact_by_text_number }
+    - "order_no_contact_except_by_apps": ${ no_contact_except_by_message_app or no_contact_except_by_social_media }
+    - "order_no_contact_except_by_apps_names": |
+        % if no_contact_except_by_message_app and not no_contact_except_by_social_media:
+        ${ contact_message_app }
+        % elif no_contact_except_by_social_media and not no_contact_except_by_message_app:
+        ${ contact_social_media }
+        % elif no_contact_except_by_social_media and no_contact_except_by_message_app:
+        ${ contact_message_app } and ${ contact_social_media }
+        % endif
+    - "no_contact_except_by_3rd_party": ${ no_contact_except_by_3rd_party }
+    - "order_no_contact_except_by_3rd_party_name": ${ contact_by_3rd_party_name }
+    - "order_no_contact_except_by_other": ${ no_contact_except_other }
+    - "order_no_contact_except_by_other_description": ${ contact_by_other_description }
+
+    - "respondent_stay_away_from_petitioners_home": ${ respondent_stay_away_from_petitioners_home }
+    - "respondent_live_with_petitioners_yes": ${ other_parties[0].knows_where_petitioners_live }
+    - "respondent_live_with_petitioners_no": ${ not other_parties[0].knows_where_petitioners_live }
+    - "respondent_knows_where_petitioners_live_yes": ${ other_parties[0].knows_where_petitioners_live }
+    - "respondent_knows_where_petitioners_live_no": ${ not other_parties[0].knows_where_petitioners_live }
+    - "respondent_knows_where_petitioners_live_dunno": ${ other_parties[0].knows_where_petitioners_live is None }
+    - "petitioners_address_confidential_yes": ${ petitioners_using_dv128 }
+    - "petitioners_address_confidential_no": ${ not petitioners_using_dv128 }
+
+    - "petitioners_address1_on_one_line": |
+        % if stay_away_address_given:
+        ${ users[0].stay_away_home_address.on_one_line() }
+        % elif stay_away_described:
+        ${ respondent_stay_away_from_home_description }
+        % endif
+    - "stay_away_home_distance": ${ stay_away_home_distance }
+
+    - "stay_away_locations": ${ order_stay_away_places }
+    - "stay_away_petitioners_job": ${ stay_away_job }
+    - "stay_away_petitioners_job_address": ${ stay_away_job_address }
+    - "stay_away_petitioners_job_distance": ${ stay_away_job_distance }
+    - "stay_away_petitioners_school": ${ stay_away_school }
+    - "stay_away_petitioners_school_address": ${ stay_away_school_address }
+    - "stay_away_petitioners_school_distance": ${ stay_away_school_distance }
+    - "stay_away_children_school": ${ stay_away_childrens_school }
+    - "stay_away_children_school_address": ${ stay_away_childrens_school_address }
+    - "stay_away_children_school_distance": ${ stay_away_childrens_school_distance }
+
+    - "stay_away_other_location": ${ other_places_to_stay_away_from.there_are_any }
+    - "stay_away_other_location_description": ${ other_places_to_stay_away_from[0].name }
+    - "stay_away_other_location_address": ${ other_places_to_stay_away_from[0].address }
+    - "stay_away_other_location_distance": ${ other_places_to_stay_away_from[0].distance }
+
+    - "stay_away_another_place": ${ len(other_places_to_stay_away_from) > 1 }
+    - "stay_away_another_place_description": ${ other_places_to_stay_away_from[1].name }
+    - "stay_away_another_place_address": ${ other_places_to_stay_away_from[1].address }
+    - "stay_away_another_place_distance": ${ other_places_to_stay_away_from[0].distance }
+
+    - "stay_away_exceptions": ${ places_to_stay_away_from_exceptions }
+    - "no_contact_locations": ${ len(no_contact_places) > 0 }
+    - "not_contact_any": ${ len(no_contact_places) > 0 and len(can_contact_places) == 0 }
+    - "can_contact_some": ${ len(can_contact_places) > 0 }
+    - "locations_respondent_can_contact":
+    - "no_contact_exceptions": ${ places_not_to_contact_exceptions }
+
+    - "respondent_not_to_interfere_with_vehicles": ${ order_other_short_term_protections['not bother vehicle'] }
+    - "respondent_no_controlled_substances": ${ order_other_short_term_protections['not use substances'] }
+
+
+    - "give_essential_personal_items": ${ temporary_possession_of_personal_items.any_true() }
+    - "give_essential_house_keys": ${ temporary_possession_of_personal_items['house keys'] }
+    - "give_essential_garage_door_opener": ${ temporary_possession_of_personal_items['garage door opener'] }
+    - "give_essential_mailbox_keys": ${ temporary_possession_of_personal_items['mailbox keys'] }
+    - "give_essential_clothing": ${ temporary_possession_of_personal_items['clothes'] }
+    - "give_essential_medicine": ${ temporary_possession_of_personal_items['medicine'] }
+    - "give_essential_childrens_belongings": ${ temporary_possession_of_personal_items['childrens belongings'] }
+    - "give_essential_childrens_medicine": ${ temporary_possession_of_personal_items['childrens medicine'] }
+    - "give_essential_toiletries": ${ temporary_possession_of_personal_items['toiletries'] }
+
+    - "give_essential_medi_care_caid_coupons": ${ posess_medicare_medicaid_coupons }
+    - "give_essential_food_stamps": ${ possess_food_stamps }
+
+    - "give_essential_pets": ${ order_possess_pet }
+    - "give_essential_pets_names": ${ possess_pet_name_and_type }
+
+    - "give_essential_birth_certificates": ${ possess_birth_certificates }
+    - "give_essential_birth_certificates_for": ${ birth_certicate_names }
+    - "give_essential_passports": ${ possess_passports }
+    - "give_essential_passports_belonging_to": ${ passport_names }
+    - "give_essential_immigration_docs": ${ possess_immigration_docs }
+    - "give_essential_immigration_docs_belonging_to": ${ immigration_docs_names }
+    - "give_essential_ancsa_corp_id": ${ possess_ancsa }
+    - "give_essential_tribal_enrollment_card": ${ possess_tribal_card }
+    - "give_essential_certificate_of_indian_blood": ${ possess_indian_blood_cert }
+    - "give_essential_other": ${ possess_other }
+    - "give_essential_other_description": ${ possess_other_description }
+
+    - "order_spousal_support": ${ order_spousal_support }
+    - "spousal_support_amount_and_reason": |
+        % if spousal_support_needed:
+        ${ petitioners_as_first_person_subject }  ${ 'needs' if petitioner_group == 'one person' else 'need' } ${ currency(spousal_support_needed) } each month because ${ spousal_support_needed_reason }
+        % else:
+        I need spousal support because ${ spousal_support_needed_reason }
+        % endif
+
+    - "respondent_not_sell_personal_property": ${ order_other_short_term_protections['not bother property'] }
+    - "other_short_term_protections": ${ order_other_short_term_protections }
+    - "other_short_term_protections_description": ${ order_other_short_term_protections_description }
+
+    - "respondent_not_use_deadly_weapon": ${ order_other_long_term_protections['not use or possess deadly weapon'] }
+    - "respondent_surrender_firearms": ${ order_other_long_term_protections['surrender firearm'] }
+    - "respondent_pay_attorney_fees": ${ all_attorney_fees }
+    - "respondent_pay_costs_of_case": ${ order_costs_and_fees }
+    - "respondent_pays_cost_of_case_to_name": ${ costs_and_fees_who_to_pay }
+    - "case_costs_and_fees": ${ costs_and_fees_amount }
+    - "respondent_pays_petitioners_expenses": ${ other_expenses.there_are_any() }
+    - "person_to_be_reimbursed_for_expenses": ${ other_expenses[0].who_to_pay }
+    - "expenses_type": ${ other_expenses[0].expense_type }
+    - "expenses_amount": ${ other_expenses[0].amount }
+    - "person1_to_be_reimbursed_for_expenses": ${ other_expenses[1].who_to_pay }
+    - "expenses1_type": ${ other_expenses[1].expense_type }
+    - "expenses1_amount": ${ other_expenses[1].amount }
+    - "person2_to_be_reimbursed_for_expenses": ${ other_expenses[2].who_to_pay }
+    - "expenses2_type": ${ other_expenses[2].expense_type }
+    - "expenses2_amount": ${ other_expenses[2].amount }
+    - "person3_to_be_reimbursed_for_expenses": ${ other_expenses[3].who_to_pay }
+    - "expenses3_type": ${ other_expenses[3].expense_type }
+    - "expenses3_amount": ${ other_expenses[3].amount }
+    - "respondent_enroll_in_program": ${ respondent_enroll_in_program }
+    - "respondent_enroll_in_batterer_program": ${ order_other_long_term_protections['DVIPA'] }
+    - "respondent_enroll_in_substance_use_program": ${ order_other_long_term_protections['substance abuse program']}
+    - "order_other_long_term_protections": ${ order_other_long_term_protections['other'] }
+    - "other_long_term_protections_description": ${ other_long_term_protections_description }
+    - "petitioner_is_not_available": ${ showifdef('petitioners_unavailable_times', '') != '' }
+    - "petitioners_unavailable_times": ${ petitioners_unavailable_times }
+    - "petitioners_request_hearing_by_phone_zoom": ${ petitioners_request_hearing_by_phone_zoom }
+    - "petitions_virtual_hearing_attend_reason": ${ petitions_virtual_hearing_attend_reason }
+
+    - "users_request_temporary_physical_custody": ${ order_temporary_custody }
+    - "custody_children_name": ${ children[0] }
+    - "custody_children_birthdate": ${ children[0].birthdate.format_date('long') }
+    - "custody_children_relationship_to_plaintiff": ${ children[0].relationship_to_petitioner }
+    - "custody_children_relationship_to_respondent": ${ children[0].relationship_to_respondent }
+    - "custody_children1_name": ${ children[1] }
+    - "custody_children1_birthdate": ${ children[1].birthdate.format_date('long') }
+    - "custody_children1_relationship_to_plaintiff": ${ children[1].relationship_to_petitioner }
+    - "custody_children1_relationship_to_respondent": ${ children[1].relationship_to_respondent }
+    - "custody_children2_name": ${ children[2] }
+    - "custody_children2_birthdate": ${ children[2].birthdate.format_date('long') }
+    - "custody_children2_relationship_to_plaintiff": ${ children[2].relationship_to_petitioner }
+    - "custody_children2_relationship_to_respondent": ${ children[2].relationship_to_respondent }
+    - "custody_children3_name": ${ children[3] }
+    - "custody_children3_birthdate": ${ children[3].birthdate.format_date('long') }
+    - "custody_children3_relationship_to_plaintiff": ${ children[3].relationship_to_petitioner }
+    - "custody_children3_relationship_to_respondent": ${ children[3].relationship_to_respondent }
+    - "custody_children4_name": ${ children[4] }
+    - "custody_children4_birthdate": ${ children[4].birthdate.format_date('long') }
+    - "custody_children4_relationship_to_plaintiff": ${ children[4].relationship_to_petitioner }
+    - "custody_children4_relationship_to_respondent": ${ children[4].relationship_to_respondent }
+    - "custody_children5_name": ${ children[5] }
+    - "custody_children5_birthdate": ${ children[5].birthdate.format_date('long') }
+    - "custody_children5_relationship_to_plaintiff": ${ children[5].relationship_to_petitioner }
+    - "custody_children5_relationship_to_respondent": ${ children[5].relationship_to_respondent }
+    - "children_lived_in_alaska_past_6_months": ${ jurisdiction }
+    - "who_has_children_now": ${ who_has_children_now  }
+    - "name_of_person_who_has_children_now": ${ person_who_has_children_now }
+
+    - "custody_row_child": ${ custody_table_rows[0]['child'] }
+    - "custody_row_state": ${ custody_table_rows[0]['state'] }
+    - "custody_row_case_number": ${ custody_table_rows[0]['case_number'] }
+    - "custody_row_granted_to": ${ custody_table_rows[0]['granted_to'] }
+    - "custody_row1_child": ${ custody_table_rows[1]['child'] }
+    - "custody_row1_state": ${ custody_table_rows[1]['state'] }
+    - "custody_row1_case_number": ${ custody_table_rows[1]['case_number'] }
+    - "custody_row1_granted_to": ${ custody_table_rows[1]['granted_to'] }
+    - "custody_row2_child": ${ custody_table_rows[2]['child'] }
+    - "custody_row2_state": ${ custody_table_rows[2]['state'] }
+    - "custody_row2_case_number": ${ custody_table_rows[2]['case_number'] }
+    - "custody_row2_granted_to": ${ custody_table_rows[2]['granted_to'] }
+    - "custody_row3_child": ${ custody_table_rows[3]['child'] }
+    - "custody_row_state_3": ${ custody_table_rows[3]['state'] }
+    - "custody_row3_case_number": ${ custody_table_rows[3]['case_number'] }
+    - "custody_row3_granted_to": ${ custody_table_rows[3]['granted_to'] }
+    - "custody_row4_child": ${ custody_table_rows[4]['child'] }
+    - "custody_row4_state": ${ custody_table_rows[4]['state'] }
+    - "custody_row4_case_number": ${ custody_table_rows[4]['case_number'] }
+    - "custody_row4_granted_to": ${ custody_table_rows[4]['granted_to'] }
+
+    - "visitation_schedule_and_exchange_details": ${ visitation_schedule_ }
+      
+    - "order_child_support": ${ order_child_support }
+    - "pay_child_support_to_name": ${ person_to_get_child_support }
+    - "respondents_job": ${ respondents_job }
+    - "respondents_employer_name": ${ respondents_employer_name }
+    - "respondents_monthly_take_home_pay_amount": ${ respondents_monthly_take_home_pay_amount }
+    - "how_respondent_should_pay_child_support": ${ child_support_payment_method }
+
+    - "open_cases_type": ${ all_open_cases[0].case_type }
+    - "open_cases_court_location": ${ all_open_cases[0].court_location }
+    - "open_cases_litigants": ${ all_open_cases[0].person_involved }
+    - "open_cases1_type": ${ all_open_cases[1].case_type }
+    - "open_cases1_court_location": ${ all_open_cases[1].court_location }
+    - "open_cases1_litigants": ${ all_open_cases[1].person_involved }
+    - "open_cases2_type": ${ all_open_cases[2].case_type }
+    - "open_cases2_court_location": ${ all_open_cases[2].court_location }
+    - "open_cases2_litigants": ${ all_open_cases[2].person_involved }
+
+    - "other_cases_type": ${ other_cases[0].case_type }
+    - "other_cases_court_location": ${ other_cases[0].court_location }
+    - "other_cases1_type": ${ other_cases[1].case_type }
+    - "other_cases1_court_location": ${ other_cases[1].court_location }
+    - "other_cases2_type": ${ other_cases[2].case_type }
+    - "other_cases2_court_location": ${ other_cases[2].court_location }
+    - "other_cases3_type": ${ other_cases[3].case_type }
+    - "other_cases3_court_location": ${ other_cases[3].court_location }
+
+
+    - "police_help_with_home": ${ police_help_with_temporary_possession }
+    - "police_help_with_vehicle": ${ police_help_with_vehicle_possession }
+    - "police_help_with_help_with_personal_items": ${ help_get_items or order_help_possess_pet or help_get_documents }
+    - "police_help_get_custody": ${ help_get_children_from_someone }
+    - "temporary_custody_to_name": ${ person_law_enforcement_give_kids_to }
+    - "police_go_with_respondent_to_residence": ${ police_accompany_respondent_to_collect_things }
+    - "respondent_one_time_collecting_things_address": ${ police_accompany_respondent_to_collect_things_address }
+    - "respondent_items_to_collect": ${ respondents_things }
+    - "respondent_items_to_collect__1": ${ respondents_things }
+
+
+
+
+    - "respondents_name_and_aliases": ${ other_parties[0] }
+    - "respondents_address_block": |
+        % if other_parties[0].age_in_years() < 18 and not other_parties[0].address_known and knows_adult_for_respondent and not adult_for_respondent_address_unknown:
+        ${ adult_for_respondent.address.block() } (parent or guardian)
+        % else:
+        % if other_parties[0].address_known:
+        ${ other_parties[0].address.block() }
+        % endif
+        % endif
+    - "respondents_phone_number": |
+        ${ other_parties[0].phone_number } (cell)
+        ${ other_parties[0].other_number }
+        (${ other_parties[0].other_number_other })
+        % if other_parties[0].age_in_years() < 18:
+        ${ adult_for_respondent.phone_number } (parent/guardian cell)
+        ${ adult_for_respondent.other_number } (parent/guardian other)
+        % endif
+    - "respondents_email": |
+        ${ other_parties[0].email }
+        % if other_parties[0].age_in_years() < 18:
+        ${ adult_for_respondent.email } (petitioner/guardian)
+        % endif
+    - "respondents_employer": |
+        ${ other_parties[0].employer }
+        % if other_parties[0].age_in_years() < 18:
+        ${ adult_for_respondent.employer } (parent/guardian)
+        % endif
+    - "petitioners_using_dv128": ${ petitioners_using_dv128 }
+    - "petitioners_safe_mailing_address_block": |
+        % if petitioners_using_dv128:
+        Confidential - See form DV-128
+        % else:
+        % if advocate_is_contact_person:
+        ${ advocate.address.on_one_line() }
+        % else:
+        ${ users[0].mailing_address.on_one_line() }
+        % endif
+        % endif
+    - "petitioners_cell_phone_number": |
+        % if showifdef('court_main_phone_confidential', False):
+        Confidential - See form DV-128
+        % else:
+        % if advocate_is_contact_person:
+        ${ advocate.phone_number }
+        % else:
+        ${ users[0].phone_number }
+        % endif
+        % endif
+    - "petitioners_other_phone": |
+        % if showifdef('court_other_phone_confidential', False):
+        Confidential - See form DV-128
+        % else:
+        % if advocate_is_contact_person:
+        ${ advocate.other_number }
+        % else:
+        ${ users[0].other_number }
+        % endif
+        % endif
+    - "petitioners_email": |
+        % if showifdef('court_email_confidential', False):
+        Confidential - See form DV-128
+        % else:
+        % if advocate_is_contact_person:
+        ${ advocate.email }
+        % else:
+        ${ users[0].email }
+        % endif
+        % endif
+    - "petitioners_truefiling_exempt" : False
+    - "petitioners_name__2": ${ users[0] }
 ---
 attachment:
   name: Sexual Assault Protective Order Petition
@@ -2839,9 +3125,9 @@ attachment:
     - "petitioners": ${ users[0] }
     - "petitioners_birthdate": ${ users[0].birthdate }
     - "petitioners_is_child": ${ users[0].age_in_years() < 18 }
-    - "docket_number": something
-    - "advocate_name__1": ${ advocate.name }
-    - "advocate_birthdate__1": ${ advocate.birthdate }
+    - "docket_number": ""
+    - "advocate_name": ${ advocate.name }
+    - "advocate_birthdate": ${ advocate.birthdate }
     - "petitioners_advocate_relationship": |
         % if showifdef('users[0].relationship_to_advocate', '') == 'other':
         ${ showifdef('users[0].relationship_to_advocate_other', '') }
@@ -3024,9 +3310,9 @@ attachment:
     - "petitioners": ${ users[0] }
     - "petitioners_birthdate": ${ users[0].birthdate }
     - "petitioners_is_child": ${ users[0].age_in_years() < 18 }
-    - "docket_number": something
-    - "advocate_name__1": ${ advocate.name }
-    - "advocate_birthdate__1": ${ advocate.birthdate }
+    - "docket_number": ""
+    - "advocate_name": ${ advocate.name }
+    - "advocate_birthdate": ${ advocate.birthdate }
     - "petitioners_advocate_relationship": |
         % if showifdef('users[0].relationship_to_advocate', '') == 'other':
         ${ showifdef('users[0].relationship_to_advocate_other', '') }

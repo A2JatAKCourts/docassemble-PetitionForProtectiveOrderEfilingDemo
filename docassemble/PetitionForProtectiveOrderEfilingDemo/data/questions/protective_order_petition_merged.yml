@@ -1,4 +1,5 @@
 comment: |
+  2026-12-28 add petitioner_first_person_subject to id: petitioner language helper variables
   2026-12-24 #250 "freezing" because nowhere to go after lawyer upload or lawyer doesn't want to upload now - fixed but waiting for language for place holder question lawyer upload later #274
   2026-12-24 #291 #252 uploading exhibits, only documents not pages of documents
   2026-12-23 #298 & #215 Start over bug #289 phone numbers missing validation - thank you claude #277 capitalize respondent name in birthdate question
@@ -525,6 +526,7 @@ code: |
     petitioner_personal_pronoun = 'you'
     petitioner_possessive_pronoun = 'your'
     petitioner_first_person_possessive = 'my'
+    petitioner_first_person_subject = 'I'
     petitioners_as_object = 'you'
     petitioners_as_subject = 'I'
     petitioners_as_first_person_object = 'me'
@@ -534,6 +536,7 @@ code: |
     petitioner_personal_pronoun = users[0].name.familiar()
     petitioner_possessive_pronoun = f"{petitioner_personal_pronoun}'s"
     petitioner_first_person_possessive = petitioner_possessive_pronoun
+    petitioner_first_person_subject = petitioner_personal_pronoun
     petitioners_as_object = petitioner_personal_pronoun
     petitioners_as_subject = petitioner_personal_pronoun
     petitioners_as_first_person_object = petitioner_personal_pronoun
@@ -543,6 +546,7 @@ code: |
     petitioner_personal_pronoun = 'the children'
     petitioner_possessive_pronoun = "the children's"
     petitioner_first_person_possessive = "the children's"
+    petitioner_first_person_subject = 'the children'
     petitioners_as_object = 'the children'
     petitioners_as_subject = 'the children'
     petitioners_as_first_person_object = 'the children'
@@ -552,6 +556,7 @@ code: |
     petitioner_personal_pronoun = 'you'
     petitioner_possessive_pronoun = 'your'
     petitioner_first_person_possessive = 'my'
+    petitioner_first_person_subject = 'I'
     petitioners_as_subject = 'we'
     petitioners_as_first_person_possessive = 'our'
 
