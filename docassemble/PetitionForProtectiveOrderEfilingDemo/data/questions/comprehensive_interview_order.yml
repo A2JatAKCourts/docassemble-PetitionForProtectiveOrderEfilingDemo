@@ -1,5 +1,5 @@
 comment: |
-  2026-12-29 changed family relationship question for children GH# 185s
+  2026-12-29 #259 added its free to file a protective order, changed family relationship question for children GH# 185
   2026-12-28 added one child open case custody order applies to that child, one child custody order applies to that child, custody order is complete, another custody order, added all_open_cases (open dv criminal cases + open cases for the DV-100 pdf)
   2026-12-27 can contact place list - thank you Claude!, add 2 missing vehicle and controlled substances questions, added petitioner_first_person_subject to temporary possession of petitioners residence fields
   2026-12-24 #265 checkbox I want instead of yesnoradio question #266 Temporary possession of pets: script sets order_possess_pet Yes if possess_pet_name_and_type has text.#271, Change pronoun variables in temporary possession of petitioners residence fields #283.
@@ -232,7 +232,7 @@ subquestion: |
 
   <h2 class="h4 da-no-outline">When you are finished</h2>
   <ul>
-  <li>You can file your completed petition with the court.</li>
+  <li>You can file your completed petition with the court for free.</li>
   <li>Prepare to attend a hearing if the court requires it.</li>
   </ul>
 script: |
@@ -1327,7 +1327,7 @@ fields:
     required: False
   - Certificate of Indian blood: possess_indian_blood_cert
     datatype: yesno
-  - "Medicare/Medicaid coupons": posess_medicare_medicaid_coupons
+  - "Medicare/Medicaid coupons": possess_medicare_medicaid_coupons
     datatype: yesno
     required: False
   - "SNAP": possess_food_stamps
@@ -1344,11 +1344,11 @@ fields:
     required: False
     label above field: True
     # js show if: |
-    #   val('possess_birth_certificates') || val('possess_passports') || val('possess_immigration_docs') || val('possess_ancsa') || val('possess_tribal_card') || val('possess_indian_blood_cert') || val('posess_medicare_medicaid_coupons') || val('possess_food_stamps') || val('possess_other')
+    #   val('possess_birth_certificates') || val('possess_passports') || val('possess_immigration_docs') || val('possess_ancsa') || val('possess_tribal_card') || val('possess_indian_blood_cert') || val('possess_medicare_medicaid_coupons') || val('possess_food_stamps') || val('possess_other')
   - note: |
       If you do not ask for help now, and ${ petitioners_as_object } ${ 'needs' if petitioner_group == 'one person' else 'need' } it later, you will have to file new paperwork to ask the judge and may have to come back to court.
     # js show if: |
-    #   val('possess_birth_certificates') || val('possess_passports') || val('possess_immigration_docs') || val('possess_ancsa') || val('possess_tribal_card') || val('possess_indian_blood_cert') || val('posess_medicare_medicaid_coupons') || val('possess_food_stamps') || val('possess_other')
+    #   val('possess_birth_certificates') || val('possess_passports') || val('possess_immigration_docs') || val('possess_ancsa') || val('possess_tribal_card') || val('possess_indian_blood_cert') || val('possess_medicare_medicaid_coupons') || val('possess_food_stamps') || val('possess_other')
 ---
 ---
 # github issue delete get law enforcement assistance for temporary possession of items and pets
@@ -1702,6 +1702,8 @@ subquestion: |
 fields:
   - Costs and fees: order_costs_and_fees
     datatype: yesnowide
+    help: |
+      It is free to file a protective order.
   - How much?: costs_and_fees_amount
     datatype: currency
     show if: order_costs_and_fees
