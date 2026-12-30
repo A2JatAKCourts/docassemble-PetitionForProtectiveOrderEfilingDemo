@@ -1,4 +1,5 @@
 comment: |
+  2026-12-30 GH issues 246 309 download screen and email language,  274 upload eoa later, 310 patience screen, 
   2026-12-29  synced with efiling demo yml question about generic in exhibits though synchronized approved standardized attachments, residence corrections, and selected demo settings.
   Kept comprehensive routing, server efiling switch, active filer aliases, commented lawyer test default, and merged download screens.
   TODO test exhibit uploads on the comprehensive server; restored generic object declaration on initial exhibit question.
