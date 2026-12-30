@@ -242,8 +242,9 @@ code: |
   else:
     demo_interview_order
   efiling_step_done
-  if efile_attempted and efile_resp.response_code == 200:
-    next_steps_screen
+  ak_patience_assembling
+  # if efile_attempted and efile_resp.response_code == 200:
+  #   next_steps_screen
   protective_order_petition_download
 ---
 id: demo interview order
@@ -2030,10 +2031,21 @@ fields:
 ---
 id: lawyers upload eoa later
 question: |
-  Placeholder question for lawyers to upload their Entry of Appearance later
+  Upload your Entry of Appearance later
 subquestion: |
-  You can upload your Entry of Appearance later.
+  If you choose not to file an Entry of Appearance (EOA) now, you must file an EOA in the case once the court case is created.
 continue button field: lawyers_upload_eoa_later
+---
+comment: |
+  as needed, we can also use this to make it clear there may be a delay before download screen. Especially important if you go right from a substantive question to download screen.
+id: patience, assembling
+continue button field: ak_patience_assembling
+question: |
+ Almost done
+subquestion: |
+ After you tap **Next**, it may take a few minutes to finish putting together documents.
+
+  You **do not need** to refresh your screen. Hang in there!
 ---
 id: next steps
 question: |
@@ -2068,12 +2080,15 @@ prevent going back: True
 question: |
   All done
 subquestion: |
-  Thank you ${users}. Your form has been sent to the court.
+  Form-Builder sent your documents to the court. Keep a copy of your forms. You cannot get them through the Form-Builder later.
 
-  Your Bundle ID is ${ efile_resp.data['envelopeId'] }.
-  Write this number down and use it when asking the court about this filing.
+  Your bundle ID is: ${ efile_resp.data['envelopeId'] }.
+  
+  We will send you an email with this number and information about next steps.
 
-  Use the options on this page to view, download and send your form.
+  If you sent your documents when the court is closed, court staff may not look at them until the court is open. Find your court’s hours in the Court Directory.
+
+  For more information see the [Domestic Violence, Stalking or Sexual Assault](https://ak-courts.info/dv) webpage.
 
   ${ al_user_bundle.download_list_html() }
 
@@ -2098,26 +2113,38 @@ question: |
   % if efile_attempted and efile_resp.response_code == 200:
   All done
   % elif efile_attempted:
-  Something went wrong delivering your form
+  Form-Builder did not send your documents to the court
   % else:
   Your documents are complete
   % endif
 subquestion: |
   % if efile_attempted and efile_resp.response_code == 200:
-  Thank you ${users}. Your petition has been sent to the court.
-
-  Your Bundle ID is ${ efile_resp.data['envelopeId'] }.
+  Form-Builder sent your documents to the court.
+  
+  % endif 
+  Keep a copy of your forms. You cannot get them through the Form-Builder later.
+  % if efile_attempted and efile_resp.response_code == 200:
+  Your bundle ID is: ${ efile_resp.data['envelopeId'] }.
   Write this number down and use it when asking the court about this filing.
+
+  We will send you an email with this number and information about next steps.
+
+  If you sent your documents when the court is closed, court staff may not look at them until the court is open. Find your court’s hours in the [Court Directory](https://ak-courts.info/dir).
+
+  For more information see the [Domestic Violence, Stalking or Sexual Assault](https://ak-courts.info/dv) webpage.
   % else:
   % if efile_attempted and efile_resp.response_code != 200:
-  Something went wrong delivering your petition to the court. You will have to send
-  it to the court manually.
+  Form-Builder did not send your documents to the court. This is a technical issue.
+
+  You can file your saved documents through [TrueFiling](http://courts.alaska.gov/efile). If you are exempt from TrueFiling you can submit them to your court in person. Read about [being exempt from TrueFiling](https://courts.alaska.gov/efile/#use).
+
+  For more information about TrueFiling call:
+
+  * (907) 264-8212
+  * toll free (866) 279-0851
   % endif
   % endif
 
-  You can view, download, or email your documents.
-
-  You cannot get them from the Form-Builder later.
 
   ${ al_user_bundle.download_list_html() }
 
@@ -2135,17 +2162,30 @@ action buttons:
 ---
 template: email_confirmation
 subject: |
-  Your documents were submitted.
+  Form-Builder sent your documents to the court
 content: |
   ${ advocate.name if advocate_is_contact_person else users[0].name },
 
+  ### Documents
+  
   Form-Builder sent your documents to the court.
   
-  Your Bundle ID is {{ envelope_id }}. 
+  Your Bundle ID is: {{ envelope_id }}. 
 
-  Once the court accepts your filing, you will get another email that tells you your official case number. If you need to talk to court staff about your case, it is important to know your case number.
+  Once the court accepts your filing, you will get another email with your case number. It is important to know your case number.
 
-  If you sent your documents when the court is closed, the court may not look at them until the court is open. Find your court's hours: [Court Directory](https://ak-courts.info/dir).
+  If you sent your documents when the court is closed, court staff may not look at them until the court is open. Find your court’s hours in the [Court Directory](https://ak-courts.info/dir).
+
+  ### Next Steps
+
+  Some courts hold a hearing for 20-day (ex-parte) petitions. Other courts do not.
+
+    * If your court holds a hearing: The court will call you for the hearing. The judge will grant or deny your petition at the hearing. Keep your phone charged and with you. If you miss the call, the judge may deny your petition.
+    * If your court does not hold a hearing: The judge will decide to grant or deny your petition based only on what you wrote. The court will tell you the decision.
+
+  If the court schedules a long-term hearing, you will get a notice about the date and time.
+
+  For more information see the [Domestic Violence, Stalking or Sexual Assault](https://ak-courts.info/dv) webpage.
 
   Do not reply to this email.
 ---
