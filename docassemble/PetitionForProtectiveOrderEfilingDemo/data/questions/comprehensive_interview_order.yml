@@ -1,4 +1,5 @@
 comment: |
+  2026-12-30 #300 instructions for What happened.replaced hardest part done w a few sections left #286
   2026-12-29 added race to respondent descriptors #287 vehicle type and any add-ons #259 added its free to file a protective order, changed family relationship question for children GH# 185
   2026-12-28 added one child open case custody order applies to that child, one child custody order applies to that child, custody order is complete, another custody order, added all_open_cases (open dv criminal cases + open cases for the DV-100 pdf)
   2026-12-27 can contact place list - thank you Claude!, add 2 missing vehicle and controlled substances questions, added petitioner_first_person_subject to temporary possession of petitioners residence fields
@@ -165,7 +166,7 @@ code: |
   custody_table_rows
   all_open_cases
 
-  hardest_part_done
+  few_sections_left
   respondent_contact_info_collected
   other_parties_aliases
   other_parties[0].building_type
@@ -641,7 +642,7 @@ id: Petitioner describes domestic violence or sexual assault
 question: |
   What happened?
 subquestion: |
-  Describe the ${ "domestic violence" if not no_domestic_violence_relationship else "sexual assault" }. You can list more than one incident.  This is your chance to tell the judge everything that happened.  If you do not write about something that happened here, you may not be able to tell the judge about it later.   For each instance, describe as well as you can:
+  Describe the ${ "domestic violence" if not no_domestic_violence_relationship else "sexual assault" }. This is your chance to tell the judge everything that happened.  If you do not write about something that happened here, you may not be able to tell the judge about it later.   For each instance, describe as well as you can:
 
     * What happened?
     * When did it happen?
@@ -650,10 +651,12 @@ subquestion: |
     * Were any children involved and, if so, how?
     % endif
     * Were there any injuries?
+    * You can list more than one incident in the box below.
 
 fields:
   - Describe what happened: sexual_assault_domestic_violence_incident
     input type: area
+    label above field: True
 ---
 id: Petitioner describes stalking incidents
 question: |
@@ -2138,7 +2141,7 @@ fields:
       - "No, I do not know of another case.": False
 ---
 question: |
-  You have done the hardest part
+  A few sections left
 subquestion: |
   The rest of the questions ask for contact information for you and ${ respondent_name }.
 
@@ -2146,7 +2149,7 @@ subquestion: |
 
   Law enforcement uses this information to help find ${ respondent_name }. After law enforcement gives ${ respondent_name } a copy of the protective order, it is a crime for ${ respondent_name } to violate the order. If you do not know an answer, you can leave it blank. It does not affect the judge's decision.
 
-continue button field: hardest_part_done
+continue button field: few_sections_left
 ---
 
 ---
