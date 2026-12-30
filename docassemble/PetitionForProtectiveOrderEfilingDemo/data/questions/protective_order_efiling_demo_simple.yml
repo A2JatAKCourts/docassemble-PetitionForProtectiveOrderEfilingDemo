@@ -1,5 +1,5 @@
 comment: |
-  2026-12-30 GH issues 246 309 download screen and email language,  274 upload eoa later, 310 patience screen, 
+  2026-12-30 added preview and signature screens,GH issues 246 309 download screen and email language,  274 upload eoa later, 310 patience screen, 
   2026-12-29 , updated attachment blocks after syning with DV-127 Standardized DV-100s attachment blocks
   2026-12-27-28 dv-100 attachment block, added petitioner_first_person_subject to temporary possession of petitioners residence fields 
   2026-12-25 next_steps only if efiling successfully submitted.
@@ -242,10 +242,11 @@ code: |
     comprehensive_interview_order
   else:
     demo_interview_order
-  efiling_step_done
   ak_patience_assembling
-  # if efile_attempted and efile_resp.response_code == 200:
-  #   next_steps_screen
+  protective_order_petition_preview_question
+  basic_questions_signature_flow
+  signature_date
+  efiling_step_done
   protective_order_petition_download
 ---
 id: demo interview order
@@ -2048,6 +2049,38 @@ subquestion: |
 
   You **do not need** to refresh your screen. Hang in there!
 ---
+id: preview protective_order_petition
+question: |
+  Preview your documents
+subquestion: |
+  Here are the documents you have completed.
+
+  ${ al_court_bundle.as_pdf(key='preview') }
+
+  Open the preview in a new tab to check your documents.
+
+  Return to this interview tab to continue.
+continue button field: protective_order_petition_preview_question
+---
+code: |
+  signature_choice = "typed_signature"
+  saw_signature_choice = True
+
+  if who_needs_the_order == 'lawyer':
+    signature_fields = []
+  elif advocate_is_contact_person:
+    signature_fields = ["advocate.signature"]
+  else:
+    signature_fields = ["users[0].signature"]
+---
+generic object: ALIndividual
+id: typed signature question
+question: |
+  ${ x }, sign by typing your name below
+fields:
+  - ${ al_typed_signature_prefix }: x.typed_signature
+    required: True
+---
 id: next steps
 question: |
   Next steps
@@ -2531,8 +2564,8 @@ attachment:
       - "truefiling": True
       - "other_no_notary_reason_checked": False
       - "other_no_notary_reason": ${""}
-      - "signature_date": ${ today() }
-      - "Signature_0": /s/ ${ users[0] }
+      - "filer_signature_date": ${ signature_date if i == 'final' and who_needs_the_order != 'lawyer' else '' }
+      - "filer_signature": ${ (advocate if advocate_is_contact_person else users[0]).signature_if_final(i) if who_needs_the_order != 'lawyer' else '' }
       - "signature_location": E-signed on the court's portal at ${ court_location } Alaska
       - "users_safe_mailing_address": |
          % if petitioners_using_dv128:
@@ -2581,9 +2614,7 @@ attachment:
       - "case_number": ${ docket_number }
       - "petitioners_name": ${ users[0] }
       - "respondent_name": ${ other_parties[0] }
-      - "petitioner_contact": True
-      - "respondent_contact": False
-      - "other": False
+      - "filer_role": "petitioner"
       - "other_contact_person_role": ""
       - "filer_name": |
           % if advocate_is_contact_person:
@@ -2620,16 +2651,10 @@ attachment:
           ${ advocate.confidential_address.block() }
           % else:
           ${ users[0].confidential_address.block() }
-          % endif
-      - "filer_signature_date": ${ today() }
-      - "filer_signature": |
-          ${ user.signature }
-      - "filer_name__2": |
-          % if advocate_is_contact_person:
-          ${ advocate }
-          % else:
-          ${ users[0] }
-          % endif
+            % endif
+      - "filer_signature_date": ${ signature_date if i == 'final' and who_needs_the_order != 'lawyer' else '' }
+      - "filer_signature": ${ (advocate if advocate_is_contact_person else users[0]).signature_if_final(i) if who_needs_the_order != 'lawyer' else '' }
+      - "filer_signature_name": ${ (advocate.typed_signature if advocate_is_contact_person else users[0].typed_signature) if i == 'final' and who_needs_the_order != 'lawyer' else '' }
 ---
 ---
 attachment:
@@ -3038,9 +3063,9 @@ attachment:
     - "exempt_from_truefiling": False
     - "exempt_from_truefiling_signature": ""
     - "exempt_from_truefiling_name": ""
-    - "certificate_of_service_signature_date": ""
-    - "certificate_of_service_signature": ""
-    - "certificate_of_service_name": ""
+    - "filer_signature_date": ${ signature_date if i == 'final' and who_needs_the_order != 'lawyer' else '' }
+    - "filer_signature": ${ (advocate if advocate_is_contact_person else users[0]).signature_if_final(i) if who_needs_the_order != 'lawyer' else '' }
+    - "filer_signature_name": ${ (advocate.typed_signature if advocate_is_contact_person else users[0].typed_signature) if i == 'final' and who_needs_the_order != 'lawyer' else '' }
 
 ---
 attachment:
@@ -3547,10 +3572,11 @@ attachment:
     - "exempt_from_truefiling": False
     - "exempt_from_truefiling_signature": ""
     - "exempt_from_truefiling_name": ""
-    - "certificate_of_service_signature_date": ""
-    - "certificate_of_service_signature": ""
-    - "certificate_of_service_name": ""
+    - "filer_signature_date": ${ signature_date if i == 'final' and who_needs_the_order != 'lawyer' else '' }
+    - "filer_signature": ${ (advocate if advocate_is_contact_person else users[0]).signature_if_final(i) if who_needs_the_order != 'lawyer' else '' }
+    - "filer_signature_name": ${ (advocate.typed_signature if advocate_is_contact_person else users[0].typed_signature) if i == 'final' and who_needs_the_order != 'lawyer' else '' }
 
+---
 ---
 attachment:
   name: Sexual Assault Protective Order Petition
@@ -3775,9 +3801,9 @@ attachment:
     - "exempt_from_truefiling": False
     - "exempt_from_truefiling_signature": ""
     - "exempt_from_truefiling_name": ""
-    - "certificate_of_service_signature_date": ""
-    - "certificate_of_service_signature": ""
-    - "certificate_of_service_name": ""
+    - "filer_signature_date": ${ signature_date if i == 'final' and who_needs_the_order != 'lawyer' else '' }
+    - "filer_signature": ${ (advocate if advocate_is_contact_person else users[0]).signature_if_final(i) if who_needs_the_order != 'lawyer' else '' }
+    - "filer_signature_name": ${ (advocate.typed_signature if advocate_is_contact_person else users[0].typed_signature) if i == 'final' and who_needs_the_order != 'lawyer' else '' }
 ---
 attachment:
   name: Stalking Protective Order Petition
@@ -4007,9 +4033,9 @@ attachment:
     - "exempt_from_truefiling": False
     - "exempt_from_truefiling_signature": ""
     - "exempt_from_truefiling_name": ""
-    - "certificate_of_service_signature_date": ""
-    - "certificate_of_service_signature": ""
-    - "certificate_of_service_name": ""
+    - "filer_signature_date": ${ signature_date if i == 'final' and who_needs_the_order != 'lawyer' else '' }
+    - "filer_signature": ${ (advocate if advocate_is_contact_person else users[0]).signature_if_final(i) if who_needs_the_order != 'lawyer' else '' }
+    - "filer_signature_name": ${ (advocate.typed_signature if advocate_is_contact_person else users[0].typed_signature) if i == 'final' and who_needs_the_order != 'lawyer' else '' }
 ---
 attachments:
   variable name: exhibit_attachment.table_of_contents
