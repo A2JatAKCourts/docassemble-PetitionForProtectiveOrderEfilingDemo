@@ -2260,7 +2260,7 @@ attachment:
 attachment:
   name: DV-127 Confidential Law Enforcement Information Sheet
   filename: DV-127-Confidential-Law-Enforcement-Information-Sheet
-  pdf template file: dv-127_standardized.pdf
+  pdf template file: dv_127_confidential_law_enforcement_information_sheet.pdf
   variable name: dv_127_confidential_law_enforcement_information_sheet[i]
   skip undefined: True
   tagged pdf: True
@@ -2597,7 +2597,7 @@ attachment:
   filename: domestic_violence_protective_order_petition
   variable name: domestic_violence_protective_order_petition[i]
   skip undefined: True
-  pdf template file: dv-100-one_standardized_v2.pdf
+  pdf template file: dv_100_petition_for_domestic_violence_protective_order.pdf
   fields:
 
     # Caption and petitioner information
@@ -3008,7 +3008,7 @@ attachment:
   filename: protective_order_petition_multi
   variable name: domestic_violence_protective_order_petition_multi[i]
   skip undefined: True
-  pdf template file: dv-100-multi_standardized_v2.pdf
+  pdf template file: dv_100m_petition_for_domestic_violence_protective_order.pdf
   fields:
 
     # Caption and petitioner information
@@ -3518,7 +3518,7 @@ attachment:
   filename: sexual_assault_protective_order_petition
   variable name: sexual_assault_protective_order_petition[i]
   skip undefined: True
-  pdf template file: civ-750_standardized_v2.pdf
+  pdf template file: civ_750_petition_for_sexual_assault_protective_order.pdf
   fields:
 
     # Caption and parties
@@ -3745,7 +3745,7 @@ attachment:
   filename: stalking_protective_order_petition
   variable name: stalking_protective_order_petition[i]
   skip undefined: True
-  pdf template file: civ-752_standardized_v2.pdf
+  pdf template file: civ_752_petition_for_stalking_protective_order.pdf
   fields:
 
     # Caption and parties
