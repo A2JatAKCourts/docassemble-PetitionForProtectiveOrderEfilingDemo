@@ -1,5 +1,5 @@
 comment: |
-  2026-12-30 added preview and signature screens,GH issues 246 309 download screen and email language,  274 upload eoa later, 310 patience screen, 
+  2026-12-30 #312 edit validation code for no name for respondent and adult_for-responent, added preview and signature screens,GH issues 246 309 download screen and email language,  274 upload eoa later, 310 patience screen, 
   2026-12-29 , updated attachment blocks after syning with DV-127 Standardized DV-100s attachment blocks
   2026-12-27-28 dv-100 attachment block, added petitioner_first_person_subject to temporary possession of petitioners residence fields 
   2026-12-25 next_steps only if efiling successfully submitted.
@@ -662,7 +662,7 @@ fields:
     disable others: True
 validation code: |
   if respondent_name_known and not showifdef('other_parties[0].name.first') and (not showifdef('other_parties[0].name.middle') and not showifdef('other_parties[0].name.last')):
-    validation_error(word("You say you know the other person's name, please enter at least one name or say you do not know their name."))
+    validation_error(word("Enter a name or say you do not know their name."))
 ---
 id: respondent birthdate
 question: |
@@ -726,7 +726,7 @@ fields:
     disable others: True
 validation code: |
   if knows_adult_for_respondent and not showifdef('adult_for_respondent.name.first') and (not showifdef('adult_for_respondent.name.middle') and not showifdef('adult_for_respondent.name.last')):
-    validation_error(word("You say you know ${ respondent_name }'s parent or guardian's name, please enter at least one name or go back and say you do not know their name."))
+    validation_error(word("Enter at least one name or go back and say you do not know their name."))
 ---
 comment: |
   PETITION TYPE, COURT LOCATION
@@ -2067,7 +2067,7 @@ code: |
   saw_signature_choice = True
 
   if who_needs_the_order == 'lawyer':
-    signature_fields = []
+    signature_fields = ["lawyer_filing_signature"]
   elif advocate_is_contact_person:
     signature_fields = ["advocate.signature"]
   else:
