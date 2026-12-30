@@ -1,5 +1,5 @@
 comment: |
-  2026-12-29  #287 vehicle type and any add-ons #259 added its free to file a protective order, changed family relationship question for children GH# 185
+  2026-12-29 added race to respondent descriptors #287 vehicle type and any add-ons #259 added its free to file a protective order, changed family relationship question for children GH# 185
   2026-12-28 added one child open case custody order applies to that child, one child custody order applies to that child, custody order is complete, another custody order, added all_open_cases (open dv criminal cases + open cases for the DV-100 pdf)
   2026-12-27 can contact place list - thank you Claude!, add 2 missing vehicle and controlled substances questions, added petitioner_first_person_subject to temporary possession of petitioners residence fields
   2026-12-24 #265 checkbox I want instead of yesnoradio question #266 Temporary possession of pets: script sets order_possess_pet Yes if possess_pet_name_and_type has text.#271, Change pronoun variables in temporary possession of petitioners residence fields #283.
@@ -2172,6 +2172,8 @@ fields:
   - Hair color: other_parties[0].hair_color
     required: False
   - Sex: other_parties[0].sex
+    required: False
+  - Race: other_parties[0].race
     required: False
   - note: |
       Using your own words, briefly describe anything else that can help law enforcement identify ${respondent_name}
