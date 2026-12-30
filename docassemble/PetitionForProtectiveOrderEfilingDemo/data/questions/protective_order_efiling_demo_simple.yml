@@ -1,7 +1,7 @@
 comment: |
-  2026-12-30 #312 edit validation code for no name for respondent and adult_for-responent, added preview and signature screens,GH issues 246 309 download screen and email language,  274 upload eoa later, 310 patience screen, 
+  2026-12-30  lawyer signatures #312 edit validation code for no name for respondent and adult_for-responent, added preview and signature screens,GH issues 246 309 download screen and email language,  274 upload eoa later, 310 patience screen,
   2026-12-29 , updated attachment blocks after syning with DV-127 Standardized DV-100s attachment blocks
-  2026-12-27-28 dv-100 attachment block, added petitioner_first_person_subject to temporary possession of petitioners residence fields 
+  2026-12-27-28 dv-100 attachment block, added petitioner_first_person_subject to temporary possession of petitioners residence fields
   2026-12-25 next_steps only if efiling successfully submitted.
   2026-12-24 #250 "freezing" because nowhere to do after lawyer upload or lawyer doesn't want to upload now - fixed but waiting for language for place holder question lawyer upload later
   #291 #252 uploading exhibits, only documents not pages of documents
@@ -2081,6 +2081,15 @@ fields:
   - ${ al_typed_signature_prefix }: x.typed_signature
     required: True
 ---
+id: typed signature for lawyer filing
+question: |
+  Sign the documents
+subquestion: |
+  Type the full name of the person signing the documents.
+fields:
+  - ${ al_typed_signature_prefix }: lawyer_filing_typed_signature
+    required: True
+---
 id: next steps
 question: |
   Next steps
@@ -2565,7 +2574,16 @@ attachment:
       - "other_no_notary_reason_checked": False
       - "other_no_notary_reason": ${""}
       - "filer_signature_date": ${ signature_date if i == 'final' and who_needs_the_order != 'lawyer' else '' }
-      - "filer_signature": ${ (advocate if advocate_is_contact_person else users[0]).signature_if_final(i) if who_needs_the_order != 'lawyer' else '' }
+      - "filer_signature": |
+          % if i == 'final':
+          % if who_needs_the_order == 'lawyer':
+          ${ lawyer_filing_signature }
+          % elif advocate_is_contact_person:
+          ${ advocate.signature }
+          % else:
+          ${ users[0].signature }
+          % endif
+          % endif
       - "signature_location": E-signed on the court's portal at ${ court_location } Alaska
       - "users_safe_mailing_address": |
          % if petitioners_using_dv128:
@@ -2652,9 +2670,27 @@ attachment:
           % else:
           ${ users[0].confidential_address.block() }
             % endif
-      - "filer_signature_date": ${ signature_date if i == 'final' and who_needs_the_order != 'lawyer' else '' }
-      - "filer_signature": ${ (advocate if advocate_is_contact_person else users[0]).signature_if_final(i) if who_needs_the_order != 'lawyer' else '' }
-      - "filer_signature_name": ${ (advocate.typed_signature if advocate_is_contact_person else users[0].typed_signature) if i == 'final' and who_needs_the_order != 'lawyer' else '' }
+      - "filer_signature_date": ${ signature_date if i == 'final' else '' }
+      - "filer_signature": |
+          % if i == 'final':
+          % if who_needs_the_order == 'lawyer':
+          ${ lawyer_filing_signature }
+          % elif advocate_is_contact_person:
+          ${ advocate.signature }
+          % else:
+          ${ users[0].signature }
+          % endif
+          % endif
+      - "filer_signature_name": |
+          % if i == 'final':
+          % if who_needs_the_order == 'lawyer':
+          ${ lawyer_filing_typed_signature }
+          % elif advocate_is_contact_person:
+          ${ advocate.typed_signature }
+          % else:
+          ${ users[0].typed_signature }
+          % endif
+          % endif
 ---
 ---
 attachment:
@@ -3063,9 +3099,27 @@ attachment:
     - "exempt_from_truefiling": False
     - "exempt_from_truefiling_signature": ""
     - "exempt_from_truefiling_name": ""
-    - "filer_signature_date": ${ signature_date if i == 'final' and who_needs_the_order != 'lawyer' else '' }
-    - "filer_signature": ${ (advocate if advocate_is_contact_person else users[0]).signature_if_final(i) if who_needs_the_order != 'lawyer' else '' }
-    - "filer_signature_name": ${ (advocate.typed_signature if advocate_is_contact_person else users[0].typed_signature) if i == 'final' and who_needs_the_order != 'lawyer' else '' }
+    - "filer_signature_date": ${ signature_date if i == 'final' else '' }
+    - "filer_signature": |
+        % if i == 'final':
+        % if who_needs_the_order == 'lawyer':
+        ${ lawyer_filing_signature }
+        % elif advocate_is_contact_person:
+        ${ advocate.signature }
+        % else:
+        ${ users[0].signature }
+        % endif
+        % endif
+    - "filer_signature_name": |
+        % if i == 'final':
+        % if who_needs_the_order == 'lawyer':
+        ${ lawyer_filing_typed_signature }
+        % elif advocate_is_contact_person:
+        ${ advocate.typed_signature }
+        % else:
+        ${ users[0].typed_signature }
+        % endif
+        % endif
 
 ---
 attachment:
@@ -3572,9 +3626,27 @@ attachment:
     - "exempt_from_truefiling": False
     - "exempt_from_truefiling_signature": ""
     - "exempt_from_truefiling_name": ""
-    - "filer_signature_date": ${ signature_date if i == 'final' and who_needs_the_order != 'lawyer' else '' }
-    - "filer_signature": ${ (advocate if advocate_is_contact_person else users[0]).signature_if_final(i) if who_needs_the_order != 'lawyer' else '' }
-    - "filer_signature_name": ${ (advocate.typed_signature if advocate_is_contact_person else users[0].typed_signature) if i == 'final' and who_needs_the_order != 'lawyer' else '' }
+    - "filer_signature_date": ${ signature_date if i == 'final' else '' }
+    - "filer_signature": |
+        % if i == 'final':
+        % if who_needs_the_order == 'lawyer':
+        ${ lawyer_filing_signature }
+        % elif advocate_is_contact_person:
+        ${ advocate.signature }
+        % else:
+        ${ users[0].signature }
+        % endif
+        % endif
+    - "filer_signature_name": |
+        % if i == 'final':
+        % if who_needs_the_order == 'lawyer':
+        ${ lawyer_filing_typed_signature }
+        % elif advocate_is_contact_person:
+        ${ advocate.typed_signature }
+        % else:
+        ${ users[0].typed_signature }
+        % endif
+        % endif
 
 ---
 ---
@@ -3801,9 +3873,27 @@ attachment:
     - "exempt_from_truefiling": False
     - "exempt_from_truefiling_signature": ""
     - "exempt_from_truefiling_name": ""
-    - "filer_signature_date": ${ signature_date if i == 'final' and who_needs_the_order != 'lawyer' else '' }
-    - "filer_signature": ${ (advocate if advocate_is_contact_person else users[0]).signature_if_final(i) if who_needs_the_order != 'lawyer' else '' }
-    - "filer_signature_name": ${ (advocate.typed_signature if advocate_is_contact_person else users[0].typed_signature) if i == 'final' and who_needs_the_order != 'lawyer' else '' }
+    - "filer_signature_date": ${ signature_date if i == 'final' else '' }
+    - "filer_signature": |
+        % if i == 'final':
+        % if who_needs_the_order == 'lawyer':
+        ${ lawyer_filing_signature }
+        % elif advocate_is_contact_person:
+        ${ advocate.signature }
+        % else:
+        ${ users[0].signature }
+        % endif
+        % endif
+    - "filer_signature_name": |
+        % if i == 'final':
+        % if who_needs_the_order == 'lawyer':
+        ${ lawyer_filing_typed_signature }
+        % elif advocate_is_contact_person:
+        ${ advocate.typed_signature }
+        % else:
+        ${ users[0].typed_signature }
+        % endif
+        % endif
 ---
 attachment:
   name: Stalking Protective Order Petition
@@ -4033,9 +4123,28 @@ attachment:
     - "exempt_from_truefiling": False
     - "exempt_from_truefiling_signature": ""
     - "exempt_from_truefiling_name": ""
-    - "filer_signature_date": ${ signature_date if i == 'final' and who_needs_the_order != 'lawyer' else '' }
-    - "filer_signature": ${ (advocate if advocate_is_contact_person else users[0]).signature_if_final(i) if who_needs_the_order != 'lawyer' else '' }
-    - "filer_signature_name": ${ (advocate.typed_signature if advocate_is_contact_person else users[0].typed_signature) if i == 'final' and who_needs_the_order != 'lawyer' else '' }
+
+    - "filer_signature_date": ${ signature_date if i == 'final' else '' }
+    - "filer_signature": |
+        % if i == 'final':
+        % if who_needs_the_order == 'lawyer':
+        ${ lawyer_filing_signature }
+        % elif advocate_is_contact_person:
+        ${ advocate.signature }
+        % else:
+        ${ users[0].signature }
+        % endif
+        % endif
+    - "filer_signature_name": |
+        % if i == 'final':
+        % if who_needs_the_order == 'lawyer':
+        ${ lawyer_filing_typed_signature }
+        % elif advocate_is_contact_person:
+        ${ advocate.typed_signature }
+        % else:
+        ${ users[0].typed_signature }
+        % endif
+        % endif
 ---
 attachments:
   variable name: exhibit_attachment.table_of_contents
