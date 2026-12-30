@@ -1,5 +1,5 @@
 comment: |
-  2026-12-30  lawyer signatures #312 edit validation code for no name for respondent and adult_for-responent, added preview and signature screens,GH issues 246 309 download screen and email language,  274 upload eoa later, 310 patience screen,
+  2026-12-30# 329 court directory link #322 Remove Bates prefix TEST #325 2nd filer name in dv-128 lawyer signatures #312 edit validation code for no name for respondent and adult_for-responent, added preview and signature screens,GH issues 246 309 download screen and email language,  274 upload eoa later, 310 patience screen,
   2026-12-29 , updated attachment blocks after syning with DV-127 Standardized DV-100s attachment blocks
   2026-12-27-28 dv-100 attachment block, added petitioner_first_person_subject to temporary possession of petitioners residence fields
   2026-12-25 next_steps only if efiling successfully submitted.
@@ -2126,10 +2126,10 @@ subquestion: |
   Form-Builder sent your documents to the court. Keep a copy of your forms. You cannot get them through the Form-Builder later.
 
   Your bundle ID is: ${ efile_resp.data['envelopeId'] }.
-  
+
   We will send you an email with this number and information about next steps.
 
-  If you sent your documents when the court is closed, court staff may not look at them until the court is open. Find your court’s hours in the Court Directory.
+  If you sent your documents when the court is closed, court staff may not look at them until the court is open. Find your court's hours in the [Court Directory](https://ak-courts.info/dir).
 
   For more information see the [Domestic Violence, Stalking or Sexual Assault](https://ak-courts.info/dv) webpage.
 
@@ -2210,14 +2210,14 @@ content: |
   ${ advocate.name if advocate_is_contact_person else users[0].name },
 
   ### Documents
-  
+
   Form-Builder sent your documents to the court.
-  
-  Your Bundle ID is: {{ envelope_id }}. 
+
+  Your Bundle ID is: {{ envelope_id }}.
 
   Once the court accepts your filing, you will get another email with your case number. It is important to know your case number.
 
-  If you sent your documents when the court is closed, court staff may not look at them until the court is open. Find your court’s hours in the [Court Directory](https://ak-courts.info/dir).
+  If you sent your documents when the court is closed, court staff may not look at them until the court is open. Find your court's hours in the [Court Directory](https://ak-courts.info/dir).
 
   ### Next Steps
 
@@ -2278,7 +2278,7 @@ content: |
 objects:
   - protective_order_petition_post_interview_instructions: ALDocument.using(title="Instructions Next Steps - Do not file", filename="protective_order_petition_next_steps", enabled=True)
 
-  - exhibit_attachment: ALExhibitDocument.using(title="Attachments to Petition for Protective Order", filename="Attachments to Petition for Protective Order", include_exhibit_cover_pages=True, add_page_numbers=True)
+  - exhibit_attachment: ALExhibitDocument.using(title="Attachments to Petition for Protective Order", filename="Attachments to Petition for Protective Order", include_exhibit_cover_pages=True, add_page_numbers=True, bates_prefix="")
 
  ###### add addenda to these petitions then change has_addendum=False to True
   - domestic_violence_protective_order_petition: ALDocument.using(title="Domestic Violence Protective Order Petition", filename="domestic_violence_protective_order_petition", has_addendum=False)
@@ -2690,6 +2690,12 @@ attachment:
           % else:
           ${ users[0].typed_signature }
           % endif
+          % endif
+      - "filer_name__2": |
+          % if advocate_is_contact_person:
+          ${ advocate }
+          % else:
+          ${ users[0] }
           % endif
 ---
 ---
