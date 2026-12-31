@@ -1,5 +1,5 @@
 comment: |
-  2026-12-30 #329 court directory link  #322 Remove Bates prefix TEST  #325 2nd filer name in dv-128 lawyer signatures #312 edit validation code for no name for respondent and adult_for-responent, added preview and signature screens,GH issues 246 309 download screen and email language,  274 upload eoa later, 310 patience screen, 
+  2026-12-30 #345 no notary updates #329 court directory link  #322 Remove Bates prefix TEST  #325 2nd filer name in dv-128 lawyer signatures #312 edit validation code for no name for respondent and adult_for-responent, added preview and signature screens,GH issues 246 309 download screen and email language,  274 upload eoa later, 310 patience screen, 
   2026-12-29  synced with efiling demo yml question about generic in exhibits though synchronized approved standardized attachments, residence corrections, and selected demo settings.
   Kept comprehensive routing, server efiling switch, active filer aliases, commented lawyer test default, and merged download screens.
   TODO test exhibit uploads on the comprehensive server; restored generic object declaration on initial exhibit question.
@@ -246,6 +246,7 @@ code: |
     comprehensive_interview_order
   else:
     demo_interview_order
+  documents_filed
   ak_patience_assembling
   protective_order_petition_preview_question
   basic_questions_signature_flow
@@ -2042,6 +2043,15 @@ subquestion: |
   If you choose not to file an Entry of Appearance (EOA) now, you must file an EOA in the case once the court case is created.
 continue button field: lawyers_upload_eoa_later
 ---
+id: documents filed
+code: |
+  documents_filed = ", ".join(
+    str(doc.title)
+    for doc in al_user_bundle.enabled_documents()
+    if doc is not protective_order_petition_post_interview_instructions
+    and doc is not tf_835_self_certification_no_notary_available
+  )
+---
 comment: |
   as needed, we can also use this to make it clear there may be a delay before download screen. Especially important if you go right from a substantive question to download screen.
 id: patience, assembling
@@ -2555,7 +2565,7 @@ attachment:
   fields:
       - "court_location": court_location
       - "cina_case": False
-      - "in_the_matter_of": False
+      - "in_the_matter_of": ""
       - "family_protective_orders_guardianship_case": True
       - "plaintiffs_petitioners": ${ users.comma_and_list() }
       - "defendant_respondents": ${ other_parties[0] }
@@ -2564,8 +2574,8 @@ attachment:
       - "docket_number": ${docket_number}
       - "users": ${users[0]}
       - "documents_filed": ${documents_filed}
-      - "no_available_notary": No
-      - "illness_disability_transportation_hours_expense": No
+      - "no_available_notary": False
+      - "illness_disability_transportation_hours_expense": False
       - "truefiling": True
       - "other_no_notary_reason_checked": False
       - "other_no_notary_reason": ${""}

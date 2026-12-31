@@ -1,5 +1,5 @@
 comment: |
-  2026-12-30# 329 court directory link #322 Remove Bates prefix TEST #325 2nd filer name in dv-128 lawyer signatures #312 edit validation code for no name for respondent and adult_for-responent, added preview and signature screens,GH issues 246 309 download screen and email language,  274 upload eoa later, 310 patience screen,
+  2026-12-30 #246 formatted template: email confirmation #345 no notary updates #329 court directory link #322 Remove Bates prefix TEST #325 2nd filer name in dv-128 lawyer signatures #312 edit validation code for no name for respondent and adult_for-responent, added preview and signature screens,GH issues 246 309 download screen and email language,  274 upload eoa later, 310 patience screen,
   2026-12-29 , updated attachment blocks after syning with DV-127 Standardized DV-100s attachment blocks
   2026-12-27-28 dv-100 attachment block, added petitioner_first_person_subject to temporary possession of petitioners residence fields
   2026-12-25 next_steps only if efiling successfully submitted.
@@ -242,6 +242,7 @@ code: |
     comprehensive_interview_order
   else:
     demo_interview_order
+  documents_filed
   ak_patience_assembling
   protective_order_petition_preview_question
   basic_questions_signature_flow
@@ -2038,6 +2039,15 @@ subquestion: |
   If you choose not to file an Entry of Appearance (EOA) now, you must file an EOA in the case once the court case is created.
 continue button field: lawyers_upload_eoa_later
 ---
+id: documents filed
+code: |
+  documents_filed = ", ".join(
+    str(doc.title)
+    for doc in al_user_bundle.enabled_documents()
+    if doc is not protective_order_petition_post_interview_instructions
+    and doc is not tf_835_self_certification_no_notary_available
+  )
+---
 comment: |
   as needed, we can also use this to make it clear there may be a delay before download screen. Especially important if you go right from a substantive question to download screen.
 id: patience, assembling
@@ -2209,7 +2219,7 @@ subject: |
 content: |
   ${ advocate.name if advocate_is_contact_person else users[0].name },
 
-  ### Documents
+  <h3>Documents</h3>
 
   Form-Builder sent your documents to the court.
 
@@ -2217,20 +2227,27 @@ content: |
 
   Once the court accepts your filing, you will get another email with your case number. It is important to know your case number.
 
-  If you sent your documents when the court is closed, court staff may not look at them until the court is open. Find your court's hours in the [Court Directory](https://ak-courts.info/dir).
+  If you sent your documents when the court is closed, court staff may not look at them until the court is open. Find your court's hours in the <a href="https://ak-courts.info/dir">Court Directory</a>.
 
-  ### Next Steps
+  <h3>Next Steps</h3>
 
   Some courts hold a hearing for 20-day (ex-parte) petitions. Other courts do not.
 
-    * If your court holds a hearing: The court will call you for the hearing. The judge will grant or deny your petition at the hearing. Keep your phone charged and with you. If you miss the call, the judge may deny your petition.
-    * If your court does not hold a hearing: The judge will decide to grant or deny your petition based only on what you wrote. The court will tell you the decision.
+  <ul>
+    <li>If your court holds a hearing: The court will call you for the hearing. The judge will grant or deny your petition at the hearing. Keep your phone charged and with you. If you miss the call, the judge may deny your petition.</li>
+    <li>If your court does not hold a hearing: The judge will decide to grant or deny your petition based only on what you wrote. The court will tell you the decision.</li>
+  </ul>
 
   If the court schedules a long-term hearing, you will get a notice about the date and time.
 
-  For more information see the [Domestic Violence, Stalking or Sexual Assault](https://ak-courts.info/dv) webpage.
+  For more information see the <a href="https://ak-courts.info/dv">Domestic Violence, Stalking or Sexual Assault</a> (ak-courts.info/dv) webpage.
 
   Do not reply to this email.
+
+  The links are:
+  <a href="https://ak-courts.info/dir">Court Directory</a>(<a href="https://ak-courts.info/dir">ak-courts.info/dir</a>)
+
+  <a href="https://ak-courts.info/dv">Domestic Violence, Stalking or Sexual Assault</a> (<a href="https://ak-courts.info/dv">ak-courts.info/dv</a>)
 ---
 template: acceptance_email
 subject: |
@@ -2559,7 +2576,7 @@ attachment:
   fields:
       - "court_location": court_location
       - "cina_case": False
-      - "in_the_matter_of": False
+      - "in_the_matter_of": ""
       - "family_protective_orders_guardianship_case": True
       - "plaintiffs_petitioners": ${ users.comma_and_list() }
       - "defendant_respondents": ${ other_parties[0] }
@@ -2568,8 +2585,8 @@ attachment:
       - "docket_number": ${docket_number}
       - "users": ${users[0]}
       - "documents_filed": ${documents_filed}
-      - "no_available_notary": No
-      - "illness_disability_transportation_hours_expense": No
+      - "no_available_notary": False
+      - "illness_disability_transportation_hours_expense": False
       - "truefiling": True
       - "other_no_notary_reason_checked": False
       - "other_no_notary_reason": ${""}
