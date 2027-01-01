@@ -1,4 +1,5 @@
 comment: |
+  2026-12-31 added template for the emailing protective order petition
   2026-12-31 stay-away address used as mailing address: define hidden address fields in contact-screen validation so the screen can continue
   2026-12-31 #336 some confidential phone numbers, #340 visitation schedule not showing, initial block to format currency in PDFs #342
   2026-12-31  remove bates prefix from exhibit attachments
@@ -2224,6 +2225,16 @@ action buttons:
 
 # buttons:
 #   - Start over: restart
+---
+template: al_user_bundle.send_email_template
+subject: |
+  Your Petition for a Protective Order
+content: |
+  Thank you for using the Alaska Court Systems Court Guide Form-Builder.
+
+  Your Petition for a Protective Order is attached.
+
+  For more information, see the court's web page [Domestic Violence, Stalking or Sexual Assault](https://ak-courts.info/dv).
 ---
 template: email_confirmation
 subject: |
