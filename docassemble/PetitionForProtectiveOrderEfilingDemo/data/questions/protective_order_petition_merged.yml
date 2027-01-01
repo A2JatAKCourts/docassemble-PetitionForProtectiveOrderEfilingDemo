@@ -1,5 +1,4 @@
 comment: |
-  2026-12-31 added template for the emailing protective order petition
   2026-12-31 petition attachment blocks: confidential phones (and DV-100 email) print "See form DV-128"; DV-100 / DV-100m use the confidential flags directly
   2026-12-31 stay-away address used as mailing address: define hidden address fields in contact-screen validation so the screen can continue
   2026-12-31 #336 some confidential phone numbers, #340 visitation schedule not showing, initial block to format currency in PDFs #342
@@ -188,9 +187,9 @@ code: |
   al_next_steps_what_can_decision_maker_do = 'The judge can issue temporary protective orders or schedule a hearing for long-term orders. They can also deny the request if there is insufficient evidence.'
   al_next_steps_what_happens_if_i_win = 'If you win the protective order, you will receive legal protection against ${ respondent_name } for the duration specified. This may include restrictions on contact and requirements for ${ respondent_name } to stay away from you and your children.'
 ---
-initial: True
-code: |
-  set_locale(currency_symbol="")
+# initial: True
+# code: |
+#   set_locale(currency_symbol="")
 ---
 objects:
   - users: ALPeopleList.using(ask_number=True)
@@ -2231,18 +2230,6 @@ action buttons:
 # buttons:
 #   - Start over: restart
 ---
-template: al_user_bundle.send_email_template
-subject: |
-  Your Petition for a Protective Order
-content: |
-  Thank you for using the Alaska Court Systems Court Guide Form-Builder.
-
-  Your Petition for a Protective Order is attached.
-
-  For more information, see the court's web page [Domestic Violence, Stalking or Sexual Assault](https://ak-courts.info/dv).
-
-  [ak-courts.info/dv](https://ak-courts.info/dv)
----
 template: email_confirmation
 subject: |
   Form-Builder sent your documents to the court
@@ -2921,8 +2908,8 @@ attachment:
     # Other short-term relief
     - "order_spousal_support": ${ order_spousal_support }
     - "spousal_support_amount_and_reason": |
-        % if spousal_support_needed:
-        ${ petitioners_as_first_person_subject }  ${ 'needs' if petitioner_group == 'one person' else 'need' } ${ currency(spousal_support_needed) } each month because ${ spousal_support_needed_reason }
+        % if order_spousal_support:
+        ${ petitioner_first_person_subject }  ${ 'needs' if petitioner_group == 'one person' else 'need' } ${ currency(spousal_support_needed) } each month because ${ spousal_support_needed_reason }
         % else:
         I need spousal support because ${ spousal_support_needed_reason }
         % endif
@@ -2936,20 +2923,20 @@ attachment:
     - "respondent_pay_attorney_fees": ${ all_attorney_fees }
     - "respondent_pay_costs_of_case": ${ order_costs_and_fees }
     - "respondent_pays_cost_of_case_to_name": ${ costs_and_fees_who_to_pay }
-    - "case_costs_and_fees": ${ costs_and_fees_amount }
+    - "case_costs_and_fees": ${ thousands(costs_and_fees_amount, show_decimals=True) }
     - "respondent_pays_petitioners_expenses": ${ other_expenses.there_are_any() }
     - "person_to_be_reimbursed_for_expenses": ${ other_expenses[0].who_to_pay }
     - "expenses_type": ${ other_expenses[0].expense_type }
-    - "expenses_amount": ${ other_expenses[0].amount }
+    - "expenses_amount": ${ thousands(other_expenses[0].amount, show_decimals=True) }
     - "person2_to_be_reimbursed_for_expenses": ${ other_expenses[1].who_to_pay }
     - "expenses2_type": ${ other_expenses[1].expense_type }
-    - "expenses2_amount": ${ other_expenses[1].amount }
+    - "expenses2_amount": ${ thousands(other_expenses[1].amount, show_decimals=True) }
     - "person3_to_be_reimbursed_for_expenses": ${ other_expenses[2].who_to_pay }
     - "expenses3_type": ${ other_expenses[2].expense_type }
-    - "expenses3_amount": ${ other_expenses[2].amount }
+    - "expenses3_amount": ${ thousands(other_expenses[2].amount, show_decimals=True) }
     - "person4_to_be_reimbursed_for_expenses": ${ other_expenses[3].who_to_pay }
     - "expenses4_type": ${ other_expenses[3].expense_type }
-    - "expenses4_amount": ${ other_expenses[3].amount }
+    - "expenses4_amount": ${ thousands(other_expenses[3].amount, show_decimals=True) }
     - "respondent_enroll_in_program": ${ respondent_enroll_in_program }
     - "respondent_enroll_in_batterer_program": ${ order_other_long_term_protections['DVIPA'] }
     - "respondent_enroll_in_substance_use_program": ${ order_other_long_term_protections['substance abuse program']}
@@ -3025,7 +3012,7 @@ attachment:
         % endif
     - "respondent_job": ${ other_parties[0].occupation if order_child_support else '' }
     - "respondent_employer_name": ${ other_parties[0].employer if order_child_support else '' }
-    - "respondent_monthly_take_home_pay_amount": ${ other_parties[0].monthly_income if order_child_support else '' }
+    - "respondent_monthly_take_home_pay_amount": ${ thousands(other_parties[0].monthly_income, show_decimals=True) if order_child_support else '' }
     - "how_respondent_should_pay_child_support": ${ child_support_payment_method }
 
     # Other relevant court cases
@@ -3435,7 +3422,7 @@ attachment:
         % endif
     - "spousal_support_amount_and_reason": |
         % if spousal_support_needed:
-        ${ petitioners_as_first_person_subject }  ${ 'needs' if petitioner_group == 'one person' else 'need' } ${ currency(spousal_support_needed) } each month because ${ spousal_support_needed_reason }
+        ${ petitioner_first_person_subject }  ${ 'needs' if petitioner_group == 'one person' else 'need' } ${ currency(spousal_support_needed) } each month because ${ spousal_support_needed_reason }
         % else:
         I need spousal support because ${ spousal_support_needed_reason }
         % endif
@@ -3449,20 +3436,20 @@ attachment:
     - "respondent_pay_attorney_fees": ${ all_attorney_fees }
     - "respondent_pay_costs_of_case": ${ order_costs_and_fees }
     - "respondent_pays_cost_of_case_to_name": ${ costs_and_fees_who_to_pay }
-    - "case_costs_and_fees": ${ costs_and_fees_amount }
+    - "case_costs_and_fees": ${ thousands(costs_and_fees_amount, show_decimals=True) }
     - "respondent_pays_petitioners_expenses": ${ other_expenses.there_are_any() }
     - "person_to_be_reimbursed_for_expenses": ${ other_expenses[0].who_to_pay }
     - "expenses_type": ${ other_expenses[0].expense_type }
-    - "expenses_amount": ${ other_expenses[0].amount }
+    - "expenses_amount": ${ thousands(other_expenses[0].amount, show_decimals=True) }
     - "person2_to_be_reimbursed_for_expenses": ${ other_expenses[1].who_to_pay }
     - "expenses2_type": ${ other_expenses[1].expense_type }
-    - "expenses2_amount": ${ other_expenses[1].amount }
+    - "expenses2_amount": ${ thousands(other_expenses[1].amount, show_decimals=True) }
     - "person3_to_be_reimbursed_for_expenses": ${ other_expenses[2].who_to_pay }
     - "expenses3_type": ${ other_expenses[2].expense_type }
-    - "expenses3_amount": ${ other_expenses[2].amount }
+    - "expenses3_amount": ${ thousands(other_expenses[2].amount, show_decimals=True) }
     - "person4_to_be_reimbursed_for_expenses": ${ other_expenses[3].who_to_pay }
     - "expenses4_type": ${ other_expenses[3].expense_type }
-    - "expenses4_amount": ${ other_expenses[3].amount }
+    - "expenses4_amount": ${ thousands(other_expenses[3].amount, show_decimals=True) }
     - "respondent_enroll_in_program": ${ respondent_enroll_in_program }
     - "respondent_enroll_in_batterer_program": ${ order_other_long_term_protections['DVIPA'] }
     - "respondent_enroll_in_substance_use_program": ${ order_other_long_term_protections['substance abuse program']}
@@ -3552,7 +3539,7 @@ attachment:
         % endif
     - "respondent_job": ${ other_parties[0].occupation if order_child_support else '' }
     - "respondent_employer_name": ${ other_parties[0].employer if order_child_support else '' }
-    - "respondent_monthly_take_home_pay_amount": ${ other_parties[0].monthly_income if order_child_support else '' }
+    - "respondent_monthly_take_home_pay_amount": ${ thousands(other_parties[0].monthly_income, show_decimals=True) if order_child_support else '' }
     - "how_respondent_should_pay_child_support": ${ child_support_payment_method }
 
     # Other relevant court cases
