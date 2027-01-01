@@ -1,4 +1,8 @@
 comment: |
+  2027-01-01 keep-list of demo vs merged differences that should stay when merged is updated from demo
+  2027-01-01 main interview order: preview, then efiling_step_done; signature happens inside e-filing
+  2027-01-01 PDF attachments: signatures and editable wait for basic_questions_signature_flow
+  2027-01-01 DV-100 / DV-100m spousal_support_amount_and_reason uses defined('spousal_support_needed') or defined('spousal_support_needed_reason')
   2026-12-31 petition attachment blocks: confidential phones (and DV-100 email) print "See form DV-128"; DV-100 / DV-100m use the confidential flags directly
   2026-12-31 stay-away address used as mailing address: define hidden address fields in contact-screen validation so the screen can continue
   2026-12-31 #336 some confidential phone numbers, #340 visitation schedule not showing, initial block to format currency in PDFs #342
@@ -70,6 +74,17 @@ comment: |
   - The only "stay away" flag is respondent_stay_away_from_petitioners_home.
   - Email confidentiality is ONE variable, court_email_confidential (was efile_users_email_confidential /
     efile_advocate_email_confidential in the demo). Update anything not yet copied that uses the old names.
+
+  KEEP THESE DIFFERENCES WHEN UPDATING MERGED FROM DEMO (2027-01-01)
+  Do not copy these demo values into merged. Leave merged as listed.
+  - Keep include: comprehensive_interview_order.yml active in merged. Demo keeps that include commented out.
+  - Keep use_comprehensive_order = True in merged. Demo keeps False.
+  - Keep filers_aliases active in merged. Demo has # filers_aliases.
+  - Keep the lawyer bar-number test default commented out in merged (# default: 22-11105). Demo has default: 22-11105.
+  - Keep the confirmation email in Markdown in merged. Demo uses HTML.
+  - Do not copy id: demo efiling step, or the commented # demo_efiling_step_done line, into merged.
+    Merged uses efiling_step_done from efiling.yml.
+  - Each file keeps its own dated header notes.
 
   - petition type picker (+ cause_of_action_code), court location (+ court_code)
   - the demo order now ends with court_location, then set_efile_variables / efile_and_email (both defined in efiling_merged.yml)
@@ -210,7 +225,6 @@ terms:
   respondent: |
     The person you or your children need to be protected from.
 ---
----
 imports:
   - textwrap
 ---
@@ -257,8 +271,6 @@ code: |
   documents_filed
   ak_patience_assembling
   protective_order_petition_preview_question
-  basic_questions_signature_flow
-  signature_date
   efiling_step_done
   protective_order_petition_download
 ---
@@ -2088,7 +2100,6 @@ subquestion: |
   Return to this interview tab to continue.
 continue button field: protective_order_petition_preview_question
 ---
----
 code: |
   signature_choice = "typed_signature"
   saw_signature_choice = True
@@ -2153,7 +2164,7 @@ subquestion: |
   Form-Builder sent your documents to the court. Keep a copy of your forms. You cannot get them through the Form-Builder later.
 
   Your bundle ID is: ${ efile_resp.data['envelopeId'] }.
-  
+
   We will send you an email with this number and information about next steps.
 
   If you sent your documents when the court is closed, court staff may not look at them until the court is open. Find your court's hours in the [Court Directory](https://ak-courts.info/dir).
@@ -2372,6 +2383,7 @@ attachment:
   pdf template file: dv_127_confidential_law_enforcement_information_sheet.pdf
   variable name: dv_127_confidential_law_enforcement_information_sheet[i]
   skip undefined: True
+  editable: not (i == 'final' and defined('basic_questions_signature_flow'))
   tagged pdf: True
   fields:
 
@@ -2582,6 +2594,7 @@ attachment:
   variable name: tf_835_self_certification_no_notary_available[i]
   pdf template file: tf_835_self_certification_no_notary_available.pdf
   skip undefined: True
+  editable: not (i == 'final' and defined('basic_questions_signature_flow'))
   tagged pdf: True
   fields:
       - "court_location": ${ court_location }
@@ -2600,9 +2613,9 @@ attachment:
       - "truefiling": True
       - "other_no_notary_reason_checked": False
       - "other_no_notary_reason": ${""}
-      - "filer_signature_date": ${ signature_date if i == 'final' else '' }
+      - "filer_signature_date": ${ signature_date if i == 'final' and defined('basic_questions_signature_flow') else '' }
       - "filer_signature": |
-          % if i == 'final':
+          % if i == 'final' and defined('basic_questions_signature_flow'):
           % if who_needs_the_order == 'lawyer':
           ${ lawyer_filing_signature }
           % elif advocate_is_contact_person:
@@ -2611,7 +2624,10 @@ attachment:
           ${ users[0].signature }
           % endif
           % endif
-      - "signature_location": E-signed on the court's portal at ${ court_location } Alaska
+      - "signature_location": |
+          % if i == 'final' and defined('basic_questions_signature_flow'):
+          E-signed on the court's portal at ${ court_location } Alaska
+          % endif
       - "users_safe_mailing_address": |
          % if petitioners_using_dv128:
          Confidential - See form DV-128
@@ -2632,7 +2648,7 @@ attachment:
           ${ users[0].email }
           % endif
           % endif
-      - "users_safe_phone":  |
+      - "users_safe_phone": |
           % if court_main_phone_confidential:
           % if court_other_phone_confidential:
           See form DV-128
@@ -2657,6 +2673,7 @@ attachment:
   variable name: dv_128_confidential_contact_information_sheet[i]
   pdf template file: dv_128_confidential_contact_information_sheet.pdf
   skip undefined: True
+  editable: not (i == 'final' and defined('basic_questions_signature_flow'))
   tagged pdf: True
   fields:
       - "case_number": ${ docket_number }
@@ -2700,9 +2717,9 @@ attachment:
           % else:
           ${ users[0].confidential_address.block() }
             % endif
-      - "filer_signature_date": ${ signature_date if i == 'final' else '' }
+      - "filer_signature_date": ${ signature_date if i == 'final' and defined('basic_questions_signature_flow') else '' }
       - "filer_signature": |
-          % if i == 'final':
+          % if i == 'final' and defined('basic_questions_signature_flow'):
           % if who_needs_the_order == 'lawyer':
           ${ lawyer_filing_signature }
           % elif advocate_is_contact_person:
@@ -2712,7 +2729,7 @@ attachment:
           % endif
           % endif
       - "filer_signature_name": |
-          % if i == 'final':
+          % if i == 'final' and defined('basic_questions_signature_flow'):
           % if who_needs_the_order == 'lawyer':
           ${ lawyer_filing_typed_signature }
           % elif advocate_is_contact_person:
@@ -2734,6 +2751,7 @@ attachment:
   filename: domestic_violence_protective_order_petition
   variable name: domestic_violence_protective_order_petition[i]
   skip undefined: True
+  editable: not (i == 'final' and defined('basic_questions_signature_flow'))
   pdf template file: dv_100_petition_for_domestic_violence_protective_order.pdf
   fields:
 
@@ -2908,8 +2926,8 @@ attachment:
     # Other short-term relief
     - "order_spousal_support": ${ order_spousal_support }
     - "spousal_support_amount_and_reason": |
-        % if order_spousal_support:
-        ${ petitioner_first_person_subject }  ${ 'needs' if petitioner_group == 'one person' else 'need' } ${ currency(spousal_support_needed) } each month because ${ spousal_support_needed_reason }
+        % if defined('spousal_support_needed') or defined('spousal_support_needed_reason'):
+        ${ petitioner_first_person_subject } ${ 'needs' if petitioner_group == 'one person' else 'need' } ${ currency(spousal_support_needed) } each month because ${ spousal_support_needed_reason }
         % else:
         I need spousal support because ${ spousal_support_needed_reason }
         % endif
@@ -3135,9 +3153,9 @@ attachment:
     - "exempt_from_truefiling": False
     - "exempt_from_truefiling_signature": ""
     - "exempt_from_truefiling_name": ""
-    - "filer_signature_date": ${ signature_date if i == 'final' else '' }
+    - "filer_signature_date": ${ signature_date if i == 'final' and defined('basic_questions_signature_flow') else '' }
     - "filer_signature": |
-        % if i == 'final':
+        % if i == 'final' and defined('basic_questions_signature_flow'):
         % if who_needs_the_order == 'lawyer':
         ${ lawyer_filing_signature }
         % elif advocate_is_contact_person:
@@ -3147,7 +3165,7 @@ attachment:
         % endif
         % endif
     - "filer_signature_name": |
-        % if i == 'final':
+        % if i == 'final' and defined('basic_questions_signature_flow'):
         % if who_needs_the_order == 'lawyer':
         ${ lawyer_filing_typed_signature }
         % elif advocate_is_contact_person:
@@ -3163,6 +3181,7 @@ attachment:
   filename: protective_order_petition_multi
   variable name: domestic_violence_protective_order_petition_multi[i]
   skip undefined: True
+  editable: not (i == 'final' and defined('basic_questions_signature_flow'))
   pdf template file: dv_100m_petition_for_domestic_violence_protective_order.pdf
   fields:
 
@@ -3421,8 +3440,8 @@ attachment:
         % endif
         % endif
     - "spousal_support_amount_and_reason": |
-        % if spousal_support_needed:
-        ${ petitioner_first_person_subject }  ${ 'needs' if petitioner_group == 'one person' else 'need' } ${ currency(spousal_support_needed) } each month because ${ spousal_support_needed_reason }
+        % if defined('spousal_support_needed') or defined('spousal_support_needed_reason'):
+        ${ petitioner_first_person_subject } ${ 'needs' if petitioner_group == 'one person' else 'need' } ${ currency(spousal_support_needed) } each month because ${ spousal_support_needed_reason }
         % else:
         I need spousal support because ${ spousal_support_needed_reason }
         % endif
@@ -3662,9 +3681,9 @@ attachment:
     - "exempt_from_truefiling": False
     - "exempt_from_truefiling_signature": ""
     - "exempt_from_truefiling_name": ""
-    - "filer_signature_date": ${ signature_date if i == 'final' else '' }
+    - "filer_signature_date": ${ signature_date if i == 'final' and defined('basic_questions_signature_flow') else '' }
     - "filer_signature": |
-        % if i == 'final':
+        % if i == 'final' and defined('basic_questions_signature_flow'):
         % if who_needs_the_order == 'lawyer':
         ${ lawyer_filing_signature }
         % elif advocate_is_contact_person:
@@ -3674,7 +3693,7 @@ attachment:
         % endif
         % endif
     - "filer_signature_name": |
-        % if i == 'final':
+        % if i == 'final' and defined('basic_questions_signature_flow'):
         % if who_needs_the_order == 'lawyer':
         ${ lawyer_filing_typed_signature }
         % elif advocate_is_contact_person:
@@ -3691,6 +3710,7 @@ attachment:
   filename: sexual_assault_protective_order_petition
   variable name: sexual_assault_protective_order_petition[i]
   skip undefined: True
+  editable: not (i == 'final' and defined('basic_questions_signature_flow'))
   pdf template file: civ_750_petition_for_sexual_assault_protective_order.pdf
   fields:
 
@@ -3909,9 +3929,9 @@ attachment:
     - "exempt_from_truefiling": False
     - "exempt_from_truefiling_signature": ""
     - "exempt_from_truefiling_name": ""
-    - "filer_signature_date": ${ signature_date if i == 'final' else '' }
+    - "filer_signature_date": ${ signature_date if i == 'final' and defined('basic_questions_signature_flow') else '' }
     - "filer_signature": |
-        % if i == 'final':
+        % if i == 'final' and defined('basic_questions_signature_flow'):
         % if who_needs_the_order == 'lawyer':
         ${ lawyer_filing_signature }
         % elif advocate_is_contact_person:
@@ -3921,7 +3941,7 @@ attachment:
         % endif
         % endif
     - "filer_signature_name": |
-        % if i == 'final':
+        % if i == 'final' and defined('basic_questions_signature_flow'):
         % if who_needs_the_order == 'lawyer':
         ${ lawyer_filing_typed_signature }
         % elif advocate_is_contact_person:
@@ -3936,6 +3956,7 @@ attachment:
   filename: stalking_protective_order_petition
   variable name: stalking_protective_order_petition[i]
   skip undefined: True
+  editable: not (i == 'final' and defined('basic_questions_signature_flow'))
   pdf template file: civ_752_petition_for_stalking_protective_order.pdf
   fields:
 
@@ -4159,9 +4180,9 @@ attachment:
     - "exempt_from_truefiling": False
     - "exempt_from_truefiling_signature": ""
     - "exempt_from_truefiling_name": ""
-    - "filer_signature_date": ${ signature_date if i == 'final' else '' }
+    - "filer_signature_date": ${ signature_date if i == 'final' and defined('basic_questions_signature_flow') else '' }
     - "filer_signature": |
-        % if i == 'final':
+        % if i == 'final' and defined('basic_questions_signature_flow'):
         % if who_needs_the_order == 'lawyer':
         ${ lawyer_filing_signature }
         % elif advocate_is_contact_person:
@@ -4171,7 +4192,7 @@ attachment:
         % endif
         % endif
     - "filer_signature_name": |
-        % if i == 'final':
+        % if i == 'final' and defined('basic_questions_signature_flow'):
         % if who_needs_the_order == 'lawyer':
         ${ lawyer_filing_typed_signature }
         % elif advocate_is_contact_person:

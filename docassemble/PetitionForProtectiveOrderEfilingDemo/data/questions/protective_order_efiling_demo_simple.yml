@@ -1,4 +1,5 @@
 comment: |
+  2027-01-01 updated spousal support conditions in attachment blocks
   2026-12-31 commented out demo_efiling_step_done after updating efiling_step_done in efiling.yml
   2026-12-31 stay-away address used as mailing address: define hidden address fields in contact-screen validation so the screen can continue
   2026-12-31 #336 some confidential phone numbers, #340 visitation schedule not showing, initial block to format currency in PDFs #342
@@ -1005,7 +1006,6 @@ code: |
           and other_parties[0].lives_with_petitioners)
     )
 ---
-
 id: respondent contact info collected
 code: |
   # TODO (review screens): recalculate address_known, copied mailing address,
@@ -2932,7 +2932,7 @@ attachment:
     # Other short-term relief
     - "order_spousal_support": ${ order_spousal_support }
     - "spousal_support_amount_and_reason": |
-        % if spousal_support_needed:
+        % if defined('spousal_support_needed') or defined('spousal_support_needed_reason'):
         ${ petitioner_first_person_subject } ${ 'needs' if petitioner_group == 'one person' else 'need' } ${ currency(spousal_support_needed) } each month because ${ spousal_support_needed_reason }
         % else:
         I need spousal support because ${ spousal_support_needed_reason }
@@ -3020,7 +3020,7 @@ attachment:
     - "custody_row3_granted_to": ${ custody_table_rows[2]['granted_to'] }
 
     # Visitation and child support
-    - "visitation_schedule_and_exchange_details": ${ visitation_schedule}
+    - "visitation_schedule_and_exchange_details": ${ visitation_schedule }
     - "order_child_support": ${ order_child_support }
     - "pay_child_support_to_name": |
         % if order_child_support:
@@ -3446,7 +3446,7 @@ attachment:
         % endif
         % endif
     - "spousal_support_amount_and_reason": |
-        % if spousal_support_needed:
+        % if defined('spousal_support_needed') or defined('spousal_support_needed_reason'):
         ${ petitioner_first_person_subject } ${ 'needs' if petitioner_group == 'one person' else 'need' } ${ currency(spousal_support_needed) } each month because ${ spousal_support_needed_reason }
         % else:
         I need spousal support because ${ spousal_support_needed_reason }
@@ -4186,7 +4186,6 @@ attachment:
     - "exempt_from_truefiling": False
     - "exempt_from_truefiling_signature": ""
     - "exempt_from_truefiling_name": ""
-
     - "filer_signature_date": ${ signature_date if i == 'final' and defined('basic_questions_signature_flow') else '' }
     - "filer_signature": |
         % if i == 'final' and defined('basic_questions_signature_flow'):
