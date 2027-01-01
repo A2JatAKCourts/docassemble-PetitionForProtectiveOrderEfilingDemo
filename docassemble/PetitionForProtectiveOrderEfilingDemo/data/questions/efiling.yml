@@ -1,5 +1,6 @@
 ---
 comment: |
+  2026-12-31 test signature screen and update flow to preview, want efile, email, signature send.
   2026-12-22 Some question right now as to whether exhibits should be attached or separate from petitions.
   2026-12-22  GH #adding confidential mailing address back for users and advocates, now allow exhibits, tf_985, and lawyers_eoa to go into OnBase
   2026-12-21  GH #114
@@ -199,6 +200,29 @@ code: |
   efile
   efile_and_email = True
 ---
+# id: typed signature question
+# Variable: users[0].typed_signature
+generic object: ALIndividual
+id: typed signature question
+question: |
+ Sign your petition
+subquestion: |
+  I swear or affirm under penalty of perjury that everything in my petition is true to the best of my knowledge and belief.
+
+  Type your name below to swear or affirm under penalty of perjury that everything I wrote in this petition is true to the best of my knowledge and belief.
+
+  To file electronically, sign below. 
+
+   No notary public or other person with the power to take oaths is available to watch me sign, because I am filing my petition directly from a device through the court’s protective order portal.  
+   I certify under penalty that the foregoing is true.
+
+fields:
+  - Sign by typing your full name  Print your name to sign ${ al_typed_signature_prefix }: users[0].typed_signature
+    required: True
+under: |
+  #### <i class="fa-regular fa-lightbulb"></i> Learn more: Electronic signatures ####
+  /s/ goes before your name when you sign court forms electronically. 
+---
 id: efiling step
 code: |
   # The whole e-filing step. Called once, from "main interview order" in protective_order_petition_merged.yml.
@@ -207,6 +231,12 @@ code: |
     # Only people who say Yes get the email confirmation screen (asked inside set_efile_variables) and the filing.
     # People who say No go straight to the download screen.
     if user_wants_efile:
+      if users[0].is_form_filler:
+        efile_user_email
+      if defined("advocate.is_form_filler") and advocate.is_form_filler:
+        efile_advocate_email
+      basic_questions_signature_flow
+      signature_date
       # The court case management system needs the cause of action code, but we do not show it to the user.
       cause_of_action_code
       set_efile_variables
