@@ -1,4 +1,5 @@
 comment: |
+  2026-12-31 children's suffix not required and not coming from select list
   2026-12-30 #332 oldleave vehicles alone removed  #330 describe incident edit #300 instructions for What happened.replaced hardest part done w a few sections left #286
   2026-12-29 added race to respondent descriptors #287 vehicle type and any add-ons #259 added its free to file a protective order, changed family relationship question for children GH# 185
   2026-12-28 added one child open case custody order applies to that child, one child custody order applies to that child, custody order is complete, another custody order, added all_open_cases (open dv criminal cases + open cases for the DV-100 pdf)
@@ -1596,7 +1597,9 @@ subquestion: |
   % endif
 fields:
   - code: |
-      children[i].name_fields()
+      children[i].name_fields(show_suffix=False)
+  - Suffix: children[i].name.suffix
+    required: False
   - Birthdate: children[i].birthdate
     datatype: BirthDate
   - Your relationship to child: children[i].relationship_to_petitioner

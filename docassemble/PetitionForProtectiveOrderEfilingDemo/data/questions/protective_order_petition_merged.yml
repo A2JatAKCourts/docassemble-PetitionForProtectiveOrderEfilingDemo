@@ -1,5 +1,7 @@
 comment: |
-  2026-12-31 336 confidential phone numbers, #340 visitation schedule not showing, initial block to format currency in PDFs #342
+  2026-12-31 petition attachment blocks: confidential phones (and DV-100 email) print "See form DV-128"; DV-100 / DV-100m use the confidential flags directly
+  2026-12-31 stay-away address used as mailing address: define hidden address fields in contact-screen validation so the screen can continue
+  2026-12-31 #336 some confidential phone numbers, #340 visitation schedule not showing, initial block to format currency in PDFs #342
   2026-12-31  remove bates prefix from exhibit attachments
   2026-12-30 #345 no notary updates #329 court directory link  #322 Remove Bates prefix TEST  #325 2nd filer name in dv-128 lawyer signatures #312 edit validation code for no name for respondent and adult_for-responent, added preview and signature screens,GH issues 246 309 download screen and email language,  274 upload eoa later, 310 patience screen, 
   2026-12-29  synced with efiling demo yml question about generic in exhibits though synchronized approved standardized attachments, residence corrections, and selected demo settings.
@@ -1379,12 +1381,14 @@ validation code: |
   # (users[0].confidential_address already exists here: see `need:` at the top.)
   if showifdef('respondent_stay_away_from_petitioners_home', False) and showifdef('stay_away_is_same_as_mailing_address', False):
     # The stay-away address is also the mailing address, so it is not confidential. The screen hides the
-    # address and the yes/no. users[0].mailing_address is filled in right after this screen by
-    # copy_stay_away_home_address_to_mailing_address (it copies the stay-away address). Here we only
-    # make sure nothing is left in the confidential address from an earlier answer.
+    # address and the yes/no. Those hidden boxes are still listed in `sets:`, so they have to be
+    # defined here or Docassemble asks this screen again (the log then shows zip_label).
     petitioners_using_dv128 = False
     for part in ['address', 'unit', 'city', 'state', 'zip']:
       setattr(users[0].confidential_address, part, '')
+      setattr(users[0].mailing_address, part, showifdef('users[0].stay_away_home_address.' + part, ''))
+      setattr(court_petitioner_contact_address, part, showifdef('court_petitioner_contact_address.' + part, ''))
+    users[0].mailing_address.country = showifdef('users[0].stay_away_home_address.country', AL_DEFAULT_COUNTRY)
   else:
     # Copy attributes one by one. Assigning one ALAddress to another would make both names the same
     # object, so a later edit to either would change both. The one not used is emptied.
@@ -1593,12 +1597,14 @@ validation code: |
   # (advocate.confidential_address already exists here: see `need:` at the top.)
   if showifdef('respondent_stay_away_from_petitioners_home', False) and showifdef('stay_away_is_same_as_mailing_address', False):
     # The stay-away address is also the mailing address, so it is not confidential. The screen hides the
-    # address and the yes/no. advocate.address is filled in right after this screen by
-    # copy_stay_away_home_address_to_mailing_address (it copies the stay-away address). Here we only
-    # make sure nothing is left in the confidential address from an earlier answer.
+    # address and the yes/no. Those hidden boxes are still listed in `sets:`, so they have to be
+    # defined here or Docassemble asks this screen again (the log then shows zip_label).
     petitioners_using_dv128 = False
     for part in ['address', 'unit', 'city', 'state', 'zip']:
       setattr(advocate.confidential_address, part, '')
+      setattr(advocate.address, part, showifdef('users[0].stay_away_home_address.' + part, ''))
+      setattr(court_advocate_contact_address, part, showifdef('court_advocate_contact_address.' + part, ''))
+    advocate.address.country = showifdef('users[0].stay_away_home_address.country', AL_DEFAULT_COUNTRY)
   else:
     # Copy attributes one by one. Assigning one ALAddress to another would make both names the same
     # object, so a later edit to either would change both. The one not used is emptied.
@@ -3095,8 +3101,8 @@ attachment:
         % endif
         % endif
     - "filers_main_phone": |
-        % if showifdef('court_main_phone_confidential', False):
-        Confidential - See form DV-128
+        % if court_main_phone_confidential:
+        See form DV-128
         % else:
         % if advocate_is_contact_person:
         ${ advocate.phone_number }
@@ -3105,8 +3111,8 @@ attachment:
         % endif
         % endif
     - "filers_other_phone": |
-        % if showifdef('court_other_phone_confidential', False):
-        Confidential - See form DV-128
+        % if court_other_phone_confidential:
+        See form DV-128
         % else:
         % if advocate_is_contact_person:
         ${ advocate.other_number }
@@ -3115,7 +3121,7 @@ attachment:
         % endif
         % endif
     - "filers_email_address": |
-        % if showifdef('court_email_confidential', False):
+        % if court_email_confidential:
         Confidential - See form DV-128
         % else:
         % if advocate_is_contact_person:
@@ -3622,8 +3628,8 @@ attachment:
         % endif
         % endif
     - "filers_main_phone": |
-        % if showifdef('court_main_phone_confidential', False):
-        Confidential - See form DV-128
+        % if court_main_phone_confidential:
+        See form DV-128
         % else:
         % if advocate_is_contact_person:
         ${ advocate.phone_number }
@@ -3632,8 +3638,8 @@ attachment:
         % endif
         % endif
     - "filers_other_phone": |
-        % if showifdef('court_other_phone_confidential', False):
-        Confidential - See form DV-128
+        % if court_other_phone_confidential:
+        See form DV-128
         % else:
         % if advocate_is_contact_person:
         ${ advocate.other_number }
@@ -3642,7 +3648,7 @@ attachment:
         % endif
         % endif
     - "filers_email_address": |
-        % if showifdef('court_email_confidential', False):
+        % if court_email_confidential:
         Confidential - See form DV-128
         % else:
         % if advocate_is_contact_person:
@@ -3870,7 +3876,7 @@ attachment:
         % endif
     - "filers_main_phone": |
         % if court_main_phone_confidential:
-        Confidential - See form DV-128
+        See form DV-128
         % else:
         % if advocate_is_contact_person:
         ${ advocate.phone_number }
@@ -3880,7 +3886,7 @@ attachment:
         % endif
     - "filers_other_phone": |
         % if court_other_phone_confidential:
-        Confidential - See form DV-128
+        See form DV-128
         % else:
         % if advocate_is_contact_person:
         ${ advocate.other_number }
@@ -4120,7 +4126,7 @@ attachment:
         % endif
     - "filers_main_phone": |
         % if court_main_phone_confidential:
-        Confidential - See form DV-128
+        See form DV-128
         % else:
         % if advocate_is_contact_person:
         ${ advocate.phone_number }
@@ -4130,7 +4136,7 @@ attachment:
         % endif
     - "filers_other_phone": |
         % if court_other_phone_confidential:
-        Confidential - See form DV-128
+        See form DV-128
         % else:
         % if advocate_is_contact_person:
         ${ advocate.other_number }
