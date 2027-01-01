@@ -1,4 +1,7 @@
 comment: |
+  2026-12-31 stay-away address used as mailing address: define hidden address fields in contact-screen validation so the screen can continue
+  2026-12-31 #336 some confidential phone numbers, #340 visitation schedule not showing, initial block to format currency in PDFs #342
+  2026-12-31  remove bates prefix from exhibit attachments
   2026-12-30 #246 formatted template: email confirmation #345 no notary updates #329 court directory link #322 Remove Bates prefix TEST #325 2nd filer name in dv-128 lawyer signatures #312 edit validation code for no name for respondent and adult_for-responent, added preview and signature screens,GH issues 246 309 download screen and email language,  274 upload eoa later, 310 patience screen,
   2026-12-29 , updated attachment blocks after syning with DV-127 Standardized DV-100s attachment blocks
   2026-12-27-28 dv-100 attachment block, added petitioner_first_person_subject to temporary possession of petitioners residence fields
@@ -179,6 +182,10 @@ code: |
   al_next_steps_what_happens_next = 'After you submit your petition, the court will review your request. If granted, the protective order will help keep you and your children safe from ${ respondent_name }. You may need to attend a hearing for long-term orders.'
   al_next_steps_what_can_decision_maker_do = 'The judge can issue temporary protective orders or schedule a hearing for long-term orders. They can also deny the request if there is insufficient evidence.'
   al_next_steps_what_happens_if_i_win = 'If you win the protective order, you will receive legal protection against ${ respondent_name } for the duration specified. This may include restrictions on contact and requirements for ${ respondent_name } to stay away from you and your children.'
+---
+initial: True
+code: |
+  set_locale(currency_symbol="")
 ---
 objects:
   - users: ALPeopleList.using(ask_number=True)
@@ -983,6 +990,7 @@ code: |
           and other_parties[0].lives_with_petitioners)
     )
 ---
+
 id: respondent contact info collected
 code: |
   # TODO (review screens): recalculate address_known, copied mailing address,
@@ -1369,12 +1377,14 @@ validation code: |
   # (users[0].confidential_address already exists here: see `need:` at the top.)
   if showifdef('respondent_stay_away_from_petitioners_home', False) and showifdef('stay_away_is_same_as_mailing_address', False):
     # The stay-away address is also the mailing address, so it is not confidential. The screen hides the
-    # address and the yes/no. users[0].mailing_address is filled in right after this screen by
-    # copy_stay_away_home_address_to_mailing_address (it copies the stay-away address). Here we only
-    # make sure nothing is left in the confidential address from an earlier answer.
+    # address and the yes/no. Those hidden boxes are still listed in `sets:`, so they have to be
+    # defined here or Docassemble asks this screen again (the log then shows zip_label).
     petitioners_using_dv128 = False
     for part in ['address', 'unit', 'city', 'state', 'zip']:
       setattr(users[0].confidential_address, part, '')
+      setattr(users[0].mailing_address, part, showifdef('users[0].stay_away_home_address.' + part, ''))
+      setattr(court_petitioner_contact_address, part, showifdef('court_petitioner_contact_address.' + part, ''))
+    users[0].mailing_address.country = showifdef('users[0].stay_away_home_address.country', AL_DEFAULT_COUNTRY)
   else:
     # Copy attributes one by one. Assigning one ALAddress to another would make both names the same
     # object, so a later edit to either would change both. The one not used is emptied.
@@ -1583,12 +1593,14 @@ validation code: |
   # (advocate.confidential_address already exists here: see `need:` at the top.)
   if showifdef('respondent_stay_away_from_petitioners_home', False) and showifdef('stay_away_is_same_as_mailing_address', False):
     # The stay-away address is also the mailing address, so it is not confidential. The screen hides the
-    # address and the yes/no. advocate.address is filled in right after this screen by
-    # copy_stay_away_home_address_to_mailing_address (it copies the stay-away address). Here we only
-    # make sure nothing is left in the confidential address from an earlier answer.
+    # address and the yes/no. Those hidden boxes are still listed in `sets:`, so they have to be
+    # defined here or Docassemble asks this screen again (the log then shows zip_label).
     petitioners_using_dv128 = False
     for part in ['address', 'unit', 'city', 'state', 'zip']:
       setattr(advocate.confidential_address, part, '')
+      setattr(advocate.address, part, showifdef('users[0].stay_away_home_address.' + part, ''))
+      setattr(court_advocate_contact_address, part, showifdef('court_advocate_contact_address.' + part, ''))
+    advocate.address.country = showifdef('users[0].stay_away_home_address.country', AL_DEFAULT_COUNTRY)
   else:
     # Copy attributes one by one. Assigning one ALAddress to another would make both names the same
     # object, so a later edit to either would change both. The one not used is emptied.
@@ -2295,7 +2307,7 @@ content: |
 objects:
   - protective_order_petition_post_interview_instructions: ALDocument.using(title="Instructions Next Steps - Do not file", filename="protective_order_petition_next_steps", enabled=True)
 
-  - exhibit_attachment: ALExhibitDocument.using(title="Attachments to Petition for Protective Order", filename="Attachments to Petition for Protective Order", include_exhibit_cover_pages=True, add_page_numbers=True, bates_prefix="")
+  - exhibit_attachment: ALExhibitDocument.using(title="Attachments to Petition for Protective Order", filename="Attachments to Petition for Protective Order", include_exhibit_cover_pages=True, add_page_numbers=False)
 
  ###### add addenda to these petitions then change has_addendum=False to True
   - domestic_violence_protective_order_petition: ALDocument.using(title="Domestic Violence Protective Order Petition", filename="domestic_violence_protective_order_petition", has_addendum=False)
@@ -2574,7 +2586,7 @@ attachment:
   skip undefined: True
   tagged pdf: True
   fields:
-      - "court_location": court_location
+      - "court_location": ${ court_location }
       - "cina_case": False
       - "in_the_matter_of": ""
       - "family_protective_orders_guardianship_case": True
@@ -2590,7 +2602,7 @@ attachment:
       - "truefiling": True
       - "other_no_notary_reason_checked": False
       - "other_no_notary_reason": ${""}
-      - "filer_signature_date": ${ signature_date if i == 'final' and who_needs_the_order != 'lawyer' else '' }
+      - "filer_signature_date": ${ signature_date if i == 'final' else '' }
       - "filer_signature": |
           % if i == 'final':
           % if who_needs_the_order == 'lawyer':
@@ -2613,7 +2625,7 @@ attachment:
          % endif
          % endif
       - "users_safe_email": |
-          % if showifdef('court_email_confidential', False):
+          % if court_email_confidential:
           Confidential - See form DV-128
           % else:
           % if advocate_is_contact_person:
@@ -2622,20 +2634,23 @@ attachment:
           ${ users[0].email }
           % endif
           % endif
-      - "users_safe_phone":  |
-          % if showifdef('court_main_phone_confidential', False):
-          Confidential - See form DV-128
-          % elif advocate_is_contact_person:
-          ${ showifdef('advocate.phone_number', '') }
+      - "users_safe_phone": |
+          % if court_main_phone_confidential:
+          % if court_other_phone_confidential:
+          See form DV-128
           % else:
-          ${ showifdef('users[0].phone_number', '') }
+          % if advocate_is_contact_person:
+          ${ advocate.other_number }
+          % else:
+          ${ users[0].other_number }
           % endif
-          % if showifdef('court_other_phone_confidential', False):
-          Confidential - See form DV-128
-          % elif advocate_is_contact_person:
-          ${ showifdef('advocate.other_number', '') }
+          % endif
           % else:
-          ${ showifdef('users[0].other_number', '') }
+          % if advocate_is_contact_person:
+          ${ advocate.phone_number }
+          % else:
+          ${ users[0].phone_number }
+          % endif
           % endif
 ---
 attachment:
@@ -2983,7 +2998,7 @@ attachment:
     - "custody_row3_granted_to": ${ custody_table_rows[2]['granted_to'] }
 
     # Visitation and child support
-    - "visitation_schedule_and_exchange_details": ${ visitation_schedule_ }
+    - "visitation_schedule_and_exchange_details": ${ visitation_schedule}
     - "order_child_support": ${ order_child_support }
     - "pay_child_support_to_name": |
         % if order_child_support:
@@ -3088,8 +3103,8 @@ attachment:
         % endif
         % endif
     - "filers_main_phone": |
-        % if showifdef('court_main_phone_confidential', False):
-        Confidential - See form DV-128
+        % if court_main_phone_confidential:
+        See form DV-128
         % else:
         % if advocate_is_contact_person:
         ${ advocate.phone_number }
@@ -3098,8 +3113,8 @@ attachment:
         % endif
         % endif
     - "filers_other_phone": |
-        % if showifdef('court_other_phone_confidential', False):
-        Confidential - See form DV-128
+        % if court_other_phone_confidential:
+        See form DV-128
         % else:
         % if advocate_is_contact_person:
         ${ advocate.other_number }
@@ -3108,7 +3123,7 @@ attachment:
         % endif
         % endif
     - "filers_email_address": |
-        % if showifdef('court_email_confidential', False):
+        % if court_email_confidential:
         Confidential - See form DV-128
         % else:
         % if advocate_is_contact_person:
@@ -3615,8 +3630,8 @@ attachment:
         % endif
         % endif
     - "filers_main_phone": |
-        % if showifdef('court_main_phone_confidential', False):
-        Confidential - See form DV-128
+        % if court_main_phone_confidential:
+        See form DV-128
         % else:
         % if advocate_is_contact_person:
         ${ advocate.phone_number }
@@ -3625,8 +3640,8 @@ attachment:
         % endif
         % endif
     - "filers_other_phone": |
-        % if showifdef('court_other_phone_confidential', False):
-        Confidential - See form DV-128
+        % if court_other_phone_confidential:
+        See form DV-128
         % else:
         % if advocate_is_contact_person:
         ${ advocate.other_number }
@@ -3635,7 +3650,7 @@ attachment:
         % endif
         % endif
     - "filers_email_address": |
-        % if showifdef('court_email_confidential', False):
+        % if court_email_confidential:
         Confidential - See form DV-128
         % else:
         % if advocate_is_contact_person:
@@ -3863,7 +3878,7 @@ attachment:
         % endif
     - "filers_main_phone": |
         % if court_main_phone_confidential:
-        Confidential - See form DV-128
+        See form DV-128
         % else:
         % if advocate_is_contact_person:
         ${ advocate.phone_number }
@@ -3873,7 +3888,7 @@ attachment:
         % endif
     - "filers_other_phone": |
         % if court_other_phone_confidential:
-        Confidential - See form DV-128
+        See form DV-128
         % else:
         % if advocate_is_contact_person:
         ${ advocate.other_number }
@@ -4113,7 +4128,7 @@ attachment:
         % endif
     - "filers_main_phone": |
         % if court_main_phone_confidential:
-        Confidential - See form DV-128
+        See form DV-128
         % else:
         % if advocate_is_contact_person:
         ${ advocate.phone_number }
@@ -4123,7 +4138,7 @@ attachment:
         % endif
     - "filers_other_phone": |
         % if court_other_phone_confidential:
-        Confidential - See form DV-128
+        See form DV-128
         % else:
         % if advocate_is_contact_person:
         ${ advocate.other_number }
@@ -4169,7 +4184,15 @@ attachment:
         % endif
         % endif
 ---
-attachments:
+generic object: ALExhibit
+attachment:
+  variable name: x.cover_page
+  docx template file: exhibit_cover_page.docx
+  field code:
+    exhibit_label: str(x.label)
+---
+#generic object: ALExhibitDocument
+attachment:
   variable name: exhibit_attachment.table_of_contents
   docx template file: exhibit_attachment_table_of_contents.docx
   field code:
