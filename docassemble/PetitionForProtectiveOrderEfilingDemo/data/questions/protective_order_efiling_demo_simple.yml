@@ -1,4 +1,5 @@
 comment: |
+  2027-01-01 users[0] under 18 on self and children or lawyer adult and child goes to kickout_filer_is_too_young
   2027-01-01 updated spousal support conditions in attachment blocks
   2026-12-31 commented out demo_efiling_step_done after updating efiling_step_done in efiling.yml
   2026-12-31 stay-away address used as mailing address: define hidden address fields in contact-screen validation so the screen can continue
@@ -347,7 +348,10 @@ code: |
     if choose_petitioners_again == 'change':
       who_needs_the_order = 'myself'
       users.target_number = 1
-  if who_needs_the_order == 'myself' and users[0].age_in_years() < 18:
+  if (
+    who_needs_the_order in ('myself', 'self and children')
+    or (who_needs_the_order == 'lawyer' and lawyer_filing_for == 'adult and child')
+  ) and users[0].age_in_years() < 18:
     kickout_filer_is_too_young
   if who_needs_the_order in ('children', 'adult'):
     advocate.name.first
@@ -521,7 +525,9 @@ fields:
   - Birthdate: users[i].birthdate
     datatype: BirthDate
 validation code: |
-  if (who_needs_the_order == 'children' or (who_needs_the_order == 'lawyer' and lawyer_filing_for == 'child')) and users[i].age_in_years() > 18:
+  filing_for_children_only = who_needs_the_order == 'children' or (who_needs_the_order == 'lawyer' and lawyer_filing_for == 'child')
+  filing_for_adult_and_children = who_needs_the_order == 'self and children' or (who_needs_the_order == 'lawyer' and lawyer_filing_for == 'adult and child')
+  if (filing_for_children_only or (filing_for_adult_and_children and i >= 1)) and users[i].age_in_years() > 18:
     validation_error("The child must be under 18 years old.", field="users[i].birthdate")
 ---
 id: relationship to advocate
