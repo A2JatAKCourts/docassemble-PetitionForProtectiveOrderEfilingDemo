@@ -1,4 +1,5 @@
 comment: |
+  2027-01-01 added petitioners_as_individual_first_person_object
   2027-01-01 users[0] under 18 on self and children or lawyer adult and child goes to kickout_filer_is_too_young
   2027-01-01 keep-list of demo vs merged differences that should stay when merged is updated from demo
   2027-01-01 main interview order: preview, then efiling_step_done; signature happens inside e-filing
@@ -474,7 +475,7 @@ subquestion: |
         * child support, and
         * the other person to stay away from specific locations, including your ${ "child" if number_of_children == 1 else "children" }'s school.
 
-      You can ask for these things even if the other person did not commit domestic violence against your child.
+      You can ask for these things even if the other person did not commit domestic violence against your ${ "child" if number_of_children == 1 else "children" }.
 fields:
   - "What do you want to do?": choose_petitioners_again
     input type: radio
@@ -573,6 +574,7 @@ code: |
     petitioners_as_subject = 'I'
     petitioners_as_first_person_object = 'me'
     petitioners_as_first_person_possessive = 'my'
+    petitioners_as_individual_first_person_object = 'me'
 
   elif petitioner_group == 'one person':
     petitioner_personal_pronoun = users[0].name.familiar()
@@ -583,6 +585,7 @@ code: |
     petitioners_as_subject = petitioner_personal_pronoun
     petitioners_as_first_person_object = petitioner_personal_pronoun
     petitioners_as_first_person_possessive = petitioner_possessive_pronoun
+    petitioners_as_individual_first_person_object = petitioner_personal_pronoun
 
   elif petitioner_group == 'children':
     petitioner_personal_pronoun = 'the children'
@@ -593,6 +596,7 @@ code: |
     petitioners_as_subject = 'the children'
     petitioners_as_first_person_object = 'the children'
     petitioners_as_first_person_possessive = "the children's"
+    petitioners_as_individual_first_person_object = 'any of the children'    
 
   elif petitioner_group == 'you and children':
     petitioner_personal_pronoun = 'you'
@@ -601,13 +605,14 @@ code: |
     petitioner_first_person_subject = 'I'
     petitioners_as_subject = 'we'
     petitioners_as_first_person_possessive = 'our'
-
     if users.target_number == 2:
       petitioners_as_object = 'you and ' + users[1].name.familiar()
       petitioners_as_first_person_object = 'me and ' + users[1].name.familiar()
+      petitioners_as_individual_first_person_object = users[1].name.familiar() + ' or me'
     else:
       petitioners_as_object = 'you and the children'
       petitioners_as_first_person_object = 'me and the children'
+      petitioners_as_individual_first_person_object = 'me or any of the children'
 ---
 id: Advocate info
 sets:
@@ -816,7 +821,7 @@ fields:
       - "Long-term protective order (one-year order)": 1 year
 under: |
   #### <i class="fa-regular fa-lightbulb"></i> Learn More ####
-  A 20-day order lasts for 20-days. The judge can grant a 20-day order before ${ respondent_name } even knows you asked for it. The judge does not need to hear from ${ respondent_name } before deciding. The judge will decide the 20-day order quickly.
+  A 20-day order lasts for 20 days. The judge can grant a 20-day order before ${ respondent_name } even knows you asked for it. The judge does not need to hear from ${ respondent_name } before deciding. The judge will decide the 20-day order quickly.
 
   A long-term order lasts for one year. A judge can only grant a long-term order after a hearing. ${ respondent_name } will get notice of this hearing. At this hearing, you and ${ respondent_name } both have a chance to tell the judge your side.
 
@@ -850,7 +855,7 @@ code: |
 ########################################################################
 id: Stay away from petitioner's home
 question: |
-  Stay Away from residence
+  Stay away from residence
 subquestion: |
   The judge can order that ${ respondent_name } stay away from where ${ petitioner_personal_pronoun } ${ 'lives' if petitioner_group == 'one person' else 'live' }. If the judge orders this, ${ petitioner_possessive_pronoun } address will be on the court order so ${ respondent_name } knows where to stay away from and law enforcement can enforce it.
 
@@ -2853,7 +2858,14 @@ attachment:
     # Residence and other places respondent must stay away from
     - "respondent_stay_away_from_petitioners_home": ${ respondent_stay_away_from_petitioners_home }
     - "respondent_live_with_petitioners": ${ other_parties[0].lives_with_petitioners }
-    - "respondent_knows_where_petitioners_live": ${ other_parties[0].knows_where_petitioners_live }
+    - "respondent_knows_where_petitioners_live": |
+        % if respondent_stay_away_from_petitioners_home:
+        % if other_parties[0].lives_with_petitioners:
+        True
+        % else:
+        ${ other_parties[0].knows_where_petitioners_live }
+        % endif
+        % endif
     - "petitioners_address_confidential": ${ False if respondent_stay_away_from_petitioners_home else '' }
     - "petitioners_residence": |
         % if stay_away_address_given:
@@ -2939,7 +2951,7 @@ attachment:
         % endif
     - "respondent_not_sell_personal_property": ${ order_other_short_term_protections['not bother property'] }
     - "other_short_term_protections": ${ other_short_term_protections }
-    - "other_short_term_protections_description": ${ order_other_short_term_protections_description }
+    - "other_short_term_protections_description": ${ other_short_term_protections_description }
 
     # Long-term protections and expenses
     - "respondent_not_use_deadly_weapon": ${ order_other_long_term_protections['not use or possess deadly weapon'] }
@@ -2948,7 +2960,7 @@ attachment:
     - "respondent_pay_costs_of_case": ${ order_costs_and_fees }
     - "respondent_pays_cost_of_case_to_name": ${ costs_and_fees_who_to_pay }
     - "case_costs_and_fees": ${ thousands(costs_and_fees_amount, show_decimals=True) }
-    - "respondent_pays_petitioners_expenses": ${ other_expenses.there_are_any() }
+    - "respondent_pays_petitioners_expenses": ${ other_expenses.there_are_any }
     - "person_to_be_reimbursed_for_expenses": ${ other_expenses[0].who_to_pay }
     - "expenses_type": ${ other_expenses[0].expense_type }
     - "expenses_amount": ${ thousands(other_expenses[0].amount, show_decimals=True) }
@@ -2961,42 +2973,42 @@ attachment:
     - "person4_to_be_reimbursed_for_expenses": ${ other_expenses[3].who_to_pay }
     - "expenses4_type": ${ other_expenses[3].expense_type }
     - "expenses4_amount": ${ thousands(other_expenses[3].amount, show_decimals=True) }
-    - "respondent_enroll_in_program": ${ respondent_enroll_in_program }
+    - "respondent_enroll_in_program":  ${ order_other_long_term_protections.any_true('DVIPA', 'substance abuse program') }
     - "respondent_enroll_in_batterer_program": ${ order_other_long_term_protections['DVIPA'] }
     - "respondent_enroll_in_substance_use_program": ${ order_other_long_term_protections['substance abuse program']}
     - "order_other_long_term_protections": ${ order_other_long_term_protections['other'] }
     - "other_long_term_protections_description": ${ other_long_term_protections_description }
 
     # Hearing availability and remote attendance
-    - "petitioner_is_not_available": ${ showifdef('petitioners_unavailable_times', '') != '' }
-    - "petitioners_unavailable_times": ${ petitioners_unavailable_times }
-    - "petitioners_request_hearing_by_phone_zoom": ${ petitioners_request_hearing_by_phone_zoom }
-    - "petitions_virtual_hearing_attend_reason": ${ petitions_virtual_hearing_attend_reason }
+    - "petitioner_is_not_available": ${ True if defined('petitioner_unavailable_times') else '' }
+    - "petitioners_unavailable_times": ${ petitioner_unavailable_times }
+    - "petitioners_request_hearing_by_phone_zoom": ${ petitioner_long_term_hearing_by_phone_or_zoom }
+    - "petitions_virtual_hearing_attend_reason": ${ petitioner_long_term_hearing_by_phone_or_zoom_reason }
 
     # Children and temporary physical custody
     - "users_request_temporary_physical_custody": ${ order_temporary_custody }
     - "custody_children_name": ${ children[0] }
-    - "custody_children_birthdate": ${ children[0].birthdate.format_date('long') }
+    - "custody_children_birthdate": ${ children[0].birthdate.format_date('medium') }
     - "custody_children_relationship_to_petitioner": ${ children[0].relationship_to_petitioner }
     - "custody_children_relationship_to_respondent": ${ children[0].relationship_to_respondent }
     - "custody_children2_name": ${ children[1] }
-    - "custody_children2_birthdate": ${ children[1].birthdate.format_date('long') }
+    - "custody_children2_birthdate": ${ children[1].birthdate.format_date('medium') }
     - "custody_children2_relationship_to_petitioner": ${ children[1].relationship_to_petitioner }
     - "custody_children2_relationship_to_respondent": ${ children[1].relationship_to_respondent }
     - "custody_children3_name": ${ children[2] }
-    - "custody_children3_birthdate": ${ children[2].birthdate.format_date('long') }
+    - "custody_children3_birthdate": ${ children[2].birthdate.format_date('medium') }
     - "custody_children3_relationship_to_petitioner": ${ children[2].relationship_to_petitioner }
     - "custody_children3_relationship_to_respondent": ${ children[2].relationship_to_respondent }
     - "custody_children4_name": ${ children[3] }
-    - "custody_children4_birthdate": ${ children[3].birthdate.format_date('long') }
+    - "custody_children4_birthdate": ${ children[3].birthdate.format_date('medium') }
     - "custody_children4_relationship_to_petitioner": ${ children[3].relationship_to_petitioner }
     - "custody_children4_relationship_to_respondent": ${ children[3].relationship_to_respondent }
     - "custody_children5_name": ${ children[4] }
-    - "custody_children5_birthdate": ${ children[4].birthdate.format_date('long') }
+    - "custody_children5_birthdate": ${ children[4].birthdate.format_date('medium') }
     - "custody_children5_relationship_to_petitioner": ${ children[4].relationship_to_petitioner }
     - "custody_children5_relationship_to_respondent": ${ children[4].relationship_to_respondent }
     - "custody_children6_name": ${ children[5] }
-    - "custody_children6_birthdate": ${ children[5].birthdate.format_date('long') }
+    - "custody_children6_birthdate": ${ children[5].birthdate.format_date('medium') }
     - "custody_children6_relationship_to_petitioner": ${ children[5].relationship_to_petitioner }
     - "custody_children6_relationship_to_respondent": ${ children[5].relationship_to_respondent }
     - "children_lived_in_alaska_past_6_months": ${ jurisdiction }
@@ -3350,7 +3362,14 @@ attachment:
     # Residence and other places respondent must stay away from
     - "respondent_stay_away_from_petitioners_home": ${ respondent_stay_away_from_petitioners_home }
     - "respondent_live_with_petitioners": ${ other_parties[0].lives_with_petitioners }
-    - "respondent_knows_where_petitioners_live": ${ other_parties[0].knows_where_petitioners_live }
+    - "respondent_knows_where_petitioners_live": |
+        % if respondent_stay_away_from_petitioners_home:
+        % if other_parties[0].lives_with_petitioners:
+        True
+        % else:
+        ${ other_parties[0].knows_where_petitioners_live }
+        % endif
+        % endif
     - "petitioners_address_confidential": ${ False if respondent_stay_away_from_petitioners_home else '' }
     - "petitioners_residence": |
         % if stay_away_address_given:
@@ -3453,7 +3472,7 @@ attachment:
         % endif
     - "respondent_not_sell_personal_property": ${ order_other_short_term_protections['not bother property'] }
     - "other_short_term_protections": ${ other_short_term_protections }
-    - "other_short_term_protections_description": ${ order_other_short_term_protections_description }
+    - "other_short_term_protections_description": ${ other_short_term_protections_description }
 
     # Long-term protections and expenses
     - "respondent_not_use_deadly_weapon": ${ order_other_long_term_protections['not use or possess deadly weapon'] }
@@ -3462,7 +3481,7 @@ attachment:
     - "respondent_pay_costs_of_case": ${ order_costs_and_fees }
     - "respondent_pays_cost_of_case_to_name": ${ costs_and_fees_who_to_pay }
     - "case_costs_and_fees": ${ thousands(costs_and_fees_amount, show_decimals=True) }
-    - "respondent_pays_petitioners_expenses": ${ other_expenses.there_are_any() }
+    - "respondent_pays_petitioners_expenses": ${ other_expenses.there_are_any }
     - "person_to_be_reimbursed_for_expenses": ${ other_expenses[0].who_to_pay }
     - "expenses_type": ${ other_expenses[0].expense_type }
     - "expenses_amount": ${ thousands(other_expenses[0].amount, show_decimals=True) }
@@ -3475,17 +3494,17 @@ attachment:
     - "person4_to_be_reimbursed_for_expenses": ${ other_expenses[3].who_to_pay }
     - "expenses4_type": ${ other_expenses[3].expense_type }
     - "expenses4_amount": ${ thousands(other_expenses[3].amount, show_decimals=True) }
-    - "respondent_enroll_in_program": ${ respondent_enroll_in_program }
+    - "respondent_enroll_in_program": ${ order_other_long_term_protections.any_true('DVIPA', 'substance abuse program') }
     - "respondent_enroll_in_batterer_program": ${ order_other_long_term_protections['DVIPA'] }
     - "respondent_enroll_in_substance_use_program": ${ order_other_long_term_protections['substance abuse program']}
     - "order_other_long_term_protections": ${ order_other_long_term_protections['other'] }
     - "other_long_term_protections_description": ${ other_long_term_protections_description }
 
     # Hearing availability and remote attendance
-    - "petitioner_is_not_available": ${ showifdef('petitioners_unavailable_times', '') != '' }
-    - "petitioners_unavailable_times": ${ petitioners_unavailable_times }
-    - "petitioners_request_hearing_by_phone_zoom": ${ petitioners_request_hearing_by_phone_zoom }
-    - "petitions_virtual_hearing_attend_reason": ${ petitions_virtual_hearing_attend_reason }
+    - "petitioner_is_not_available": ${ True if defined('petitioner_unavailable_times') else '' }
+    - "petitioners_unavailable_times": ${ petitioner_unavailable_times }
+    - "petitioners_request_hearing_by_phone_zoom": ${ petitioner_long_term_hearing_by_phone_or_zoom }
+    - "petitions_virtual_hearing_attend_reason": ${ petitioner_long_term_hearing_by_phone_or_zoom_reason }
 
     # Children and temporary physical custody
     - "users_request_temporary_physical_custody": ${ order_temporary_custody }
@@ -3498,27 +3517,27 @@ attachment:
         % endif
         % endif
     - "custody_children_name": ${ children[0] }
-    - "custody_children_birthdate": ${ children[0].birthdate.format_date('long') }
+    - "custody_children_birthdate": ${ children[0].birthdate.format_date('medium') }
     - "custody_children_relationship_to_petitioner": ${ children[0].relationship_to_petitioner }
     - "custody_children_relationship_to_respondent": ${ children[0].relationship_to_respondent }
     - "custody_children2_name": ${ children[1] }
-    - "custody_children2_birthdate": ${ children[1].birthdate.format_date('long') }
+    - "custody_children2_birthdate": ${ children[1].birthdate.format_date('medium') }
     - "custody_children2_relationship_to_petitioner": ${ children[1].relationship_to_petitioner }
     - "custody_children2_relationship_to_respondent": ${ children[1].relationship_to_respondent }
     - "custody_children3_name": ${ children[2] }
-    - "custody_children3_birthdate": ${ children[2].birthdate.format_date('long') }
+    - "custody_children3_birthdate": ${ children[2].birthdate.format_date('medium') }
     - "custody_children3_relationship_to_petitioner": ${ children[2].relationship_to_petitioner }
     - "custody_children3_relationship_to_respondent": ${ children[2].relationship_to_respondent }
     - "custody_children4_name": ${ children[3] }
-    - "custody_children4_birthdate": ${ children[3].birthdate.format_date('long') }
+    - "custody_children4_birthdate": ${ children[3].birthdate.format_date('medium') }
     - "custody_children4_relationship_to_petitioner": ${ children[3].relationship_to_petitioner }
     - "custody_children4_relationship_to_respondent": ${ children[3].relationship_to_respondent }
     - "custody_children5_name": ${ children[4] }
-    - "custody_children5_birthdate": ${ children[4].birthdate.format_date('long') }
+    - "custody_children5_birthdate": ${ children[4].birthdate.format_date('medium') }
     - "custody_children5_relationship_to_petitioner": ${ children[4].relationship_to_petitioner }
     - "custody_children5_relationship_to_respondent": ${ children[4].relationship_to_respondent }
     - "custody_children6_name": ${ children[5] }
-    - "custody_children6_birthdate": ${ children[5].birthdate.format_date('long') }
+    - "custody_children6_birthdate": ${ children[5].birthdate.format_date('medium') }
     - "custody_children6_relationship_to_petitioner": ${ children[5].relationship_to_petitioner }
     - "custody_children6_relationship_to_respondent": ${ children[5].relationship_to_respondent }
     - "children_lived_in_alaska_past_6_months": ${ jurisdiction }
@@ -3548,7 +3567,7 @@ attachment:
     - "custody_row2_granted_to": ${ custody_table_rows[1]['granted_to'] }
 
     # Visitation and child support
-    - "visitation_schedule_and_exchange_details": ${ visitation_schedule_ }
+    - "visitation_schedule_and_exchange_details": ${ visitation_schedule }
     - "order_child_support": ${ order_child_support }
     - "pay_child_support_to_name": |
         % if order_child_support:
@@ -3777,7 +3796,14 @@ attachment:
     # Home and residence
     - "respondent_stay_away_from_petitioners_home": ${ respondent_stay_away_from_petitioners_home }
     - "respondent_live_with_petitioners": ${ other_parties[0].lives_with_petitioners if respondent_stay_away_from_petitioners_home else '' }
-    - "respondent_knows_where_petitioners_live": ${ other_parties[0].knows_where_petitioners_live if respondent_stay_away_from_petitioners_home else '' }
+    - "respondent_knows_where_petitioners_live": |
+        % if respondent_stay_away_from_petitioners_home:
+        % if other_parties[0].lives_with_petitioners:
+        True
+        % else:
+        ${ other_parties[0].knows_where_petitioners_live }
+        % endif
+        % endif
     - "petitioners_address_confidential": ${ False if respondent_stay_away_from_petitioners_home else '' }
     - "petitioners_residence": |
         % if respondent_stay_away_from_petitioners_home:
@@ -4028,7 +4054,14 @@ attachment:
     # Home and residence
     - "respondent_stay_away_from_petitioners_home": ${ respondent_stay_away_from_petitioners_home }
     - "respondent_live_with_petitioners": ${ other_parties[0].lives_with_petitioners if respondent_stay_away_from_petitioners_home else '' }
-    - "respondent_knows_where_petitioners_live": ${ other_parties[0].knows_where_petitioners_live if respondent_stay_away_from_petitioners_home else '' }
+    - "respondent_knows_where_petitioners_live": |
+        % if respondent_stay_away_from_petitioners_home:
+        % if other_parties[0].lives_with_petitioners:
+        True
+        % else:
+        ${ other_parties[0].knows_where_petitioners_live }
+        % endif
+        % endif
     - "petitioners_address_confidential": ${ False if respondent_stay_away_from_petitioners_home else '' }
     - "petitioners_residence": |
         % if respondent_stay_away_from_petitioners_home:

@@ -1,4 +1,5 @@
 comment: |
+  2027-01-01 added petitioners_as_individual_first_person_object
   2026-12-31 children's suffix not required and not coming from select list
   2026-12-30 #332 oldleave vehicles alone removed  #330 describe incident edit #300 instructions for What happened.replaced hardest part done w a few sections left #286
   2026-12-29 added race to respondent descriptors #287 vehicle type and any add-ons #259 added its free to file a protective order, changed family relationship question for children GH# 185
@@ -1172,7 +1173,7 @@ id: Temporary possession of petitioners residence
 question: |
   Temporary possession of your residence
 subquestion: |
-  The judge can order that ${ petitioners_as_object } ${ 'has' if petitioner_group == 'one person' else 'have' } temporary possession of certain items even if ${ petitioners_as_subject } ${ 'does not own' if petitioner_group == 'one person' else 'do not own' } them.  For example, where ${ petitioners_as_object } live, the vehicle ${ petitioners_as_object } ${ 'drives' if petitioner_group == 'one person' else 'drive' }, and pets.
+  The judge can order that ${ petitioners_as_object } ${ 'has' if petitioner_group == 'one person' else 'have' } temporary possession of certain items even if ${     petitioner_personal_pronoun } ${ 'does not own' if petitioner_group == 'one person' else 'do not own' } them.  For example, where ${ petitioners_as_object } live, the vehicle ${ petitioners_as_object } ${ 'drives' if petitioner_group == 'one person' else 'drive' }, and pets.
 fields:
   - note: |
       Check the things you want the judge to order.
@@ -1383,8 +1384,8 @@ fields:
   - "I want the judge to order:": order_other_short_term_protections
     datatype: checkboxes
     choices:
-      - "${ respondent_name } not to sell or dispose of any of your personal property, any property we jointly hold, or any disputed property.": not bother property
-      - "${ respondent_name } not to enter, follow, or interfere with the operation of any vehicle occupied by you or in possession.": not bother vehicle
+      - "${ respondent_name } not to sell or dispose of any of ${ petitioners_as_first_person_possessive } personal property, any property held jointly, or any disputed property.": not bother property
+      - "${ respondent_name } not to enter, follow, or interfere with the operation of any vehicle occupied by or in the possession of ${ petitioners_as_individual_first_person_object }.": not bother vehicle
       - "${ respondent_name } not to possess or use controlled substances.": not use substances
     required: False
     none of the above: False
@@ -1774,9 +1775,9 @@ fields:
     choices:
       - "${ respondent_name } not use or possess a deadly weapon, including a firearm.": not use or possess deadly weapon
       - "${ respondent_name } surrender any firearm that ${ respondent_name } owns or possesses.": surrender firearm
-      - "${ respondent_name } not use or possess controlled substances.": not use or possess controlled substances
-      - "${ respondent_name } enroll in and complete, at their expense a program for the rehabilitation of batterers, also called [Domestic Violence Intervention & Accountability Programs (DVIPA)](https://dps.alaska.gov/cdvsa/bip/). ": DVIPA
-      - "${ respondent_name } enroll in and complete, at their expense program for a treatment for substance abuse.": substance abuse program
+    #  - "${ respondent_name } not use or possess controlled substances.": not use or possess controlled substances
+      - "${ respondent_name } enroll in and complete, at ${ respondent_name }'s expense, a program for the rehabilitation of batterers, also called [Domestic Violence Intervention & Accountability Programs (DVIPA)](https://dps.alaska.gov/cdvsa/bip/). ": DVIPA
+      - "${ respondent_name } enroll in and complete, at ${ respondent_name }'s expense, a program for a treatment for substance abuse.": substance abuse program
       - Other: other
     none of the above: False
     required: False
@@ -1802,9 +1803,9 @@ fields:
 id: Open domestic violence criminal details
 question: |
   % if i == 0:
-  Open criminal case details
+  Open domestic violence criminal case details
   % else:
-  Next criminal case details
+  Next domestic violence criminal case details
   % endif
 fields:
   - Court location: open_domestic_violence_criminal_cases[i].court_location
@@ -2502,12 +2503,6 @@ subquestion: |
   #### 20-day hearing details
   When deciding whether to issue a protective order, the judge may or may not hold a hearing.  If the judge holds a hearing, the court will call you.
   % endif
-  % if term in ('1 year', 'both'):
-  #### Long-Term hearing details
-  Long-term hearings are held in person. If you need to attend the hearing by phone or Zoom, you have to explain the reason. The judge may or may not grant your request.
-
-  If you attend by phone or Zoom, it may be harder for you to show the judge your evidence, present witnesses, or see and hear what is happening in the courtroom.
-  % endif
 fields:
   - "List any specific times in the next 3 days when you are not available for a 20-day hearing:": petitioner_unavailable_times
     input type: area
@@ -2515,6 +2510,12 @@ fields:
     required: False
     show if:
       code: term in ('20 days', 'both')
+  - note: |
+      #### Long-term hearing details
+      Long-term hearings are held in person. If you need to attend the hearing by phone or Zoom, you have to explain the reason. The judge may or may not grant your request.
+      If you attend by phone or Zoom, it may be harder for you to show the judge your evidence, present witnesses, or see and hear what is happening in the courtroom.
+    show if:
+      code: term in ('1 year', 'both')
   - Do you need to attend the long-term hearing by telephone or Zoom? : petitioner_long_term_hearing_by_phone_or_zoom
     datatype: yesnoradio
     required: False
